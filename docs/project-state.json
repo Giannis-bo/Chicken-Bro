@@ -1168,6 +1168,9 @@
     "webProductionMigration": false,
     "publicWebFilesMatched": 21,
     "runtimeFilesMatched": 212,
+    "implementationCommit": "f016e34e3eb1a42f932925982113c54269969d5b",
+    "sourceBinding": "artifacts/verification/2026-12-18-game-review/git-source-binding.json",
+    "runtimeGitTree": "4a4ea2d023f1335426d1f646c22b621f422f7b1e",
     "runtimeSha256": "a9db2934370143eb3021270c5d68a391fc71b5ecb5760c8632ea532ad1e2ff1d",
     "runtimeBaseSources": {
       "server/app/chickenbro/wcl_source.py": "6b11e9db6c6e10ba61bc28272507573dcc630a8c",

@@ -61,3 +61,14 @@ v6 按请求者、构筑、任务、版本、预期摘要和实际输入合并�
 [正式 Web 后端清单](web-runtime-v6.sha256)覆盖 212 个文件。209 个直接来自交付源码。另 3 个沿用 Web 基底，早于官方机器人集成，均未在本轮改动。`wcl_source.py` 和 `worker.py` 取自 `6b11e9db6`，`config.py` 取自 `45e0ffaee`。完整路径和提交见[项目状态](../../../docs/project-state.json)的 `currentProduction.runtimeBaseSources`。保留主线已有的官方机器人语言、端口与独立库检查，Web 包不引入机器人通道。
 
 按清单中的路径从交付提交读取 Git 文件对象，以上三项使用各自的固定提交。保留文件模式，在临时索引中运行 `git write-tree`，得到 Web 运行树 `4a4ea2d023f1335426d1f646c22b621f422f7b1e`。H5 按[构建脚本](../2026-12-18-game-refresh/build_web.sh)分别生成，再与两份站点清单逐项比对。
+
+[源码与发布目录对应记录](git-source-binding.json)包含正式源码和回退版本的 Git 提交。每个提交都已核对该阶段的文件摘要。
+
+| 交付范围 | Git 提交 | 云端目录 |
+| --- | --- | --- |
+| 官方机器人本轮模型适配的两个共享文件 | `2f58d71fb039` | `/opt/chickenbro-qq-official-releases/refresh-20261218` |
+| 首轮双游戏升级 | `5ed10de93776` | `refresh-20261218-d9bf0ad1e1fe6fd8` |
+| 复审修复，直接回退版本 | `bf5913a1249a` | `review-20261218-92b6dfe7ebc712d4` |
+| 天赋树并发修复，正式站当前版本 | `f016e34e3eb1` | `review-20261218-baa9feeb576e7cf2` |
+
+收尾复验在独立目录使用 Git 树 `f30039be9711e839c1b2f89f43893eae4d48457c`。正式站和隔离站各 21 个文件与重建产物及公网读回结果逐项相同。云端另跑运维测试 57 项 Node 和 14 项 Python，均通过。迁移套件中 121 项通过，要求空库的 1 项改用独立空库单独通过。专用 PostgreSQL 实例仅使用私有 Unix 套接字，测试结束后已停止。

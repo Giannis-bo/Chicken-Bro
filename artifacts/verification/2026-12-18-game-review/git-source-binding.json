@@ -1,0 +1,110 @@
+{
+  "implementationCommit": "f016e34e3eb1a42f932925982113c54269969d5b",
+  "implementationTree": "f30039be9711e839c1b2f89f43893eae4d48457c",
+  "baseCommit": "36a11c405d95d2854861ff78209b227d15822908",
+  "releaseId": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557",
+  "releaseDirectory": "review-20261218-baa9feeb576e7cf2",
+  "sourceUncommittedAtDeployment": true,
+  "web": {
+    "releaseReceiptSha256": "93cae3d3ac5ae424eccb198b8fc4e42e2d092d31bf4e34bcf6953a5bb7e71e98",
+    "runtimeManifest": "web-runtime-v6.sha256",
+    "runtimeManifestSha256": "a9db2934370143eb3021270c5d68a391fc71b5ecb5760c8632ea532ad1e2ff1d",
+    "runtimeTree": "4a4ea2d023f1335426d1f646c22b621f422f7b1e",
+    "runtimeSourceMap": "docs/project-state.json#currentProduction.runtimeBaseSources",
+    "runtimeFiles": 212,
+    "filesFromImplementationCommit": 209,
+    "filesFromWebBase": 3,
+    "orderedSourceOverlays": [
+      {
+        "tag": "v2",
+        "commit": "5ed10de93776c68fb8fd044a48c17c5b027bb1cc",
+        "overlay": "../2026-12-18-game-refresh/overlay-v2.sha256",
+        "receipt": "../2026-12-18-game-refresh/release.json",
+        "overlaySha256": "d9bf0ad1e1fe6fd8698630e88301603f6a200847027a576fa2f7e0f7d23ad050",
+        "paths": 61,
+        "runtimeTree": "c95722592748b4e49029e2fc15d04283cdd4424e",
+        "runtimeFiles": 211,
+        "releaseDirectory": "refresh-20261218-d9bf0ad1e1fe6fd8"
+      },
+      {
+        "tag": "v5",
+        "commit": "bf5913a1249ae1fb5b5e255d2004e53315c28259",
+        "overlay": "overlay-v5.sha256",
+        "receipt": "v5/release.json",
+        "overlaySha256": "92b6dfe7ebc712d4cac3a889fbb58f7a380563c081443bf163fabfc315b376fc",
+        "paths": 38,
+        "runtimeTree": "048ac4d07c8d378229c8afbf143e94ba7729eaf1",
+        "runtimeFiles": 212,
+        "releaseDirectory": "review-20261218-92b6dfe7ebc712d4"
+      },
+      {
+        "tag": "v6",
+        "commit": "f016e34e3eb1a42f932925982113c54269969d5b",
+        "overlay": "overlay-v6.sha256",
+        "receipt": "release.json",
+        "overlaySha256": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557",
+        "paths": 4,
+        "runtimeTree": "4a4ea2d023f1335426d1f646c22b621f422f7b1e",
+        "runtimeFiles": 212,
+        "releaseDirectory": "review-20261218-baa9feeb576e7cf2"
+      }
+    ],
+    "effectiveSourceFiles": 76,
+    "changedRuntimeFiles": 39,
+    "matchedProductionFiles": 21,
+    "matchedCandidateFiles": 21,
+    "productionManifestSha256": "1c3e7c8b7a6afcd9cdf39de139cf5ff29e6342db44335ec978aa5d0088e391a0",
+    "candidateManifestSha256": "197024b26b3ab8f681c7dcb0384f7e68bc63915cb0c40c1ae24fc5bda87835e6"
+  },
+  "officialBotModelOnly": {
+    "commit": "2f58d71fb0390141e42b48132a4fad7c3608a6f1",
+    "manifestSha256": "9283743591adb0c36a190c10b3986bf2dce38893bca7e39fea9f081441eb1d07",
+    "files": {
+      "server/app/chickenbro/codex_adapter.py": "6380be3d7fba833fadfa0737a78a575e4761dba208471116db2f46430295d4be",
+      "server/app/chickenbro/codex_stdio.py": "95948ec84073e8c539cf8573c83fc1c57a535132938c7f4770ddd3c86dd52027"
+    }
+  },
+  "cloudVerification": {
+    "control": {
+      "passed": 65
+    },
+    "backend": {
+      "passed": 902,
+      "skipped": 1,
+      "skipReason": "Windows directory junction on Linux"
+    },
+    "poe2Unit": {
+      "passed": 86
+    },
+    "taro": {
+      "passed": 359
+    },
+    "lint": "passed",
+    "typecheck": "passed",
+    "operations": {
+      "nodePassed": 57,
+      "pythonPassed": 14
+    },
+    "postgres": {
+      "research": 17,
+      "poe2": 23,
+      "migrationPassed": 121,
+      "migrationSkipped": 1,
+      "emptySchemaPassedSeparately": 1
+    },
+    "native": {
+      "currentPassed": 9,
+      "legacyPassed": 6,
+      "legacySkipped": 1,
+      "skipReason": "Dual-engine case runs with the current engine and the legacy fixture together"
+    },
+    "build": {
+      "production": "identical",
+      "candidate": "identical",
+      "warningsPerBuild": [
+        "asset size",
+        "entrypoint size"
+      ]
+    }
+  }
+}
