@@ -457,7 +457,7 @@ class ChickenbroCodexAdapterTest(unittest.TestCase):
                                                   'chickenbro_toolbox': {'command': 'tool', 'enabled': False}})
         self.assertTrue(original['features']['shell_tool'])
         self.assertEqual(result['model'], 'gpt-6-astra')
-        self.assertEqual(result['model_reasoning_effort'], 'low')
+        self.assertEqual(result['model_reasoning_effort'], 'high')
         self.assertEqual(original['model_reasoning_effort'], 'high')
         self.assertTrue(all(result['features'][name] is False for name in ('shell_tool', 'unified_exec', 'apps', 'plugins', 'multi_agent')))
 
@@ -900,6 +900,27 @@ class ChickenbroCodexAdapterTest(unittest.TestCase):
                 next(stream)
             self.assertEqual(caught.exception.code, 'CODEX_TIMEOUT')
             stream.close()
+
+    def test_model_effort_echo_and_explicit_turn_settings(self):
+        for echo in ('xhigh', 'low', None):
+            events = answer()
+            events[1]['result']['model'] = 'gpt-6.3-astra'
+            if echo:
+                events[1]['result']['reasoningEffort'] = echo
+            process = FakeProcess(events)
+            with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'CODEX_HOME': directory}):
+                Path(directory, 'service.config.toml').write_text('model="gpt-6.3-astra"\nmodel_reasoning_effort="xhigh"\n')
+                adapter = NativeCodexChatAdapter(profile='service', jobs_dir=directory, enabled=True,
+                                                 popen=lambda *a, **k: process)
+                stream = adapter.stream(prompt='hello', timeout_seconds=30)
+                if echo == 'xhigh':
+                    self.assertEqual(list(stream)[-1]['text'], 'answer')
+                    params = process.sent()[3]['params']
+                    self.assertEqual((params['model'], params['effort']), ('gpt-6.3-astra', 'xhigh'))
+                else:
+                    with self.assertRaises(CodexStreamError):
+                        list(stream)
+                    self.assertNotIn('turn/start', [m['method'] for m in process.sent()])
 
     def test_validated_final_answer_and_protocol_sequence(self):
         result, process = self.run_stream(transcript(item('item/started'), delta('one'), delta('two'), item('item/completed', 'onetwo')))

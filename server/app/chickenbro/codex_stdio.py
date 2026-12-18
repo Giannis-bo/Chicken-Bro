@@ -223,13 +223,23 @@ class CodexStdioSession:
                 self.process, self.deadline, _MAX_LINE_BYTES + sum(len(url) for url in images))
             self.request(1, "initialize", {"clientInfo": {"name": "chickenbro_chat", "version": "1.0"}})
             self.send({"method": "initialized", "params": {}})
+            model = profile_config.get("model")
+            effort = profile_config.get("model_reasoning_effort")
             result = self.request(2, "thread/start", {
                 "cwd": str(job_dir), "ephemeral": True, "sandbox": "read-only", "approvalPolicy": "never",
                 "developerInstructions": developer_instructions,
+                **({"model": model} if model else {}),
                 "config": profile_config,
             })
+            # A provider fallback must not be counted as a response from the
+            # configured model. Older profiles may predate the echo fields.
+            for field, expected in (("model", model), ("reasoningEffort", effort)):
+                if expected and (field in result or model == "gpt-6.3-astra") and result.get(field) != expected:
+                    raise invalid()
             self.thread_id = self._id(result.get("thread", {}).get("id"))
             result = self.request(3, "turn/start", {
+                **({"model": model} if model else {}),
+                **({"effort": effort} if effort else {}),
                 "threadId": self.thread_id, "summary": "auto", "input": [
                     {"type": "text", "text": prompt},
                     *[{"type": "image", "url": url} for url in images],
