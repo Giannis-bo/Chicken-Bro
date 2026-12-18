@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {wowApi, type ClientAuthContext, type ApiResult} from '@wow-mini/api-client'
-import type {Poe2Build, Poe2Changes, Poe2Comparison, Poe2Job} from '@wow-mini/domain'
-import {poe2BuildVersion, poe2Term, poe2GemInput, poe2Slots, poe2Config} from '@wow-mini/domain'
+import type {Poe2Build, Poe2Changes, Poe2Comparison, Poe2Job, Poe2Result} from '@wow-mini/domain'
+import {poe2BuildVersion, poe2Term, poe2GemInput, poe2Slots, poe2Config, poe2Unsupported} from '@wow-mini/domain'
 import styles from './WebPoe2.module.scss'
 import Poe2PassiveTree from './Poe2PassiveTree'
 import Poe2SkillCards from './Poe2SkillCards'
@@ -39,12 +39,44 @@ function value<T>(response: ApiResult<T>): NonNullable<T> {
 }
 const number = (n: number) => n.toLocaleString('zh-CN', {maximumFractionDigits: 2})
 
+function CalculationWarnings({label, result}: {label: string; result: Poe2Result}) {
+  const lines = [...new Set(result.unsupported.map(line => poe2Unsupported(line, result.engineVersion)))]
+  if (!lines.length) return null
+  return <details className={styles['warnings']}>
+    <summary>{label}有 {lines.length} 项计算提示</summary>
+    <ul>{lines.map(line => <li key={line}>{line}</li>)}</ul>
+  </details>
+}
+
+function ShareCode({title, code}: {title: string; code: string}) {
+  return <section className={styles['card']}><h2>{title} · PoB 2 分享码</h2>
+    <textarea data-poe2-input data-poe2-textarea readOnly rows={4} aria-label="导出的构筑" value={code} onFocus={e => e.target.select()} />
+    <p>复制后可在 PoB 2 中导入。</p>
+  </section>
+}
+
+function CandidateActions({auth, job, result}: {auth: Auth; job: Poe2Job; result: Poe2Result}) {
+  const [showCode, setShowCode] = useState(false)
+  const [showTree, setShowTree] = useState(false)
+  return <>
+    <div className={styles['actions']}>
+      <button type="button" aria-expanded={showCode} onClick={() => setShowCode(!showCode)}>{showCode ? '收起分享码' : '导出候选方案'}</button>
+      <button type="button" aria-expanded={showTree} onClick={() => setShowTree(!showTree)}>{showTree ? '收起候选天赋树' : '查看候选天赋树'}</button>
+    </div>
+    {showCode ? <ShareCode title="候选方案" code={result.exportCode} /> : null}
+    {showTree ? <Poe2PassiveTree auth={auth} buildId={job.buildId} jobId={job.id} /> : null}
+  </>
+}
+
+const pollDelays = [2000, 4000, 8000]
+
 export default function WebPoe2({auth}: {auth: Auth}) {
   const [builds, setBuilds] = useState<Poe2Build[]>([])
   const [selected, setSelected] = useState('')
   const [deleteTarget, setDeleteTarget] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
   const [jobs, setJobs] = useState<Poe2Job[]>([])
+  const [pollFailures, setPollFailures] = useState(0)
   const [source, setSource] = useState('')
   const [title, setTitle] = useState('')
   const [overviewLoading, setOverviewLoading] = useState(false)
@@ -69,13 +101,16 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   const inFlight = useRef(false)
   const pendingCalculation = useRef<{signature: string; key: string} | null>(null)
   const activeBuild = builds.find(build => build.id === selected)
-  const currentJobs = jobs.filter(job => job.buildId === selected)
+  const buildJobs = jobs.filter(job => job.buildId === selected)
+  const currentJobs = buildJobs.filter(job => job.errorCode !== 'POE2_RESULT_BASELINE_MISMATCH' &&
+    (job.status !== 'succeeded' || (activeBuild && job.result &&
+      job.result.inputSha256 === activeBuild.inputSha256 && job.result.engineVersion === activeBuild.engineVersion)))
+  const rejectedJobs = buildJobs.length - currentJobs.length
   const baseline = currentJobs.find(job => Object.keys(job.changes).length === 0)
-  const resultJob = baseline
   const candidate = currentJobs.find(job => Object.keys(job.changes).length > 0)
   const baselineId = baseline?.status === 'succeeded' ? baseline.id : ''
   const candidateId = candidate?.status === 'succeeded' ? candidate.id : ''
-  const pending = jobs.some(job => job.status === 'queued' || job.status === 'running')
+  const pending = currentJobs.some(job => job.status === 'queued' || job.status === 'running')
   const calculating = busy || pending || overviewLoading
 
   useEffect(() => {
@@ -98,6 +133,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   useEffect(() => {
     let alive = true
     setCopyStatus('')
+    setPollFailures(0)
     setJobs(current => current.filter(job => job.buildId === selected)); setComparison(null); setExportCode('')
     setOverviewLoading(Boolean(selected))
     if (selected) void wowApi.poe2.listJobs(selected, auth).then(async response => {
@@ -125,16 +161,25 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     return () => {alive = false}
   }, [baselineId, candidateId, auth, compareRetry])
   useEffect(() => {
-    const pending = jobs.filter(job => job.status === 'queued' || job.status === 'running')
-    if (!pending.length) return
+    const pending = jobs.filter(job => job.buildId === selected && (job.status === 'queued' || job.status === 'running'))
+    const delay = pollDelays[pollFailures]
+    if (!pending.length || delay === undefined) return
     let alive = true
     const timer = window.setTimeout(() => {
-      void Promise.all(pending.map(job => wowApi.poe2.getJob(job.id, auth).then(value))).then(updates => {
-        if (alive) setJobs(current => current.map(job => updates.find(update => update.id === job.id) ?? job))
-      }).catch(e => {if (alive) setError(String(e.message))})
-    }, 2000)
+      void Promise.allSettled(pending.map(job => wowApi.poe2.getJob(job.id, auth).then(value))).then(results => {
+        if (!alive) return
+        const updates = new Map<string, Poe2Job>()
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled' && result.value.id === pending[index]?.id && result.value.buildId === selected) {
+            updates.set(result.value.id, result.value)
+          }
+        })
+        if (updates.size) setJobs(current => current.map(job => updates.get(job.id) ?? job))
+        setPollFailures(updates.size === pending.length ? 0 : pollFailures + 1)
+      })
+    }, delay)
     return () => {alive = false; window.clearTimeout(timer)}
-  }, [jobs, auth])
+  }, [jobs, auth, selected, pollFailures])
 
   const perform = async (operation: (active: () => boolean) => Promise<void>) => {
     if (inFlight.current) return
@@ -217,6 +262,12 @@ export default function WebPoe2({auth}: {auth: Auth}) {
         {['① 导入', '② 对比'].map((label, index) => <button key={label} type="button" aria-current={step === index + 1 ? 'step' : undefined} disabled={busy || (index === 1 && !activeBuild)} onClick={() => setStep(index + 1)}>{label}</button>)}
       </nav>
       {error ? <div role="alert" className={styles['error']}>{errorMessage(error)}</div> : null}
+      {rejectedJobs > 0 ? <div role="alert" className={styles['error']}>
+        已跳过 {rejectedJobs} 条与当前构筑不匹配的计算记录。请核对方案，必要时重新计算。
+      </div> : null}
+      {pending && pollFailures >= pollDelays.length ? <div role="alert" className={styles['error']}>
+        暂时无法获取计算进度。<button type="button" onClick={() => setPollFailures(0)}>继续查询</button>
+      </div> : null}
       {step === 1 ? <section className={styles['card']} aria-label="导入构筑指引">
         <h2>第一步 · 导入构筑</h2>
         <p>导入 PoB 2 字符串查看属性、天赋和技能。正式版与抢先体验构筑按各自版本计算。</p>
@@ -278,21 +329,27 @@ export default function WebPoe2({auth}: {auth: Auth}) {
           {editKind === 'passive' ? <><label data-poe2-field>节点操作<select data-poe2-input value={nodeAction} onChange={e => setNodeAction(e.target.value)}><option value="allocateNodes">分配节点及连接路径</option><option value="deallocateNodes">取消节点</option></select></label><label data-poe2-field>天赋节点 ID（逗号分隔）<input data-poe2-input value={nodes} onChange={e => setNodes(e.target.value)} /></label></> : null}
           <button type="button" disabled={calculating || !baselineId} onClick={() => {try {void calculate(candidateChanges())} catch (e) {setError(e instanceof Error ? e.message : '技能名称待核实')}}}>计算方案</button>
           {!baselineId ? <p>原始构筑详情就绪后即可计算方案。</p> : null}
-          {pending ? <p role="status">云端正在计算，请稍候…</p> : null}
+          {pending && pollFailures < pollDelays.length ? <p role="status">{pollFailures ? '正在重新查询进度…' : '云端正在计算，请稍候…'}</p> : null}
         </details>
         {baseline?.errorCode || candidate?.errorCode ? <p role="alert">{errorMessage(baseline?.errorCode || candidate?.errorCode || '')} 修改输入后可重新计算。</p> : null}
         {comparing ? <p role="status">正在生成对比结果…</p> : null}
         {baselineId && candidateId && !comparison && !comparing ? <button type="button" onClick={() => {setError(''); setCompareRetry(v => v + 1)}}>重新加载对比</button> : null}
         {comparison ? <section className={styles['card']}><h2>方案对比</h2><p>按选择顺序：基线 → 候选。结果适用于各自记录的配置。</p><p>基线：{describeChanges(comparison.baselineChanges, activeBuild.engineVersion)}</p><p>候选：{describeChanges(comparison.candidateChanges, activeBuild.engineVersion)}</p><table><thead><tr><th>指标</th><th>基线</th><th>候选</th><th>变化</th></tr></thead><tbody>{Object.entries(comparison.metrics).filter(([key]) => key in labels).map(([key, metric]) => <tr key={key}><td>{labels[key]}</td><td>{number(metric.baseline)}</td><td>{number(metric.candidate)}</td><td>{metric.percent === null ? number(metric.delta) : `${number(metric.percent)}%`}</td></tr>)}</tbody></table></section> : null}
+        {baseline?.result ? <CalculationWarnings label="原始构筑" result={baseline.result} /> : null}
+        {candidateId && candidate?.result ? <>
+          <CalculationWarnings label="候选方案" result={candidate.result} />
+          <CandidateActions key={candidate.id} auth={auth} job={candidate} result={candidate.result} />
+        </> : null}
         <div className={styles['actions']}><button type="button" disabled={busy} onClick={() => setStep(1)}>返回原始构筑</button></div>
       </> : null}
-      {activeBuild && step === 1 && resultJob?.result ? <section className={styles['card']} aria-label="构筑详情"><h2>角色属性与技能</h2>
-          <p>以下为所选方案在记录的配置条件下的理论结果。</p><div className={styles['metrics']}>{Object.entries(resultJob.result.stats).filter(([key]) => key in labels).map(([key, n]) => <div key={key}><small>{labels[key]}</small><strong>{number(n)}</strong></div>)}</div>
-          <Poe2SkillCards result={resultJob.result} />
-          <div className={styles['actions']}><button type="button" onClick={() => setExportCode(resultJob.result!.exportCode)}>导出此方案</button><button type="button" disabled={busy} onClick={() => void perform(async active => {const code = value(await wowApi.poe2.exportBuild(selected, auth)).exportCode; if (active()) setExportCode(code)})}>导出原始构筑</button></div>
+      {activeBuild && step === 1 && baseline?.result ? <section className={styles['card']} aria-label="构筑详情"><h2>角色属性与技能</h2>
+          <p>以下为原始构筑在记录的配置条件下的理论结果。</p><div className={styles['metrics']}>{Object.entries(baseline.result.stats).filter(([key]) => key in labels).map(([key, n]) => <div key={key}><small>{labels[key]}</small><strong>{number(n)}</strong></div>)}</div>
+          <Poe2SkillCards result={baseline.result} />
+          <CalculationWarnings label="原始构筑" result={baseline.result} />
+          <div className={styles['actions']}><button type="button" disabled={busy} onClick={() => void perform(async active => {const code = value(await wowApi.poe2.exportBuild(selected, auth)).exportCode; if (active()) setExportCode(code)})}>导出原始构筑</button></div>
         </section> : null}
+      {step === 1 && exportCode ? <ShareCode title="原始构筑" code={exportCode} /> : null}
       {activeBuild && step === 1 ? <Poe2PassiveTree auth={auth} buildId={activeBuild.id} /> : null}
-      {step === 1 && exportCode ? <section className={styles['card']}><h2>PoB 2 分享码</h2><textarea data-poe2-input data-poe2-textarea readOnly rows={4} aria-label="导出的构筑" value={exportCode} onFocus={e => e.target.select()} /><p>复制后可在 PoB 2 中导入。</p></section> : null}
       <p className={styles['notice']}>本工具由社区独立开发，与 Grinding Gear Games 无关联，亦未获其背书。</p>
     </div>
   </section>

@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Literal
 
 from server.app.integrations.warcraftlogs import warcraftlogs_credentials_state
+from server.app.chickenbro.model_profile import read_profile
 from server.app.platform.config import AppSettings
 from server.app.platform.postgres import PostgresConnectionFactory
 from server.app.platform.worker_heartbeat import WorkerHeartbeatError, read_worker_heartbeat
@@ -193,6 +194,19 @@ def codex_probe(env: Mapping[str, str] | None = None) -> ComponentState:
         return ComponentState("blocked", "CODEX_UNAVAILABLE")
     if actual_sha != match.group(1):
         return ComponentState("blocked", "CODEX_IDENTITY_MISMATCH")
+    try:
+        read_profile(source_env.get("WOW_CODEX_PROFILE"), source_env)
+    except (OSError, ValueError):
+        return ComponentState("blocked", "CODEX_PROFILE_INVALID")
+    return ComponentState("ready", "")
+
+
+def poe2_probe(env: Mapping[str, str]) -> ComponentState:
+    from server.app.poe2.engine import PobEngine
+    try:
+        PobEngine(env=env).require_both()
+    except (OSError, RuntimeError, ValueError):
+        return ComponentState("blocked", "POE2_RUNTIME_INVALID")
     return ComponentState("ready", "")
 
 
@@ -258,5 +272,8 @@ def default_readiness_registry(
         "raiderio": raiderio_probe,
         "warcraftlogs": lambda: warcraftlogs_probe(source_env),
         "simc": lambda: simc_probe(source_env),
+        **({"poe2": lambda: poe2_probe(source_env)}
+           if (source_env.get("WOW_APP_ENV") == "production" or source_env.get("POE2_ENGINE_VERSION")
+               or source_env.get("WOW_CODEX_PROFILE") == "chickenbro-candidate") else {}),
         "qq_connect": lambda: qq,
     })

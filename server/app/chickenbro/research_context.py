@@ -8,15 +8,22 @@ import re
 _EDITION = re.compile(
     r'(?P<retail>正式服|正式版魔兽|\bretail\b)'
     r'|(?P<classic>怀旧(?:服|版|赛季)?|经典(?:旧世|怀旧|服)|专家(?:模式|服)|硬核(?:模式|服)|永久60服|'
-    r'时光(?:畅玩)?服|探索赛季|周年(?:纪念)?服|纪念服|'
-    r'\b(?:wow\s+)?(?:classic|hardcore|vanilla|sod|wotlk|tbc)\b|'
-    r'https://(?:classic|vanilla|fresh|sod)\.warcraftlogs\.com/)'
-    r'|(?P<test>测试服|测试服务器|测试版本|\bptr\b)'
+    r'时光(?:畅玩)?服|探索赛季|赛季服|周年(?:纪念)?服|纪念服|'
+    r'\b(?:wow\s+)?(?:classic|hardcore|vanilla|sod|wotlk|wlk|tbc)\b)'
+    r'|(?P<test>测试服|测试区|测试版本|測試服|測試區|\b(?:ptr|beta|test realm)\b)'
     r'|(?P<historical>原版旧世|当年版本|历史版本|旧版本|原版60级)', re.I | re.ASCII)
-_NEGATED = re.compile(r'(?:不是|不要|不看|不讨论|别用|排除|非|不问|无关|\bnot\s+)(?:说|指|问|看|的)?\s*$', re.I)
-_LIVE_ACTIVITY = re.compile(r'大秘境|钥石地下城|史诗钥石|(?<![a-z])m\+(?![a-z])|raider\.io/characters/', re.I)
+_NEGATED = re.compile(
+    r'(?:不是|不要|不用|不按|不看|不讨论|别|排除|非|不问|不考虑|无关|\bnot\s+)'
+    r'(?:说|指|问|看|的|用|拿|按)?\s*(?:(?:国服|台服|欧服|美服|韩服|国际服)的?\s*)?$', re.I)
+_NEW_TOPIC = re.compile(r'^\s*(?:换个话题|另一个问题|换个问题|新话题|另问一个问题)(?:$|[，。！？、,.:：\s])')
+_LINK = re.compile(
+    r'\b(?:https?://|(?:[a-z0-9-]+\.)*(?:raider\.io|warcraftlogs\.com)/)[^\s，。！？、；：<>（）()【】\[\]]+',
+    re.I | re.ASCII)
+_CLASSIC_REPORT = re.compile(r'^(?:https?://)?(?:classic|vanilla|fresh|sod)\.warcraftlogs\.com/', re.I)
 _TEST_PARTITION = re.compile(r'\b(?:PTR|beta|test realm)\b|测试服|测试区|測試服|測試區', re.I | re.ASCII)
-NON_LIVE_SCOPES = frozenset({'classic', 'test', 'historical', 'non_live'})
+# Mixed questions can compare labelled samples, but don't select a single
+# character or authorize a Retail experiment. Keep the MCP and gateway in sync.
+READ_ONLY_WOW_SCOPES = frozenset({'classic', 'test', 'historical', 'non_live', 'mixed', 'mixed_test'})
 
 
 def source_available(game, scope, provider):
@@ -24,42 +31,51 @@ def source_available(game, scope, provider):
         return True
     if game != 'wow':
         return False
-    if scope == 'test':
-        return provider == 'warcraftlogs_rankings'  # includes the explicit PTR partition
-    return scope not in NON_LIVE_SCOPES
+    if scope in ('test', 'mixed', 'mixed_test'):
+        return provider == 'warcraftlogs_rankings'
+    return scope not in READ_ONLY_WOW_SCOPES
 
 
 def ranking_edition_matches(scope, partition):
     """Only the partition returned by the provider can attest the selected test realm."""
-    if scope not in ('test', 'retail'):
-        return True
     if not isinstance(partition, str) or not partition.strip():
         return False
-    return bool(_TEST_PARTITION.search(partition)) == (scope == 'test')
+    if _TEST_PARTITION.search(partition):
+        return scope in ('test', 'mixed_test')
+    return scope in ('retail', 'mixed', 'mixed_test', 'unspecified')
 
 
 def wow_scope(history):
     """A bounded hint for tools, never a game switch or an authorization."""
-    for item in reversed(current_research_history(history)):
+    editions = set()
+    retail_excluded = False
+    for item in current_research_history(history):
         if role(item) != 'user':
             continue
-        text = str(value(item, 'content', ''))[:4000]
+        # Character names, report codes and URL parameters can themselves be
+        # edition words. Only an explicitly versioned report host is evidence.
+        text = _LINK.sub(lambda m: ' Classic ' if _CLASSIC_REPORT.match(m[0]) else ' ',
+                         str(value(item, 'content', ''))[:4000])
         matches, excluded = set(), set()
         for m in _EDITION.finditer(text):
             negated = _NEGATED.search(text[max(0, m.start() - 15):m.start()])
             (excluded if negated else matches).add(m.lastgroup)
-        if len(matches) > 1:
-            return 'mixed' if 'retail' in matches else 'non_live'
+        if _NEW_TOPIC.search(text):
+            editions = set()
+            retail_excluded = False
         if matches:
-            return matches.pop()
-        if 'retail' in excluded:
-            return 'non_live'
-        if excluded:
-            return 'unspecified'
-        if _LIVE_ACTIVITY.search(text):
-            # A shift to another activity stops inheritance without assuming a patch.
-            return 'unspecified'
-    return 'unspecified'
+            editions = matches
+            retail_excluded = 'retail' in excluded and 'retail' not in matches
+        elif excluded:
+            editions.difference_update(excluded)
+            retail_excluded |= 'retail' in excluded
+    if {'retail', 'test'} <= editions:
+        return 'mixed_test'
+    if len(editions) > 1:
+        return 'mixed' if 'retail' in editions else 'non_live'
+    if editions:
+        return next(iter(editions))
+    return 'non_live' if retail_excluded else 'unspecified'
 
 
 def value(item, key, default=None):

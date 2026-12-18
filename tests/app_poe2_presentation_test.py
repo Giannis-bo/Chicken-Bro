@@ -5,9 +5,21 @@ from uuid import uuid4
 
 from server.app.poe2.presentation import build_skills, presentation, glossary
 from server.app.poe2.tools import Poe2ToolGateway
+from server.app.poe2.engine import RELEASE_VERSION
 
 
 class PresentationTest(unittest.TestCase):
+    def test_each_engine_has_its_own_glossary_and_unfinished_jobs_do_not_claim_a_version(self):
+        from server.app.poe2.engine import LEGACY_VERSION, RELEASE_VERSION
+        rows = [{'engineVersion': version, 'summary': {'gems': [{'name': 'Armour Break III'}]}}
+                for version in (RELEASE_VERSION, LEGACY_VERSION)]
+        display = presentation({'items': rows})
+        self.assertNotIn('gameVersion', display)
+        for version, label in ((RELEASE_VERSION, '护甲粉碎 III'), (LEGACY_VERSION, '护甲破损 III')):
+            self.assertEqual(display['byEngine'][version]['terms'][0]['zhCN'], label)
+        for row in ({'status': 'running', 'result': None}, {'engineVersion': 'unknown'}):
+            self.assertNotIn('gameVersion', presentation(row))
+
     def test_renamed_support_uses_recorded_engine_not_display_text(self):
         from server.app.poe2.engine import RELEASE_VERSION, LEGACY_VERSION
         skills = [{'gems': [{'name': 'Armour Break III'}]}]
@@ -22,7 +34,7 @@ class PresentationTest(unittest.TestCase):
         self.assertEqual(groups[0]['enabled'], 'false')
         self.assertEqual(groups[0]['gems'][0]['level'], '20')
         self.assertEqual(groups[0]['gems'][0]['quality'], '10')
-        display = presentation({'summary': {'ascendancy': 'Gemling Legionnaire'}}, skills=groups)
+        display = presentation({'engineVersion': RELEASE_VERSION, 'summary': {'ascendancy': 'Gemling Legionnaire'}}, skills=groups)
         self.assertIn('盾墙', [term['zhCN'] for term in display['terms']])
         self.assertIn('古灵使徒斗士', [term['zhCN'] for term in display['terms']])
         self.assertEqual(display['unknown'], [{'kind': 'gem', 'en': 'Unknown III', 'status': '国服名称待核实'}])
@@ -37,7 +49,7 @@ class PresentationTest(unittest.TestCase):
                 self_outer.assertEqual(identifier, build_id)
                 return SimpleNamespace(source_xml='<PathOfBuilding2><Skills><Skill><Gem nameSpec="Shield Wall" level="20"/></Skill></Skills></PathOfBuilding2>')
             def export(self, principal, identifier):
-                return {'buildId': str(identifier), 'exportCode': 'original-code'}
+                return {'buildId': str(identifier), 'exportCode': 'original-code', 'engineVersion': RELEASE_VERSION}
         self_outer = self
         gateway = Poe2ToolGateway(App())
         token = gateway.issue_capability(SimpleNamespace(game='poe2', principal=owner))

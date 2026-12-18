@@ -17,8 +17,7 @@ def convert_character(character: dict) -> str:
     engine = PobEngine()
     if engine.version == RELEASE_VERSION:
         engine = pinned_engine(engine, LEGACY_VERSION)
-    if not (engine.root / 'src/HeadlessWrapper.lua').is_file() or not Path(engine.lua).is_file():
-        raise RuntimeError('POE2_ENGINE_UNAVAILABLE')
+    engine.require_available()
     # Checking the checkout binds import semantics, beyond a caller-provided label.
     identity = subprocess.run(['/usr/bin/git', '-c', 'safe.directory=' + str(engine.root),
                               '-C', str(engine.root), 'rev-parse', 'HEAD'],

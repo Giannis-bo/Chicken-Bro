@@ -21,6 +21,14 @@ MAX_SOURCE_BYTES = 2_000_000
 RELEASE_VERSION = 'v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5'
 LEGACY_VERSION = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
 LEGACY_TREES = frozenset({'0_1', '0_2', '0_3', '0_4', '0_5'})
+ENGINE_TREES = {RELEASE_VERSION: frozenset({'1_0'}), LEGACY_VERSION: LEGACY_TREES}
+# HeadlessWrapper.lua and LuaJIT fingerprints of the two verified cloud installations.
+ENGINE_FILES = {
+    RELEASE_VERSION: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
+                      '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282'),
+    LEGACY_VERSION: ('39b47bc372ae2a96e8d719b1ae2a0c778218f2144b5225253cab0a1c0d9dfc63',
+                     '0a700d653c9f38b8bfbc732707815b2833eb65b2c9af5d4f7eb706278f0859ed'),
+}
 CONFIG_KEYS = frozenset({
     'enemyLevel', 'enemyIsBoss', 'enemyPhysicalReduction', 'enemyFireResist',
     'enemyColdResist', 'enemyLightningResist', 'enemyChaosResist',
@@ -51,7 +59,12 @@ def engine_slot():
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
-def decode_build(source: str) -> str:
+def decode_build(source: str, *, preserve_export_bytes: bool = False) -> str:
+    """Use identical XML bytes for paste, share-code import and new exports.
+
+    Older jobs hashed the encoded export's untrimmed XML. Their tree view must
+    reproduce that exact input. Stored source XML was always trimmed by calculate.
+    """
     if not isinstance(source, str) or not source.strip() or len(source.encode()) > MAX_SOURCE_BYTES:
         raise ValueError('POE2_BUILD_INPUT_INVALID')
     source = source.strip()
@@ -65,6 +78,8 @@ def decode_build(source: str) -> str:
             if len(data) > MAX_SOURCE_BYTES or not decoder.eof or decoder.unused_data:
                 raise ValueError('POE2_BUILD_EXPANSION_INVALID')
             xml = data.decode('utf-8')
+            if not preserve_export_bytes:
+                xml = xml.strip()
         except (ValueError, UnicodeError, zlib.error, binascii.Error) as exc:
             raise ValueError('POE2_BUILD_INPUT_INVALID') from exc
     if '<!DOCTYPE' in xml.upper() or '<!ENTITY' in xml.upper():
@@ -91,17 +106,18 @@ def active_tree_version(xml: str) -> str:
 
 
 def calculation_version(stored: str) -> str:
-    if stored in (RELEASE_VERSION, LEGACY_VERSION):
-        return stored
-    return os.environ.get('POE2_ENGINE_VERSION') or stored
+    if not isinstance(stored, str) or stored not in ENGINE_TREES:
+        raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
+    return stored
 
 
 def pinned_engine(engine, stored: str):
     """Only server-side, known installations can be selected by stored identity."""
+    calculation_version(stored)
     if not isinstance(engine, PobEngine) or stored == engine.version:
         return engine
     if stored == LEGACY_VERSION and engine.version == RELEASE_VERSION:
-        return PobEngine.legacy()
+        return engine.legacy()
     raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
 
 
@@ -172,20 +188,21 @@ def crafting_import_link(item_text: str) -> str:
 
 
 class PobEngine:
-    def __init__(self, root: str | None = None, lua: str | None = None):
-        self.root = Path(root or os.environ.get('POE2_POB_ROOT', '/nonexistent/poe2')).resolve()
-        self.lua = lua or os.environ.get('POE2_LUAJIT', '/nonexistent/luajit')
-        self.version = os.environ.get('POE2_ENGINE_VERSION') or 'unverified'
-        self.libraries = {name: os.environ['POE2_' + name]
+    def __init__(self, root: str | None = None, lua: str | None = None, *, env=None):
+        env = os.environ if env is None else env
+        self.root = Path(root or env.get('POE2_POB_ROOT', '/nonexistent/poe2')).resolve()
+        self.lua = lua or env.get('POE2_LUAJIT', '/nonexistent/luajit')
+        self.version = env.get('POE2_ENGINE_VERSION') or 'unverified'
+        self.libraries = {name: env['POE2_' + name]
                           for name in ('LD_LIBRARY_PATH', 'LUA_PATH', 'LUA_CPATH')
-                          if os.environ.get('POE2_' + name)}
+                          if env.get('POE2_' + name)}
+        self._legacy_root = env.get('POE2_LEGACY_RUNTIME_ROOT', '')
 
-    @classmethod
-    def legacy(cls):
-        base = Path(os.environ.get('POE2_LEGACY_RUNTIME_ROOT', ''))
+    def legacy(self):
+        base = Path(self._legacy_root)
         if not base.is_absolute():
             raise RuntimeError('POE2_LEGACY_ENGINE_UNAVAILABLE')
-        engine = cls(str(base / 'pob'), str(base / 'root/usr/bin/luajit'))
+        engine = PobEngine(str(base / 'pob'), str(base / 'root/usr/bin/luajit'), env={})
         engine.version = LEGACY_VERSION
         lib = base / 'root/usr/lib/x86_64-linux-gnu'
         lua = engine.root / 'runtime/lua'
@@ -200,17 +217,43 @@ class PobEngine:
     def tree(self, source: str) -> dict:
         return self.calculate(source, view_tree=True)
 
+    def require_available(self) -> None:
+        calculation_version(self.version)
+        files = (self.root / 'src' / 'HeadlessWrapper.lua', Path(self.lua))
+        try:
+            if not os.access(self.lua, os.X_OK) or not all(path.is_file() for path in files):
+                raise OSError()
+            for path, expected in zip(files, ENGINE_FILES[self.version]):
+                with path.open('rb') as stream:
+                    if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
+                        raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
+        except OSError:
+            raise RuntimeError('POE2_LEGACY_ENGINE_UNAVAILABLE' if self.version == LEGACY_VERSION
+                               else 'POE2_ENGINE_UNAVAILABLE') from None
+
+    def require_both(self) -> None:
+        if self.version != RELEASE_VERSION:
+            raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
+        self.require_available()
+        self.legacy().require_available()
+
+    def preflight(self, xml: str, version: str) -> None:
+        """Check a saved build before the queue reserves a research attempt."""
+        engine = pinned_engine(self, version)
+        engine.require_available()
+        if active_tree_version(xml) not in ENGINE_TREES[version]:
+            raise ValueError('POE2_TREE_VERSION_UNSUPPORTED')
+
     def calculate(self, source: str, changes: dict | None = None, *, view_tree: bool = False) -> dict:
-        xml = decode_build(source)
+        xml = decode_build(source, preserve_export_bytes=view_tree)
         changes = validate_changes(changes)
         tree_version = active_tree_version(xml)
+        calculation_version(self.version)
         if self.version == RELEASE_VERSION and tree_version in LEGACY_TREES:
-            return self.legacy().calculate(xml, changes, view_tree=view_tree)
-        if ((self.version == RELEASE_VERSION and tree_version != '1_0')
-                or (self.version == LEGACY_VERSION and tree_version and tree_version not in LEGACY_TREES)):
+            return self.legacy().calculate(source, changes, view_tree=view_tree)
+        if tree_version not in ENGINE_TREES[self.version]:
             raise ValueError('POE2_TREE_VERSION_UNSUPPORTED')
-        if not (self.root / 'src' / 'HeadlessWrapper.lua').is_file() or not Path(self.lua).is_file():
-            raise RuntimeError('POE2_ENGINE_UNAVAILABLE')
+        self.require_available()
         with tempfile.TemporaryDirectory(prefix='poe2-job-') as directory:
             payload = Path(directory) / 'input.json'
             output = Path(directory) / 'output.json'
@@ -231,8 +274,10 @@ class PobEngine:
             if result.returncode != 0 or not output.is_file() or output.stat().st_size > 4_000_000:
                 raise RuntimeError('POE2_ENGINE_FAILED')
             response = json.loads(output.read_text())
-        if not isinstance(response, dict) or response.get('error'):
-            raise ValueError(str(response.get('error', 'POE2_ENGINE_INVALID_RESULT'))[:200])
+        if not isinstance(response, dict):
+            raise ValueError('POE2_ENGINE_INVALID_RESULT')
+        if response.get('error'):
+            raise ValueError(str(response['error'])[:200])
         response['inputSha256'] = hashlib.sha256(xml.encode()).hexdigest()
         effective = response if view_tree else response.get('summary', {})
         if tree_version and effective.get('treeVersion') != tree_version:
@@ -240,8 +285,9 @@ class PobEngine:
         response['engineVersion'] = self.version
         if view_tree:
             return response
-        export_xml = response.pop('exportXml', '')
-        decode_build(export_xml)
+        export_xml = decode_build(response.pop('exportXml', ''))
+        if active_tree_version(export_xml) != tree_version:
+            raise ValueError('POE2_TREE_VERSION_MISMATCH')
         response['exportCode'] = base64.urlsafe_b64encode(zlib.compress(export_xml.encode())).decode()
         response['outputSha256'] = hashlib.sha256(export_xml.encode()).hexdigest()
         response['changes'] = changes

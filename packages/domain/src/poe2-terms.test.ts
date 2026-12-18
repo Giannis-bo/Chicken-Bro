@@ -1,6 +1,16 @@
 import {expect, it} from 'vitest'
 import {poe2Term, poe2GemInput, poe2Slots, poe2Config, poe2Unsupported} from './poe2-terms'
 
+it('lists the exact original gems for an ambiguous verified Chinese name', () => {
+  for (const name of ['Elemental Confluence', 'Elemental Conflux']) {
+    expect(() => poe2GemInput('元素汇流')).toThrow(name)
+    expect(poe2GemInput(name)).toBe(name)
+  }
+  expect(() => poe2GemInput('定身')).toThrow('Pinned')
+  const archive = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
+  expect(poe2Unsupported('Unrecognized gem: Armour Break III', archive)).toContain('护甲破损 III')
+})
+
 it('uses source-verified national names and exact Roman tiers without guessing unknowns', () => {
   const archive = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
   expect(poe2Term('Armour Break III', 'gem')).toBe('护甲粉碎 III')

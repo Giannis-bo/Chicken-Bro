@@ -19,6 +19,17 @@ class _BudgetBlocked(Exception):
     def __init__(self, result):self.result=result
 
 
+_ENGINE_GUIDANCE = {
+    'POE2_TREE_VERSION_UNSUPPORTED': '请在对应版本 PoB 2 中选择支持的天赋页并重新导出分享码。',
+    'POE2_ACTIVE_SPEC_INVALID': '请检查 PoB 2 中选中的天赋页并重新导出。',
+    'POE2_TREE_VERSION_MISMATCH': '天赋页与导出版本不一致，请核对原始构筑。',
+    'POE2_ENGINE_VERSION_MISMATCH': '计算引擎与记录不匹配，请保留原构筑，待对应引擎恢复。',
+    'POE2_LEGACY_ENGINE_UNAVAILABLE': '旧版计算环境暂不可用，保留旧构筑，稍后再试。',
+    'POE2_ENGINE_UNAVAILABLE': '计算引擎暂不可用，请稍后再试。',
+    'POE2_COMPARISON_BASELINE_MISMATCH': '请只对比同一构筑、同一引擎的两个成功方案。',
+}
+
+
 @dataclass
 class _Capability:
     context: object
@@ -58,6 +69,20 @@ class Poe2ToolGateway:
     def execute(self,token,operation,arguments):
         cap=self._cap(token)
         if operation not in self.OPERATIONS or not isinstance(arguments,dict):raise ValueError('invalid POE2 operation')
+        try:
+            result = self._execute(cap, operation, arguments)
+        except ValueError as exc:
+            code = str(exc)
+            if code not in _ENGINE_GUIDANCE:
+                raise
+            result = {'status':'blocked', 'errorCode':code, 'nextActions':[_ENGINE_GUIDANCE[code]]}
+        if cap.budget is not None:
+            result=dict(result,researchBudget=cap.budget.poe2_status())
+        cap.evidence.append({'operation':operation,'result':result})
+        if len(cap.evidence)>32:cap.evidence=cap.evidence[-32:]
+        return result
+
+    def _execute(self, cap, operation, arguments):
         p=cap.context.principal; a=self.application
         if operation.startswith('character_'):
             required={'character_create':{'provider','url','idempotencyKey'}, 'character_get':{'importId'},
@@ -108,10 +133,6 @@ class Poe2ToolGateway:
             if operation in {'get', 'export'}:
                 skills = build_skills(a.read_build(p, UUID(arguments['buildId'])).source_xml)
             result = dict(result, presentation=presentation(result, skills=skills))
-        if cap.budget is not None:
-            result=dict(result,researchBudget=cap.budget.poe2_status())
-        cap.evidence.append({'operation':operation,'result':result})
-        if len(cap.evidence)>32:cap.evidence=cap.evidence[-32:]
         return result
 
     def answer_evidence(self,token):return {'poe2':list(self._cap(token).evidence)}

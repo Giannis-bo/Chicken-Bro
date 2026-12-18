@@ -3,6 +3,52 @@ import unittest
 from server.app.chickenbro.application import ChatApplication
 
 class ContextTest(unittest.TestCase):
+    def test_role_names_and_query_parameters_are_not_edition_switches(self):
+        from server.app.chickenbro.research_context import wow_scope
+        for first, link, expected in [
+                ('怀旧服', 'https://raider.io/characters/us/area-52/Retail', 'classic'),
+                ('正式服', 'https://raider.io/characters/us/area-52/Beta?note=classic', 'retail'),
+                ('正式服', 'https://www.warcraftlogs.com/reports/EXAMPLE#source=PTR', 'retail'),
+                ('正式服', 'https://classic.warcraftlogs.com/reports/Retail', 'classic'),
+                ('怀旧服', '换到正式服，https://raider.io/characters/us/area-52/Beta', 'retail')]:
+            with self.subTest(link=link):
+                self.assertEqual(wow_scope([{'content': first}, {'content': link}]), expected)
+
+    def test_negative_followups_remove_only_the_specified_branch(self):
+        from server.app.chickenbro.research_context import wow_scope
+        for previous, correction, expected in [
+            ('比较正式服和 PTR', '排除 PTR', 'retail'),
+            ('比较正式服和 PTR', '不考虑正式服', 'test'),
+            ('比较正式服和怀旧服', '不要用正式服的数字', 'classic'),
+            ('比较正式服、怀旧服和测试服', '排除测试服', 'mixed'),
+            ('比较怀旧服和 PTR', '排除 PTR', 'classic'),
+        ]:
+            with self.subTest(previous=previous, correction=correction):
+                self.assertEqual(wow_scope([{'content': previous}, {'content': correction}]), expected)
+
+    def test_character_links_and_activity_words_do_not_change_the_players_edition(self):
+        from server.app.chickenbro.research_context import wow_scope
+        for question, expected in [('怀旧服能模拟吗', 'classic'), ('WLK 的天赋', 'classic'),
+                                   ('赛季服如何升级', 'classic'), ('测试区的职业改动', 'test'),
+                                   ('Beta 值得玩吗', 'test'), ('原版旧世', 'historical'),
+                                   ('不要用正式服的规则', 'non_live')]:
+            history = [{'role': 'user', 'content': question}]
+            for followup in ('https://raider.io/characters/us/area-52/Example', '这里有大秘境吗？', 'M+ 呢？'):
+                history.append({'role': 'user', 'content': followup})
+                with self.subTest(question=question, followup=followup):
+                    self.assertEqual(wow_scope(history), expected)
+            self.assertEqual(wow_scope([*history, {'role': 'user', 'content': '换到正式服模拟'}]), 'retail')
+            self.assertEqual(wow_scope([*history, {'role': 'user', 'content': '/新研究\n新问题'}]), 'unspecified')
+
+    def test_excluding_another_edition_does_not_discard_active_scope(self):
+        from server.app.chickenbro.research_context import wow_scope
+        for text in ('不是测试服', '排除 PTR', '不要拿正式服的数据', '不用正式服的数据',
+                     '不按正式服算', '别用国服正式服的数据', '不要用 美服 正式服 的规则'):
+            with self.subTest(text=text):
+                self.assertEqual(wow_scope([{'content': '我玩的是怀旧服'}, {'content': text}]), 'classic')
+        self.assertEqual(wow_scope([{'content': '比较正式服和怀旧服'}, {'content': '那大秘境呢？'}]), 'mixed')
+        self.assertEqual(wow_scope([{'content': '那大秘境呢？'}]), 'unspecified')
+
     def test_edition_follows_explicit_user_corrections_and_research_boundaries(self):
         from server.app.chickenbro.research_context import wow_scope
         history = [{'role': 'user', 'content': '经典旧世，部落怎么到荒芜之地？'},
@@ -11,9 +57,10 @@ class ContextTest(unittest.TestCase):
         self.assertEqual(wow_scope(history), 'classic')
         for text, expected in [('我问的是正式服，不是怀旧服', 'retail'),
                                ('不是正式服，是国服时光服', 'classic'),
-                               ('不是正式服，怎么跑尸？', 'non_live'),
+                               ('不是正式服，怎么跑尸？', 'classic'),
                                ('这个问题不问怀旧服', 'unspecified'),
                                ('怀旧服和正式服有何不同？', 'mixed'),
+                               ('比较 PTR 与正式服', 'mixed_test'),
                                ('再看看 PTR 改动', 'test'), ('历史版本中呢', 'historical'),
                                ('/新研究\n阿尔萨斯为什么去诺森德？', 'unspecified'),
                                ('换个话题，国服大秘境周几更新？', 'unspecified')]:
@@ -23,6 +70,7 @@ class ContextTest(unittest.TestCase):
                      'https://vanilla.warcraftlogs.com/reports/example']:
             self.assertEqual(wow_scope([{'role': 'user', 'content': text}]), 'classic')
         self.assertEqual(wow_scope([{'role': 'user', 'content': '60级怎么单刷熔火之心？'}]), 'unspecified')
+        self.assertEqual(wow_scope([{'role': 'user', 'content': '不是正式服，怎么跑尸？'}]), 'non_live')
 
     def prompt(self, history):
         return json.loads(ChatApplication._prompt(history, ''))

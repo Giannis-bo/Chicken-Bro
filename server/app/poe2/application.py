@@ -8,7 +8,7 @@ from uuid import UUID, uuid4
 
 from server.app.identity.domain import Principal
 from server.app.poe2.domain import Poe2Build, Poe2Job, Poe2JobStatus
-from server.app.poe2.engine import (calculation_version, crafting_import_link, decode_build,
+from server.app.poe2.engine import (ENGINE_TREES, LEGACY_VERSION, calculation_version, crafting_import_link, decode_build,
                                     pinned_engine, validate_changes)
 from server.app.poe2.repository import IdempotencyConflict
 from server.app.poe2.tree_translation import translate_tree
@@ -27,6 +27,11 @@ def validate_result(result: dict) -> None:
             or not result.get('inputSha256') or not result.get('exportCode')
             or not result.get('engineVersion') or result['engineVersion'] == 'unverified'):
         raise Poe2Error('POE2_RESULT_PROVENANCE_MISSING')
+    if not isinstance(result['engineVersion'], str) or result['engineVersion'] not in ENGINE_TREES:
+        raise Poe2Error('POE2_ENGINE_VERSION_MISMATCH', 503)
+    summary = result.get('summary')
+    if not isinstance(summary, dict) or summary.get('treeVersion') not in ENGINE_TREES[result['engineVersion']]:
+        raise Poe2Error('POE2_TREE_VERSION_MISMATCH', 409)
     stats = result['stats']
     if any(type(value) not in (float, int) or not math.isfinite(value) for value in stats.values()):
         raise Poe2Error('POE2_RESULT_METRICS_INVALID')
@@ -68,7 +73,10 @@ class Poe2Application:
         if not isinstance(title,str) or not 1 <= len(title.strip()) <= 128:
             raise Poe2Error('POE2_TITLE_INVALID')
         xml=decode_build(source)
-        result=self.engine.calculate(xml,{})
+        try:
+            result=self.engine.calculate(xml,{})
+        except RuntimeError as exc:
+            raise _engine_error(exc) from None
         validate_result(result)
         now=datetime.now(timezone.utc)
         build=Poe2Build(uuid4(),principal.user_id,title.strip(),xml,str(result.get('summary',{}).get('treeVersion') or game_version or 'unknown')[:64],str(league or '')[:64],
@@ -94,8 +102,9 @@ class Poe2Application:
 
     def baseline_job(self, principal: Principal, build_id: UUID):
         build = self.read_build(principal, build_id)
-        return self.repository.reusable_job(principal.user_id,build_id,{},
-            calculation_version(build.engine_version))
+        if build.engine_version not in ENGINE_TREES:
+            return None
+        return self.repository.reusable_job(principal.user_id, build_id, {}, build.engine_version)
 
     def submit_job(self, principal: Principal, build_id: UUID, changes: dict | None, idempotency_key: str,
                    *, reuse=False, admit=None) -> Poe2Job:
@@ -103,7 +112,11 @@ class Poe2Application:
         if not isinstance(idempotency_key,str) or not 1 <= len(idempotency_key) <= 128:
             raise Poe2Error('POE2_IDEMPOTENCY_KEY_INVALID')
         normalized=validate_changes(changes)
-        version=calculation_version(build.engine_version)
+        try:
+            version = calculation_version(build.engine_version)
+            self.engine.preflight(build.source_xml, version)
+        except RuntimeError as exc:
+            raise _engine_error(exc) from None
         identity={'buildId':str(build_id),'changes':normalized}
         if reuse:identity['engineVersion']=version
         request_hash=hashlib.sha256(json.dumps(identity,sort_keys=True,
@@ -115,27 +128,32 @@ class Poe2Application:
             if reuse:
                 key=hashlib.sha256(json.dumps({'source':build.input_sha256,'engine':version,'changes':normalized},
                     sort_keys=True,separators=(',',':')).encode()).hexdigest()
-                return self.repository.create_job(job,reuse_engine=version,admit=lambda cursor:admit(key,cursor) if admit else None)
-            return self.repository.create_job(job)
+                created = self.repository.create_job(job,reuse_engine=version,admit=lambda cursor:admit(key,cursor) if admit else None)
+            else:
+                created = self.repository.create_job(job)
+            return created.for_source(build.input_sha256, version)
         except IdempotencyConflict:raise Poe2Error('POE2_IDEMPOTENCY_CONFLICT',409) from None
         except KeyError:raise Poe2Error('POE2_BUILD_NOT_FOUND',404) from None
 
     def read_tree(self, principal: Principal, build_id: UUID, job_id: UUID | None = None):
         build = self.read_build(principal, build_id)
         source, version = build.source_xml, build.engine_version
+        expected_hash = build.input_sha256
         if job_id is not None:
             job = self.read_job(principal, job_id)
             if job.build_id != build_id:
                 raise Poe2Error('POE2_JOB_NOT_FOUND', 404)
-            if not job.result or not job.result.get('exportCode'):
+            if job.status != Poe2JobStatus.SUCCEEDED or not job.result or not job.result.get('exportCode'):
                 raise Poe2Error('POE2_TREE_NOT_READY', 409)
-            source, version = job.result['exportCode'], job.result['engineVersion']
+            if (job.result.get('engineVersion') != version or job.result.get('inputSha256') != build.input_sha256
+                    or not job.result.get('outputSha256')):
+                raise Poe2Error('POE2_TREE_VERSION_MISMATCH', 409)
+            source, expected_hash = job.result['exportCode'], job.result['outputSha256']
         try:
             tree = pinned_engine(self.engine, version).tree(source)
         except RuntimeError as exc:
-            code = str(exc)
-            raise Poe2Error(code if code.startswith('POE2_') else 'POE2_ENGINE_FAILED', 503) from None
-        if tree.get('engineVersion') != version or version == 'unverified':
+            raise _engine_error(exc) from None
+        if tree.get('engineVersion') != version or tree.get('inputSha256') != expected_hash:
             raise Poe2Error('POE2_TREE_VERSION_MISMATCH', 409)
         return {**translate_tree(tree), 'buildId': str(build.id), 'jobId': str(job_id) if job_id else None}
 
@@ -162,10 +180,23 @@ class Poe2Application:
         return {'url':crafting_import_link(item_text),'source':'item_text','verifiedProbability':False}
 
 
+def _engine_error(exc: RuntimeError) -> Poe2Error:
+    code = str(exc)
+    return Poe2Error(code if code.startswith('POE2_') else 'POE2_ENGINE_FAILED', 503)
+
+
+def _display_summary(summary, version):
+    data = dict(summary)
+    points = data.get('weaponSetPoints')
+    if version == LEGACY_VERSION and isinstance(points, list) and len(points) == 3 and points[2] == 0:
+        data['weaponSetPoints'] = points[:2]
+    return data
+
+
 def build_packet(build: Poe2Build, *, include_source=False):
     packet={'id':str(build.id),'title':build.title,'gameVersion':build.game_version,'league':build.league,
         'sourceType':'pob2','inputSha256':build.input_sha256,'engineVersion':build.engine_version,
-        'summary':dict(build.summary),'createdAt':build.created_at.isoformat()}
+        'summary':_display_summary(build.summary, build.engine_version),'createdAt':build.created_at.isoformat()}
     if include_source:packet['source']=build.source_xml
     return packet
 
@@ -173,6 +204,8 @@ def build_packet(build: Poe2Build, *, include_source=False):
 def job_packet(job: Poe2Job):
     result = dict(job.result) if job.result is not None else None
     if result is not None:
+        if isinstance(result.get('summary'), dict):
+            result['summary'] = _display_summary(result['summary'], result.get('engineVersion'))
         setup = skill_setup(result.get('exportCode'))
         if setup is not None:
             result['skillSetup'] = setup

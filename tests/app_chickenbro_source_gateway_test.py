@@ -18,7 +18,10 @@ class ChickenbroSourceGatewayTest(unittest.TestCase):
         from unittest.mock import Mock
         for scope, name, allowed in [('test', '12.1 PTR', True), ('test', '12.1', False),
                                      ('test', None, False), ('retail', '测试服', False),
-                                     ('retail', '12.1', True), ('mixed', '12.1 PTR', True)]:
+                                     ('retail', '12.1', True), ('mixed', '12.1 PTR', False),
+                                     ('mixed_test', '12.1 PTR', True), ('mixed_test', '12.1', True),
+                                     ('mixed', None, False), ('unspecified', '12.1 Beta', False),
+                                     ('unspecified', '12.1', True)]:
             with self.subTest(scope=scope, partition=name):
                 service, budget = Mock(), Mock()
                 budget.reserve.return_value = (None, 'receipt')
@@ -42,12 +45,14 @@ class ChickenbroSourceGatewayTest(unittest.TestCase):
             token = gateway.issue_capability(SimpleNamespace(game=game, wow_scope=scope))
             for provider in ('warcraftlogs', 'warcraftlogs_batch', 'raiderio', 'raiderio_rankings'):
                 self.assertEqual(gateway.query(token, provider, 'test')['errorCode'], 'SOURCE_EDITION_UNSUPPORTED')
+                self.assertEqual(gateway.reserve_scope(token, provider, 'test', {})['errorCode'], 'SOURCE_EDITION_UNSUPPORTED')
             self.assertEqual(gateway.seed_evidence(token, {'facts': [{'reportCode': 'other', 'fightId': 1}]}), {'facts': []})
             self.assertFalse(gateway.answer_evidence(token).get('attemptedWcl'))
             gateway.revoke(token)
             with self.assertRaises(SourceGatewayUnauthorized):
                 gateway.query(token, 'public_web', 'test')
         budget.reserve.assert_not_called()
+        budget.reserve_scope.assert_not_called()
         service.query.assert_not_called()
 
     def test_logged_cast_counts_are_preserved_without_manual_attribution(self):

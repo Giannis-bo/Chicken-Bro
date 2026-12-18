@@ -7,7 +7,7 @@ local function read(path)
     return content
 end
 local input = assert(json.decode(read(assert(os.getenv('POE2_INPUT')))))
-local treeView = dofile(arg[0]:gsub('bridge.lua$', 'tree_view.lua'))
+local treeView, weaponSetCount = dofile(arg[0]:gsub('bridge.lua$', 'tree_view.lua'))
 local function execute()
     dofile('HeadlessWrapper.lua')
     -- Upstream headless stubs are suitable for tests, but export/compressed data
@@ -71,6 +71,8 @@ local function execute()
     local output = build.calcsTab.mainOutput
     local used, asc, secondary, _, weapon1, weapon2, weapon3 = build.spec:CountAllocNodes()
     weapon3 = weapon3 or 0
+    local weaponPoints = {weapon1, weapon2}
+    if weaponSetCount(build, weapon3) == 3 then weaponPoints[3] = weapon3 end
     local largest = math.max(weapon1, weapon2, weapon3)
     local spent = used - weapon1 - weapon2 - weapon3 + largest
     local weaponLimit = build.maxWeaponSets + (output.PassivePointsToWeaponSetPoints or 0)
@@ -128,7 +130,7 @@ local function execute()
     local xml = assert(build:SaveDB('code'), 'POE2_EXPORT_FAILED')
     return {stats = stats, summary = {level = build.characterLevel, className = build.spec.curClassName,
         ascendancy = build.spec.curAscendClassName, treeVersion = build.spec.treeVersion,
-        passivePoints = spent, weaponSetPoints = {weapon1, weapon2, weapon3}, weaponSetLimit = weaponLimit},
+        passivePoints = spent, weaponSetPoints = weaponPoints, weaponSetLimit = weaponLimit},
         effectiveConfig = config, mainSocketGroup = build.mainSocketGroup, skills = skills,
         items = items, allocatedNodes = nodes, unsupported = unsupported, exportXml = xml,
         scope = 'configured_theoretical_calculation'}

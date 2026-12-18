@@ -4,6 +4,54 @@ import zlib
 
 
 class Poe2InputTests(unittest.TestCase):
+    def test_duplicating_a_release_label_does_not_verify_an_unrelated_installation(self):
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from server.app.poe2.engine import PobEngine, RELEASE_VERSION
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {'POE2_ENGINE_VERSION': RELEASE_VERSION}):
+            (Path(folder) / 'src').mkdir()
+            (Path(folder) / 'src/HeadlessWrapper.lua').write_text('wrong wrapper')
+            with self.assertRaisesRegex(RuntimeError, 'POE2_ENGINE_VERSION_MISMATCH'):
+                PobEngine(root=folder, lua='/bin/true').require_available()
+
+    def test_unknown_installation_and_missing_tree_are_rejected_before_lua(self):
+        import os
+        from unittest.mock import patch
+        from server.app.poe2.engine import LEGACY_VERSION, PobEngine, calculation_version
+        xml = '<PathOfBuilding2><Build/><Tree><Spec treeVersion="1_0"/></Tree></PathOfBuilding2>'
+        with patch.dict(os.environ, {'POE2_ENGINE_VERSION': 'typo'}):
+            with self.assertRaisesRegex(RuntimeError, 'POE2_ENGINE_VERSION_MISMATCH'):
+                PobEngine(root='/not-an-installation').calculate(xml)
+            with self.assertRaisesRegex(RuntimeError, 'POE2_ENGINE_VERSION_MISMATCH'):
+                calculation_version('unrecorded')
+        with patch.dict(os.environ, {'POE2_ENGINE_VERSION': LEGACY_VERSION}):
+            with self.assertRaisesRegex(ValueError, 'POE2_TREE_VERSION_UNSUPPORTED'):
+                PobEngine(root='/not-an-installation').calculate('<PathOfBuilding2><Build/></PathOfBuilding2>')
+
+    def test_output_export_must_resolve_to_the_same_active_tree(self):
+        import json
+        import os
+        from pathlib import Path
+        from types import SimpleNamespace
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from server.app.poe2.engine import PobEngine, RELEASE_VERSION
+        xml = ('<PathOfBuilding2><Build/><Tree activeSpec="2">'
+               '<Spec treeVersion="0_5"/><Spec treeVersion="1_0"/></Tree></PathOfBuilding2>')
+        def run(_command, **kwargs):
+            Path(kwargs['env']['POE2_OUTPUT']).write_text(json.dumps({
+                'summary': {'treeVersion': '1_0'}, 'exportXml': xml.replace('activeSpec="2"', 'activeSpec="1"')}))
+            return SimpleNamespace(returncode=0)
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {'POE2_ENGINE_VERSION': RELEASE_VERSION}), \
+                patch.object(PobEngine, 'require_available'), \
+                patch('server.app.poe2.engine.subprocess.run', side_effect=run):
+            (Path(folder) / 'src').mkdir()
+            (Path(folder) / 'src/HeadlessWrapper.lua').touch()
+            with self.assertRaisesRegex(ValueError, 'POE2_TREE_VERSION_MISMATCH'):
+                PobEngine(root=folder, lua='/bin/true').calculate(xml)
+
     def test_version_uses_active_tree_and_never_the_build_file_format(self):
         from server.app.poe2.engine import active_tree_version
         xml = ('<PathOfBuilding2><Build targetVersion="0_1"/><Tree activeSpec="2">'
@@ -39,6 +87,12 @@ class Poe2InputTests(unittest.TestCase):
     def decoder(self):
         from server.app.poe2.engine import decode_build
         return decode_build
+
+    def test_share_codes_and_pasted_xml_use_the_same_input_bytes(self):
+        xml = '<PathOfBuilding2><Build/><Tree><Spec treeVersion="1_0"/></Tree></PathOfBuilding2>'
+        for boundary in ('\n','\r\n',' \t'):
+            code = base64.urlsafe_b64encode(zlib.compress((xml + boundary).encode())).decode()
+            self.assertEqual(self.decoder()(code), self.decoder()(xml + boundary))
 
     def test_share_code_restores_xml_without_changing_build(self):
         xml = '<PathOfBuilding2><Build level="90" className="Monk"/></PathOfBuilding2>'

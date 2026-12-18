@@ -20,7 +20,12 @@ local function arcFor(a, b, connection, tree)
     return {x = cx, y = cy, radius = r, start = first, sweep = delta}
 end
 
-return function(build)
+local function weaponSetCount(build, third)
+    local count = build.itemsTab.GetWeaponSetCount and build.itemsTab:GetWeaponSetCount() or 2
+    return math.max(count, (third or 0) > 0 and 3 or 2)
+end
+
+local function treeView(build)
     local spec = build.spec
     local nodes, edges, present, seen = {}, {}, {}, {}
     for id, node in pairs(spec.nodes) do
@@ -51,9 +56,10 @@ return function(build)
     end
     table.sort(nodes, function(a, b) return a.id < b.id end)
     local _, _, _, _, _, _, third = spec:CountAllocNodes()
-    local count = build.itemsTab.GetWeaponSetCount and build.itemsTab:GetWeaponSetCount() or 2
     return {treeVersion = spec.treeVersion, className = spec.curClassName,
-        weaponSetCount = math.max(count, (third or 0) > 0 and 3 or 2),
+        weaponSetCount = weaponSetCount(build, third),
         ascendancy = spec.curAscendClassName or '', secondaryAscendancy = spec.curSecondaryAscendClassName or '',
         nodes = nodes, edges = edges}
 end
+
+return treeView, weaponSetCount

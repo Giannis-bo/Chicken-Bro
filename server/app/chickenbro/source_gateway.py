@@ -30,11 +30,17 @@ DEFAULT_SOURCE_GATEWAY_URL = "http://127.0.0.1:8790" + SOURCE_GATEWAY_PATH
 MAX_SOURCE_RESULT_BYTES = 180000  # Match ToolRecorder's UTF-8 serialization limit.
 
 
+def _blocked_source():
+    return {'status': 'blocked', 'errorCode': 'SOURCE_EDITION_UNSUPPORTED', 'facts': [],
+            'limitations': ['This provider does not attest the requested game or edition.'],
+            'nextActions': ['Use public sources for the requested edition. Do not rewrite the hostname.']}
+
+
 def _edition_rankings(scope: str, result: Mapping[str, Any]) -> Mapping[str, Any]:
     # A catalog may contain both realms. Never expose mismatched samples to
     # either the model or the persistent answer evidence index.
     if 'rankings' not in result:
-        if scope in ('test', 'mixed') and result.get('facts'):
+        if scope in ('test', 'mixed_test') and result.get('facts'):
             return {**result, 'nextActions': [
                 'Select the requested partition by name from this catalog. Keep PTR and live samples separate.']}
         return result
@@ -397,9 +403,7 @@ class ChickenbroSourceGateway:
                 raise SourceGatewayUnauthorized("source gateway capability is invalid or expired")
             game, scope = self._source_scopes[token]
             if not source_available(game, scope, str(provider).strip().lower()):
-                return {'status': 'blocked', 'errorCode': 'SOURCE_EDITION_UNSUPPORTED', 'facts': [],
-                        'limitations': ['This provider does not attest the requested game or edition.'],
-                        'nextActions': ['Use public sources for the requested edition. Do not rewrite the hostname.']}
+                return _blocked_source()
             if str(provider).lower().startswith('warcraftlogs'):
                 index = self._answer_evidence.setdefault(token, {"reports": [], "groups": [], "truncated": False})
                 index['attemptedWcl'] = True
@@ -442,6 +446,8 @@ class ChickenbroSourceGateway:
     def reserve_scope(self, token, provider, target, options):
         with self._lock:
             if not self._valid(token,self._aware_now()):raise SourceGatewayUnauthorized()
+            if not source_available(*self._source_scopes[token], str(provider).strip().lower()):
+                return _blocked_source()
             return self._budgets[token].reserve_scope(provider,target,options)
 
     def seed_evidence(self, token, evidence):

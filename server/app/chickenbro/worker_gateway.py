@@ -55,6 +55,9 @@ class ToolRecorder:
                         JOIN chat.agent_runs prior ON prior.id=t.run_id
                         JOIN chat.agent_runs current ON current.id=%s AND current.user_id=prior.user_id
                             AND current.conversation_id=prior.conversation_id
+                        JOIN chat.research_runs old_scope ON old_scope.run_id=prior.id
+                        JOIN chat.research_runs new_scope ON new_scope.run_id=current.id
+                            AND new_scope.research_id=old_scope.research_id
                         WHERE t.operation=%s AND t.request_hash IN (%s,%s) AND t.state='completed'
                             AND t.started_at>now()-interval '6 hours'
                             AND t.result_json->>'status'='verified'
@@ -64,7 +67,7 @@ class ToolRecorder:
                     row=cur.fetchone()
                     if row:
                         reused=row[1]
-                        reused['reuse']={'runId':str(row[0]),'upstreamCalls':0,'scope':'same account and conversation; completed fight; original result less than 6h old'}
+                        reused['reuse']={'runId':str(row[0]),'upstreamCalls':0,'scope':'same owner, conversation and research, completed fight within 6h'}
                 cur.execute("""INSERT INTO chat.tool_results(run_id,call_id,operation,request_hash,state,request_json)
                     VALUES (%s,%s,%s,%s,'started',%s::jsonb)""",(self.run_id,call_id,operation,digest,json.dumps(arguments,ensure_ascii=False) if operation.startswith('source.') else None))
         try:

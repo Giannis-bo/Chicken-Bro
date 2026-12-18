@@ -25,6 +25,36 @@ NOW = datetime(2026, 9, 3, 12, 0, tzinfo=timezone.utc)
 
 
 class AppRuntimeReadinessTest(unittest.TestCase):
+    def test_verified_cli_cannot_mask_a_wrong_or_missing_managed_model_profile(self):
+        with tempfile.TemporaryDirectory() as folder:
+            binary = Path(folder, 'codex')
+            binary.write_bytes(b'codex')
+            binary.chmod(0o755)
+            env = {'CODEX_HOME': folder, 'WOW_CODEX_BIN': str(binary), 'WOW_APP_ENV': 'production',
+                   'WOW_CODEX_PROFILE': 'chickenbro-production', 'WOW_CHICKENBRO_CODEX_ENABLED': '1',
+                   'WOW_CODEX_RUNTIME_REVISION': 'codex:sha256:' + hashlib.sha256(binary.read_bytes()).hexdigest()}
+            file = Path(folder, 'chickenbro-production.config.toml')
+            for contents in (None, 'model="gpt-6.3-astra"', 'model="gpt-6.3-astra"\nmodel_reasoning_effort="low"',
+                             'model="other"\nmodel_reasoning_effort="xhigh"', 'broken = ['):
+                if contents is not None:
+                    file.write_text(contents)
+                with self.subTest(contents=contents):
+                    self.assertEqual(codex_probe(env), ComponentState('blocked', 'CODEX_PROFILE_INVALID'))
+            file.write_text('model="gpt-6.3-astra"\nmodel_reasoning_effort="xhigh"')
+            self.assertEqual(codex_probe(env), ComponentState('ready', ''))
+            self.assertEqual(codex_probe({**env, 'WOW_CODEX_PROFILE': ''}).status, 'blocked')
+
+    def test_dual_game_readiness_detects_missing_release_and_legacy_runtime_files(self):
+        from server.app.poe2.engine import RELEASE_VERSION
+        settings = self._settings(Path('/nonexistent/heartbeat'))
+        env = {'POE2_ENGINE_VERSION': RELEASE_VERSION, 'POE2_POB_ROOT': '/missing/pob',
+               'POE2_LUAJIT': '/missing/lua', 'POE2_LEGACY_RUNTIME_ROOT': '/missing/archive'}
+        with patch('server.app.platform.health.database_probe', return_value=lambda: ComponentState('ready','')):
+            states = default_readiness_registry(settings, env).check_all()
+        self.assertIn('poe2', states)
+        self.assertEqual(states['poe2'].status, 'blocked')
+        self.assertNotIn('/missing', states['poe2'].code)
+
     def _settings(self, heartbeat_path: Path, *, environment: str = "candidate") -> AppSettings:
         return AppSettings(
             environment=environment,

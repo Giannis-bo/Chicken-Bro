@@ -9,6 +9,7 @@ import time
 from collections import deque
 
 from server.app.chickenbro.stream import CodexStreamError
+from server.app.chickenbro.model_profile import SERVICE_MODEL, SERVICE_EFFORT
 
 _MAX_LINE_BYTES = 1024 * 1024
 _MAX_TEXT_CHARS = 262144
@@ -225,6 +226,8 @@ class CodexStdioSession:
             self.send({"method": "initialized", "params": {}})
             model = profile_config.get("model")
             effort = profile_config.get("model_reasoning_effort")
+            if model == SERVICE_MODEL and effort != SERVICE_EFFORT:
+                raise invalid()
             result = self.request(2, "thread/start", {
                 "cwd": str(job_dir), "ephemeral": True, "sandbox": "read-only", "approvalPolicy": "never",
                 "developerInstructions": developer_instructions,
@@ -234,7 +237,7 @@ class CodexStdioSession:
             # A provider fallback must not be counted as a response from the
             # configured model. Older profiles may predate the echo fields.
             for field, expected in (("model", model), ("reasoningEffort", effort)):
-                if expected and (field in result or model == "gpt-6.3-astra") and result.get(field) != expected:
+                if expected and (field in result or model == SERVICE_MODEL) and result.get(field) != expected:
                     raise invalid()
             self.thread_id = self._id(result.get("thread", {}).get("id"))
             result = self.request(3, "turn/start", {

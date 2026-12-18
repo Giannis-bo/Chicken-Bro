@@ -16,6 +16,7 @@ export function poe2Term(name: string, kind: Poe2TermKind, engine?: string): str
 export function poe2GemInput(name: string, engine?: string): string {
   const matches = terms(engine).filter(term => term.kind === 'gem' && term.zhCN === name)
   if (matches.length === 1) return matches[0]!.en
+  if (matches.length > 1) throw new Error(`“${name}”对应多个宝石，请输入 PoB 原名 ${matches.map(term => term.en).join(' 或 ')}。`)
   if (/[\u3400-\u9fff]/u.test(name)) throw new Error(`“${name}”国服名称待核实，请核对名称与阶级，或使用 PoB 原文名称。`)
   return name
 }
@@ -26,17 +27,17 @@ export function poe2Config(config: Record<string, unknown>): string[] {
   const values: Record<string, string> = {None: '普通敌人', Boss: '首领', Pinnacle: '巅峰首领'}
   return Object.entries(config).filter(([key]) => key in configLabels).map(([key, value]) => `${configLabels[key]}：${typeof value === 'boolean' ? (value ? '是' : '否') : key === 'enemyIsBoss' ? values[String(value)] ?? String(value) : String(value)}`)
 }
-export function poe2Unsupported(line: string): string {
+export function poe2Unsupported(line: string, engine?: string): string {
   if (line === 'Your unreserved Spirit is negative') return '可用精魂为负，请检查精魂保留与技能启用设置。'
   const groups = /^You have too many gem groups allocated\. Max allowed is (\d+)\. You have (\d+) non-item\/non-granted gem groups allocated\.$/u.exec(line)
   if (groups) return `技能组超过上限：最多 ${groups[1]} 组，当前启用了 ${groups[2]} 组（不含装备或额外授予的技能组）。`
   if (line === 'Passive points exceed level budget (all quest rewards assumed)') return '天赋点超过当前等级预算（已假定领取全部任务奖励）。'
-  if (line.startsWith('Unrecognized gem: ')) return line.slice(18) ? `引擎未识别技能：${poe2Term(line.slice(18), 'gem')}` : '存在未识别的空技能项，请在 PoB 中核对。'
+  if (line.startsWith('Unrecognized gem: ')) return line.slice(18) ? `引擎未识别技能：${poe2Term(line.slice(18), 'gem', engine)}` : '存在未识别的空技能项，请在 PoB 中核对。'
   const separator = line.indexOf(': ')
   const slot = line.slice(0, separator)
   const detail = line.slice(separator + 2)
   const effects: Record<string, string> = {'Used when you become Frozen': '被冰冻时使用', 'Used when you become Stunned': '被眩晕时使用', 'Used when you start Bleeding': '开始流血时使用', 'This Flask cannot be Used but applies its Effect constantly': '无法使用，但效果持续生效'}
   const life = /^Recover (\d+) Life when Used$/u.exec(detail)
-  if (separator >= 0 && resultSlots[slot]) return `${resultSlots[slot]}：${effects[detail] ?? (life ? `使用时回复 ${life[1]} 点生命` : '词缀待核对，原文见下方原始技术数据')}（引擎未完整支持）`
-  return '引擎提示待核对，原文见下方原始技术数据。'
+  if (separator >= 0 && resultSlots[slot]) return `${resultSlots[slot]}：${effects[detail] ?? (life ? `使用时回复 ${life[1]} 点生命` : detail)}（引擎未完整支持）`
+  return line
 }

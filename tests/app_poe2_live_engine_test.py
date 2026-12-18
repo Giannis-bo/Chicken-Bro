@@ -16,6 +16,7 @@ class CloudPobTests(unittest.TestCase):
         old = engine.calculate(legacy.read_text())
         self.assertEqual(old['engineVersion'], LEGACY_VERSION)
         self.assertEqual(old['summary']['treeVersion'], '0_5')
+        self.assertEqual(old['summary']['weaponSetPoints'], [0, 0])
         fixtures = Path(os.environ['POE2_FIXTURE_DIR'])
         xml = ET.fromstring((fixtures / 'build-1.xml').read_text())
         node = json.loads((fixtures / 'build-1.json').read_text())['reachableNode']
@@ -33,6 +34,26 @@ class CloudPobTests(unittest.TestCase):
         previous = pinned_engine(engine, old['engineVersion']).tree(old['exportCode'])
         self.assertEqual((previous['treeVersion'], previous['weaponSetCount']), ('0_5', 2))
         self.assertEqual(engine.calculate(old['exportCode'])['stats'], old['stats'])
+
+    def test_level_export_and_reimport_bind_the_same_bytes_and_read_old_job_exports(self):
+        import base64
+        import hashlib
+        import zlib
+        from server.app.poe2.engine import PobEngine, decode_build
+        engine = PobEngine()
+        source = (Path(os.environ['POE2_FIXTURE_DIR']) / 'build-1.xml').read_text()
+        changed = engine.calculate(source, {'level':85})
+        raw = zlib.decompress(base64.urlsafe_b64decode(changed['exportCode']))
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), changed['outputSha256'])
+        saved_xml = decode_build(changed['exportCode'])
+        baseline = engine.calculate(saved_xml)
+        self.assertEqual(baseline['summary']['level'], 85)
+        self.assertEqual(baseline['stats'], changed['stats'])
+        self.assertEqual(baseline['inputSha256'], changed['outputSha256'])
+        historical = raw.rstrip() + b'\n'
+        previous = base64.urlsafe_b64encode(zlib.compress(historical)).decode()
+        self.assertEqual(engine.tree(previous)['inputSha256'], hashlib.sha256(historical).hexdigest())
+        self.assertEqual(decode_build(previous), saved_xml)
 
     def test_engine_child_cannot_create_network_socket(self):
         import subprocess
@@ -81,6 +102,7 @@ class CloudPobTests(unittest.TestCase):
         self.assertEqual(changed['skills'][0]['gems'][0]['name'], 'Spark')
         again = engine.calculate(changed['exportCode'])
         self.assertEqual(changed['stats'], again['stats'])
+        self.assertEqual(changed['outputSha256'], again['inputSha256'])
         self.assertIsInstance(changed['effectiveConfig'], dict)
 
     def test_passive_allocation_and_removal_use_real_connected_tree(self):

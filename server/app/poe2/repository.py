@@ -81,11 +81,14 @@ class PostgresPoe2Repository:
         cur.execute("""SELECT id,user_id,build_id,idempotency_key,request_hash,changes_json,status,
             result_json,public_error_code,attempt_count,lease_owner,lease_expires_at,created_at,updated_at
             FROM poe2.jobs WHERE user_id=%s AND build_id=%s AND changes_json=%s::jsonb
-            AND EXISTS (SELECT 1 FROM poe2.builds b WHERE b.id=poe2.jobs.build_id AND b.deleted_at IS NULL)
+            AND EXISTS (SELECT 1 FROM poe2.builds b
+                WHERE b.id=poe2.jobs.build_id AND b.user_id=poe2.jobs.user_id AND b.deleted_at IS NULL
+                  AND b.engine_version=%s AND (poe2.jobs.status <> 'succeeded'
+                      OR b.input_sha256=poe2.jobs.result_json->>'inputSha256'))
             AND ((status='succeeded' AND result_json->>'engineVersion'=%s)
                 OR (status IN ('queued','running') AND request_hash=%s))
             ORDER BY (status='succeeded') DESC,created_at DESC LIMIT 1""",
-            (user_id,build_id,_json(changes),engine_version,request_hash))
+            (user_id,build_id,_json(changes),engine_version,engine_version,request_hash))
         row=cur.fetchone()
         return self._job(row) if row else None
 
@@ -135,7 +138,8 @@ class PostgresPoe2Repository:
         return job
 
     def get_job(self, user_id: UUID, job_id: UUID) -> Poe2Job | None:
-        return self._get_job("user_id=%s AND id=%s AND EXISTS (SELECT 1 FROM poe2.builds b WHERE b.id=poe2.jobs.build_id AND b.deleted_at IS NULL)",(user_id,job_id))
+        jobs = self._owner_jobs(user_id, job_id=job_id, limit=1)
+        return jobs[0] if jobs else None
 
     def get_job_internal(self, job_id: UUID) -> Poe2Job | None:
         return self._get_job("id=%s",(job_id,))
@@ -150,18 +154,24 @@ class PostgresPoe2Repository:
         return self._job(row) if row else None
 
     def list_jobs(self, user_id: UUID, build_id: UUID | None = None, limit: int = 50):
+        return self._owner_jobs(user_id, build_id=build_id, limit=limit)
+
+    def _owner_jobs(self, user_id, *, job_id=None, build_id=None, limit):
         with self._connect() as conn:
             with conn.cursor() as cur:
-                query="""SELECT id,user_id,build_id,idempotency_key,request_hash,changes_json,status,
-                    result_json,public_error_code,attempt_count,lease_owner,lease_expires_at,created_at,updated_at
-                    FROM poe2.jobs WHERE user_id=%s AND EXISTS
-                    (SELECT 1 FROM poe2.builds b WHERE b.id=poe2.jobs.build_id AND b.deleted_at IS NULL)"""
+                query="""SELECT j.id,j.user_id,j.build_id,j.idempotency_key,j.request_hash,j.changes_json,j.status,
+                    j.result_json,j.public_error_code,j.attempt_count,j.lease_owner,j.lease_expires_at,j.created_at,
+                    j.updated_at,b.input_sha256,b.engine_version FROM poe2.jobs j
+                    JOIN poe2.builds b ON b.id=j.build_id AND b.user_id=j.user_id
+                    WHERE j.user_id=%s AND b.deleted_at IS NULL"""
                 params=[user_id]
+                if job_id is not None:
+                    query += " AND j.id=%s"; params.append(job_id)
                 if build_id is not None:
-                    query += " AND build_id=%s"; params.append(build_id)
-                query += " ORDER BY created_at DESC,id DESC LIMIT %s"; params.append(min(max(limit,1),100))
+                    query += " AND j.build_id=%s"; params.append(build_id)
+                query += " ORDER BY j.created_at DESC,j.id DESC LIMIT %s"; params.append(min(max(limit,1),100))
                 cur.execute(query,tuple(params)); rows=cur.fetchall()
-        return [self._job(row) for row in rows]
+        return [self._job(row).for_source(_v(row,'input_sha256',14), _v(row,'engine_version',15)) for row in rows]
 
     def claim_next(self, worker_id: str, now: datetime | None = None, lease_seconds: int = 60) -> Poe2Job | None:
         now=now or datetime.now(timezone.utc); expires=now+timedelta(seconds=lease_seconds)

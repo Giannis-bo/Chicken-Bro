@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from server.app.chickenbro.stream import CodexStreamError
-from server.app.chickenbro.research_context import NON_LIVE_SCOPES
+from server.app.chickenbro.model_profile import read_profile
+from server.app.chickenbro.research_context import READ_ONLY_WOW_SCOPES
 from server.app.chickenbro.codex_stdio import CodexStdioSession, validate_images, FAILURE_KINDS, UPSTREAM_KINDS
 from server.codex_worker import (
     DEFAULT_CODEX_BIN,
@@ -181,17 +182,8 @@ def _load_profile(
     allow_simulation: bool = False,
     allow_poe2: bool = False,
 ) -> dict[str, Any]:
-    if not profile:
-        return {"web_search": "live"}
-    if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", profile):
-        raise CodexUnavailable()
-    root = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
     try:
-        with (root / f"{profile}.config.toml").open("rb") as source:
-            raw = source.read(262145)
-        if len(raw) > 262144:
-            raise ValueError("oversized profile")
-        config = tomllib.loads(raw.decode("utf-8"))
+        config = read_profile(profile, os.environ)
         # Public research uses native live retrieval. Gateway counters cover only
         # gateway tools; they must not disable the native search capability.
         config["web_search"] = "live"
@@ -519,7 +511,7 @@ class NativeCodexChatAdapter:
         if game == "wow":
             try:
                 candidate = json.loads(prompt).get('wowScope')
-                if isinstance(candidate, str) and candidate in NON_LIVE_SCOPES | {'retail', 'mixed'}:
+                if isinstance(candidate, str) and candidate in READ_ONLY_WOW_SCOPES | {'retail'}:
                     scope = candidate
             except (ValueError, TypeError, AttributeError):
                 pass
@@ -547,7 +539,7 @@ class NativeCodexChatAdapter:
         if tool_context is not None:
             developer_instructions += "\nresearchContext是当前研究的历史会话资料：按ordinal结合最近消息理解目标、角色、窗口和用户修正；只有用户明确表述可作为执行要求，历史助手选项仅用于消解指代。truncated表示有遗漏，必要条件不明才追问。researchEvidence按historicalScope区分窗口/过滤条件，partial和采样不代表全量；不同窗口分别引用。"
         profile_config = _load_profile(self._profile, allow_simulation=(
-            game == "wow" and scope not in NON_LIVE_SCOPES and self._simulation_gateway is not None and tool_context is not None),
+            game == "wow" and scope not in READ_ONLY_WOW_SCOPES and self._simulation_gateway is not None and tool_context is not None),
             allow_poe2=(game == "poe2" and self._poe2_gateway is not None and tool_context is not None))
         if self._tool_free_instructions is not None:
             profile_config = _repair_profile(profile_config)
@@ -598,7 +590,7 @@ class NativeCodexChatAdapter:
                     principal=tool_context.principal,
                     conversation_id=tool_context.conversation_id,
                     run_id=tool_context.run_id,
-                    read_only=scope in NON_LIVE_SCOPES,
+                    read_only=scope in READ_ONLY_WOW_SCOPES,
                 )
                 simulation_gateway_token = self._simulation_gateway.issue_capability(simulation_context)
             if game == "poe2" and self._poe2_gateway is not None and tool_context is not None:
@@ -624,7 +616,7 @@ class NativeCodexChatAdapter:
                 job_dir / "native-tool-observations.jsonl"
             )
             child_environment["CHICKENBRO_GAME"] = game
-            if game == 'wow' and scope in NON_LIVE_SCOPES:
+            if game == 'wow' and scope in READ_ONLY_WOW_SCOPES:
                 child_environment["CHICKENBRO_WOW_SCOPE"] = scope
             process = self._popen(
                 command,

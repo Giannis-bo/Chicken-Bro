@@ -271,8 +271,12 @@ class ResearchPostgresTest(unittest.TestCase):
         evidence=self.repo.research_evidence(self.owner,self.conversation)
         self.assertEqual(evidence['facts'][0]['players'][0]['combatantInfo']['stats']['Crit']['min'],622)
         self.assertEqual(self.repo.research_evidence(uuid4(),self.conversation)['facts'],[])
-        self.admit('/新研究\n一个独立新日志问题')
+        reset = self.admit('/新研究\n一个独立新日志问题')
         self.assertEqual(self.repo.research_evidence(self.owner,self.conversation)['facts'],[])
+        with self.connect() as conn:
+            conn.execute("INSERT INTO chat.executions(run_id,user_id,stage) VALUES (%s,%s,'succeeded')",(reset,self.owner))
+        new_receipt={'status':'unavailable','facts':[]}
+        self.assertEqual(ToolRecorder(self.connect,reset).execute('source.warcraftlogs',body,lambda:new_receipt),new_receipt)
         fresh=self.store(self.admit('继续新日志'))
         self.assertIsNone(fresh.reserve('warcraftlogs',body['target'].replace('fight=1','fight=4'),{'view':'overview'})[0])
 

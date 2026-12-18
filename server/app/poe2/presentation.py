@@ -3,7 +3,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from server.app.poe2.engine import LEGACY_VERSION
+from server.app.poe2.engine import ENGINE_TREES, LEGACY_VERSION
 
 
 @lru_cache(maxsize=2)
@@ -27,7 +27,18 @@ def build_skills(xml):
 
 
 def presentation(packet, *, skills=None):
+    if isinstance(packet.get('items'), list):
+        groups = {}
+        for item in packet['items']:
+            version = item.get('engineVersion')
+            if version in ENGINE_TREES:
+                groups.setdefault(version, []).append(item)
+        return {'locale': 'zh-CN', 'byEngine': {
+            version: presentation({'engineVersion': version, 'builds': builds})
+            for version, builds in groups.items()}}
     engine = packet.get('engineVersion') or (packet.get('result') or {}).get('engineVersion')
+    if engine not in ENGINE_TREES:
+        return {'locale': 'zh-CN', 'terms': [], 'unknown': [], **({'skills': skills} if skills is not None else {})}
     data = glossary(engine == LEGACY_VERSION)
     found = set()
     def collect(value):

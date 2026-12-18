@@ -115,16 +115,18 @@ class ResearchBudgetTest(unittest.TestCase):
     def test_ranked_wcl_followup_requires_observed_actor_match(self):
         url = 'https://www.warcraftlogs.com/reports/AAAAAAAAAAAAAAAA?fight=1'
         rows = [{'name':f'p{n}','server':{'name':'area-52','region':'us'},'reportUrl':url} for n in range(10)]
-        self.service.query = lambda *a, **kw: {'status':'source_reference','rankings':rows,'facts':[]}
-        self.query('warcraftlogs_rankings', encounterId=1, limit=10)
+        self.service.query = lambda *a, **kw: {'status':'source_reference','rankings':rows,'facts':[],
+                                               'scope': {'partitionName': '12.1'}}
+        self.assertEqual(self.query('warcraftlogs_rankings', encounterId=1, limit=10)['rankings'], rows)
         self.service.query = lambda *a, **kw: {'status':'verified', 'facts':[{'reportCode':'AAAAAAAAAAAAAAAA','fightId':1,'actors':[{'id':42,'name':'p0'},{'id':43,'name':'stranger'}]}]}
         self.query('warcraftlogs', url, view='overview')
         self.assertEqual(self.query('warcraftlogs', url+'&source=42', view='events')['status'], 'verified')
         self.blocked(self.query('warcraftlogs', url+'&source=43', view='events'))
     def test_rank_reservation_does_not_authorize_arbitrary_actor(self):
         url = 'https://www.warcraftlogs.com/reports/AAAAAAAAAAAAAAAA?fight=1'
-        self.service.query = lambda *a, **kw: {'status':'source_reference','rankings':[{'name':f'p{n}','server':{'name':'realm','region':'us'},'reportUrl':url} for n in range(10)],'facts':[]}
-        self.query('warcraftlogs_rankings', encounterId=1, limit=10)
+        self.service.query = lambda *a, **kw: {'status':'source_reference','scope': {'partitionName': '12.1'},
+            'rankings':[{'name':f'p{n}','server':{'name':'realm','region':'us'},'reportUrl':url} for n in range(10)],'facts':[]}
+        self.assertEqual(len(self.query('warcraftlogs_rankings', encounterId=1, limit=10)['rankings']), 10)
         self.blocked(self.query('warcraftlogs', url+'&source=999', view='events'))
 
     def test_top10_rio_player_can_read_wcl_details_with_compact_realm_name(self):

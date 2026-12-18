@@ -22,12 +22,12 @@ from xml.etree import ElementTree
 try:
     from .chickenbro_public_web_research import build_public_web_research_tool_result
     from .app.chickenbro.agent_skills import SKILL_IDS, POE2_SKILL_IDS, read_chickenbro_skill
-    from .app.chickenbro.research_context import NON_LIVE_SCOPES, source_available
+    from .app.chickenbro.research_context import READ_ONLY_WOW_SCOPES, source_available
     from .app.simulation.phase_schema import PHASE_SCHEMAS
 except ImportError:
     from chickenbro_public_web_research import build_public_web_research_tool_result
     from app.chickenbro.agent_skills import SKILL_IDS, POE2_SKILL_IDS, read_chickenbro_skill
-    from app.chickenbro.research_context import NON_LIVE_SCOPES, source_available
+    from app.chickenbro.research_context import READ_ONLY_WOW_SCOPES, source_available
     from app.simulation.phase_schema import PHASE_SCHEMAS
 
 
@@ -432,7 +432,7 @@ def _tool_definitions(game):
     if _game(game) == 'poe2':
         return POE2_TOOL_DEFINITIONS
     scope = os.environ.get('CHICKENBRO_WOW_SCOPE')
-    if scope not in NON_LIVE_SCOPES:
+    if scope not in READ_ONLY_WOW_SCOPES:
         return WOW_TOOL_DEFINITIONS
     allowed = {TOOL_NAME, 'read_chickenbro_skill', 'get_simulation_job', 'list_simulation_jobs'}
     if source_available('wow', scope, 'warcraftlogs_rankings'):

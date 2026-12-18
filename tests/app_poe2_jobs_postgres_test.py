@@ -7,15 +7,20 @@ from uuid import uuid4
 from server.app.identity.domain import Principal
 from server.app.poe2.application import Poe2Application, Poe2Error
 from server.app.poe2.domain import Poe2Build
+from server.app.poe2.engine import LEGACY_VERSION, RELEASE_VERSION
 from server.app.poe2.repository import LeaseLost, PostgresPoe2Repository
 
 
 class FakeEngine:
+    def preflight(self, source, version):
+        if version != LEGACY_VERSION:
+            raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
+
     def calculate(self, source, changes=None):
         import hashlib
-        return {'stats':{'Life':100+(changes or {}).get('level',0)},'summary':{'className':'Test'},
+        return {'stats':{'Life':100+(changes or {}).get('level',0)},'summary':{'className':'Test','treeVersion':'0_5'},
             'inputSha256':hashlib.sha256(source.encode()).hexdigest(),'outputSha256':'b'*64,
-            'exportCode':'export','engineVersion':'v0.23.1@test','changes':changes or {}}
+            'exportCode':'export','engineVersion':LEGACY_VERSION,'changes':changes or {}}
 
 
 @unittest.skipUnless(os.environ.get('POE2_TEST_DATABASE_URL'),'requires isolated POE2 PostgreSQL')
@@ -46,7 +51,7 @@ class Poe2PostgresTests(unittest.TestCase):
 
     def build(self):
         now=datetime.now(timezone.utc); xml='<PathOfBuilding2><Build/></PathOfBuilding2>'
-        b=Poe2Build(uuid4(),self.owner,'test',xml,'0.3','Standard','a'*64,'v0.23.1@test','export',{},now)
+        b=Poe2Build(uuid4(),self.owner,'test',xml,'0.3','Standard','a'*64,LEGACY_VERSION,'export',{},now)
         return self.repo.create_build(b)
 
     def test_owner_scope_idempotency_and_filtering(self):
@@ -88,12 +93,26 @@ class Poe2PostgresTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:jobs=list(pool.map(submit,range(2)))
         self.assertEqual(jobs[0].id,jobs[1].id); self.assertEqual(len(charged),1)
         with self.assertRaises(Poe2Error):self.app.submit_job(owner,build.id,{'level':91},jobs[0].idempotency_key,reuse=True)
-        # Engine identity is part of reuse; an old completed result cannot satisfy a new engine.
+        # Changing the active installation must not reassign saved builds.
         from unittest.mock import patch
-        with patch.dict(os.environ,{'POE2_ENGINE_VERSION':'new-engine'}):
-            self.assertIsNone(self.app.baseline_job(owner,build.id))
+        with patch.dict(os.environ,{'POE2_ENGINE_VERSION':RELEASE_VERSION}):
+            self.assertEqual(self.app.baseline_job(owner,build.id).id,baseline.id)
             fresh=self.app.submit_job(owner,build.id,{},'new-engine',reuse=True,admit=lambda key, cursor: charged.append(key))
-            self.assertNotEqual(fresh.id,baseline.id)
+            self.assertEqual(fresh.id,baseline.id)
+            self.assertEqual(len(charged),1)
+
+    def test_reuse_requires_current_build_input_and_recorded_engine(self):
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, '<PathOfBuilding2><Build/></PathOfBuilding2>')
+        baseline = self.app.baseline_job(owner, build.id)
+        for key, wrong in [('inputSha256', '0'*64), ('engineVersion', RELEASE_VERSION)]:
+            with self.subTest(key=key), self.admin_connect() as c:
+                c.execute('UPDATE poe2.jobs SET result_json=jsonb_set(result_json,%s,to_jsonb(%s::text)) WHERE id=%s',
+                          ([key], wrong, baseline.id))
+                c.commit()
+                self.assertIsNone(self.app.baseline_job(owner, build.id))
+                c.execute('UPDATE poe2.jobs SET result_json=jsonb_set(result_json,%s,to_jsonb(%s::text)) WHERE id=%s',
+                          ([key], baseline.result[key], baseline.id))
 
     def test_admission_failure_does_not_create_job(self):
         build=self.build(); owner=Principal(self.owner,'web_cookie')
@@ -101,6 +120,25 @@ class Poe2PostgresTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,'budget exhausted'):
             self.app.submit_job(owner,build.id,{'level':99},'blocked',reuse=True,admit=reject)
         self.assertEqual(self.app.list_jobs(owner,build.id),[])
+
+    def test_two_matching_but_wrong_results_are_not_exported_or_compared(self):
+        from server.app.poe2.worker import Poe2Worker
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, '<PathOfBuilding2><Build/></PathOfBuilding2>')
+        baseline = self.app.baseline_job(owner, build.id)
+        change = self.app.submit_job(owner,build.id,{'level':99},'change')
+        self.assertTrue(Poe2Worker(self.repo,FakeEngine()).run_once())
+        self.assertIn('metrics', self.app.compare(owner,[baseline.id,change.id]))
+        with self.admin_connect() as c:
+            c.execute("""UPDATE poe2.jobs SET result_json = jsonb_set(result_json, '{inputSha256}', to_jsonb(%s::text))
+                         WHERE build_id=%s AND user_id=%s""", ('0'*64,build.id,self.owner))
+        for job in [self.app.read_job(owner, change.id), *self.app.list_jobs(owner,build.id),
+                    *self.app.list_jobs(owner), self.app.submit_job(owner,build.id,{'level':99},'change')]:
+            self.assertEqual(job.public_error_code, 'POE2_RESULT_BASELINE_MISMATCH')
+            self.assertIsNone(job.result)
+        with self.assertRaises(Poe2Error):
+            self.app.compare(owner,[baseline.id,change.id])
+        self.assertEqual(self.repo.get_job_internal(change.id).result['inputSha256'], '0'*64)
 
     def test_import_persists_completed_baseline_with_owner_and_provenance(self):
         owner=Principal(self.owner,'web_cookie')

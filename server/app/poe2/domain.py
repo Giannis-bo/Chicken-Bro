@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from enum import Enum
 from typing import Mapping
@@ -43,3 +43,14 @@ class Poe2Job:
     lease_expires_at: datetime | None
     created_at: datetime
     updated_at: datetime
+
+    def for_source(self, input_sha256: str, engine_version: str) -> "Poe2Job":
+        """Keep mismatched historical results out of public read and replay paths."""
+        if self.status is not Poe2JobStatus.SUCCEEDED:
+            return self
+        if (self.result and input_sha256 and engine_version
+                and self.result.get('inputSha256') == input_sha256
+                and self.result.get('engineVersion') == engine_version):
+            return self
+        return replace(self, status=Poe2JobStatus.FAILED, result=None,
+                       public_error_code='POE2_RESULT_BASELINE_MISMATCH')

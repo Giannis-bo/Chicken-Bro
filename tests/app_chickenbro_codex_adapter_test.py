@@ -71,6 +71,51 @@ class Gateway:
 
 
 class ChickenbroCodexAdapterTest(unittest.TestCase):
+    def test_managed_profile_drift_is_stopped_before_invocation_even_if_the_cli_would_echo_it(self):
+        from unittest.mock import Mock
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'CODEX_HOME': directory}):
+            for name in ('chickenbro-production', 'chickenbro-candidate', 'chickenbro-official'):
+                for settings in ('model = "gpt-6.3-astra"', 'model = "gpt-6.3-astra"\nmodel_reasoning_effort = "low"',
+                                 'model = "changed"\nmodel_reasoning_effort = "xhigh"'):
+                    with self.subTest(name=name, settings=settings):
+                        Path(directory, name+'.config.toml').write_text(settings)
+                        popen = Mock(return_value=FakeProcess(answer()))
+                        adapter = NativeCodexChatAdapter(enabled=True, jobs_dir=directory, profile=name, popen=popen)
+                        with self.assertRaises(CodexStreamError):
+                            list(adapter.stream(prompt='hello', timeout_seconds=5))
+                        popen.assert_not_called()
+
+    def test_non_retail_followups_keep_both_mcp_and_gateway_read_only(self):
+        from uuid import uuid4
+        from server.app.identity.domain import Principal
+        from server.app.chickenbro.research_context import wow_scope
+        from server.app.chickenbro.simulation_tools import SimulationToolGateway
+        from server.chickenbro_native_mcp import handle_rpc_request
+
+        gateway = SimulationToolGateway(None)
+        checks = []
+        def popen(command, **kwargs):
+            env = kwargs['env']
+            with patch.dict(os.environ, env, clear=True):
+                methods = {tool['name'] for tool in handle_rpc_request(
+                    {'id': 1, 'method': 'tools/list'})['result']['tools']}
+            self.assertIn('get_simulation_job', methods)
+            self.assertNotIn('submit_simulation', methods)
+            self.assertNotIn('prepare_simulation', methods)
+            reply = gateway.execute(env['CHICKENBRO_SIMULATION_GATEWAY_TOKEN'], 'submit', {})
+            checks.append(reply.get('errorCode'))
+            return FakeProcess(answer())
+
+        with tempfile.TemporaryDirectory() as directory:
+            adapter = NativeCodexChatAdapter(enabled=True, jobs_dir=directory,
+                simulation_gateway=gateway, popen=popen)
+            for question in ('WLK 怀旧服', '测试区', '对比正式服和怀旧服'):
+                with self.subTest(question=question):
+                    scope = wow_scope([{'content': question}, {'content': 'https://raider.io/characters/us/area-52/Example'}])
+                    list(adapter.stream_for_chat(principal=Principal(uuid4(), 'web_cookie'),
+                        conversation_id=uuid4(), run_id=uuid4(), prompt=json.dumps({'wowScope': scope}), timeout_seconds=30))
+        self.assertEqual(checks, ['SIMC_RETAIL_ONLY'] * 3)
+
     def test_policy_rejection_remains_failed_without_retry_or_fabricated_answer(self):
         for phase in ('notification', 'terminal'):
             for kind in ('cyberPolicy', 'misalignmentPolicyViolation'):
