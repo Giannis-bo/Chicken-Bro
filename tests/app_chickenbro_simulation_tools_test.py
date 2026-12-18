@@ -31,6 +31,15 @@ class SimulationToolGatewayTest(unittest.TestCase):
     def advance(self, seconds):
         self.ticks += seconds
 
+    def test_non_retail_turn_cannot_prepare_or_submit_live_simulation(self):
+        context = simulation_tools.SimulationToolContext(self.owner, uuid4(), uuid4(), read_only=True)
+        token = self.gateway.issue_capability(context)
+        for operation in ('prepare', 'submit', 'preview', 'options', 'compare'):
+            reply = self.gateway.execute(token, operation, {})
+            self.assertEqual(reply['errorCode'], 'SIMC_RETAIL_ONLY')
+        self.assertNotEqual(self.gateway.execute(token, 'list', {}).get('status'), 'blocked')
+        self.assertNotEqual(self.prepare()['status'], 'blocked')
+
     def prepare(self, token=None):
         return self.gateway.execute(token or self.token, "prepare", {"sourceUrl": self.url})
 

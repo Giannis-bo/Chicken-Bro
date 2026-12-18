@@ -3,13 +3,13 @@
 import hashlib
 import json
 import math
-import os
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from server.app.identity.domain import Principal
 from server.app.poe2.domain import Poe2Build, Poe2Job, Poe2JobStatus
-from server.app.poe2.engine import decode_build, validate_changes, crafting_import_link
+from server.app.poe2.engine import (calculation_version, crafting_import_link, decode_build,
+                                    pinned_engine, validate_changes)
 from server.app.poe2.repository import IdempotencyConflict
 from server.app.poe2.tree_translation import translate_tree
 from server.app.poe2.skill_setup import skill_setup
@@ -71,7 +71,7 @@ class Poe2Application:
         result=self.engine.calculate(xml,{})
         validate_result(result)
         now=datetime.now(timezone.utc)
-        build=Poe2Build(uuid4(),principal.user_id,title.strip(),xml,str(game_version or result.get('summary',{}).get('treeVersion') or 'unknown')[:64],str(league or '')[:64],
+        build=Poe2Build(uuid4(),principal.user_id,title.strip(),xml,str(result.get('summary',{}).get('treeVersion') or game_version or 'unknown')[:64],str(league or '')[:64],
             result['inputSha256'],result['engineVersion'],result['exportCode'],result.get('summary') or {},now)
         request_hash=hashlib.sha256(json.dumps({'buildId':str(build.id),'changes':{}},sort_keys=True,
             separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
@@ -95,7 +95,7 @@ class Poe2Application:
     def baseline_job(self, principal: Principal, build_id: UUID):
         build = self.read_build(principal, build_id)
         return self.repository.reusable_job(principal.user_id,build_id,{},
-            os.environ.get('POE2_ENGINE_VERSION') or build.engine_version)
+            calculation_version(build.engine_version))
 
     def submit_job(self, principal: Principal, build_id: UUID, changes: dict | None, idempotency_key: str,
                    *, reuse=False, admit=None) -> Poe2Job:
@@ -103,7 +103,7 @@ class Poe2Application:
         if not isinstance(idempotency_key,str) or not 1 <= len(idempotency_key) <= 128:
             raise Poe2Error('POE2_IDEMPOTENCY_KEY_INVALID')
         normalized=validate_changes(changes)
-        version=os.environ.get('POE2_ENGINE_VERSION') or build.engine_version
+        version=calculation_version(build.engine_version)
         identity={'buildId':str(build_id),'changes':normalized}
         if reuse:identity['engineVersion']=version
         request_hash=hashlib.sha256(json.dumps(identity,sort_keys=True,
@@ -131,7 +131,7 @@ class Poe2Application:
                 raise Poe2Error('POE2_TREE_NOT_READY', 409)
             source, version = job.result['exportCode'], job.result['engineVersion']
         try:
-            tree = self.engine.tree(source)
+            tree = pinned_engine(self.engine, version).tree(source)
         except RuntimeError as exc:
             code = str(exc)
             raise Poe2Error(code if code.startswith('POE2_') else 'POE2_ENGINE_FAILED', 503) from None

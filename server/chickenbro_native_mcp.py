@@ -22,10 +22,12 @@ from xml.etree import ElementTree
 try:
     from .chickenbro_public_web_research import build_public_web_research_tool_result
     from .app.chickenbro.agent_skills import SKILL_IDS, POE2_SKILL_IDS, read_chickenbro_skill
+    from .app.chickenbro.research_context import NON_LIVE_SCOPES, source_available
     from .app.simulation.phase_schema import PHASE_SCHEMAS
 except ImportError:
     from chickenbro_public_web_research import build_public_web_research_tool_result
     from app.chickenbro.agent_skills import SKILL_IDS, POE2_SKILL_IDS, read_chickenbro_skill
+    from app.chickenbro.research_context import NON_LIVE_SCOPES, source_available
     from app.simulation.phase_schema import PHASE_SCHEMAS
 
 
@@ -48,7 +50,8 @@ SIMULATION_OPERATIONS = {"prepare_simulation": "prepare", "submit_simulation": "
 TOOL_DEFINITION = {
     "name": TOOL_NAME,
     "description": (
-        "Search public sources or read a public HTTPS article for game mechanics, patches and guides. "
+        "Search public sources or read HTTPS articles for the selected game, edition, region and date. "
+        "For WoW this includes Classic, seasonal realms, lore, older content and test realms. "
         "Use target=query for discovery or target=URL to read. Empty JS shells/challenges are not evidence. "
         "Follow returned nextStart with start to continue a truncated article, or match to locate a term. "
         "For ranked character samples use query_raiderio_rankings instead of the website homepage."
@@ -289,7 +292,7 @@ for _name, _description, _required, _properties, _read_only in [
     ("list_simulation_jobs", "List the current account's existing SimC jobs and available results. Useful for follow-up questions and jobs still running after a prior Chat turn; no ownership parameter is accepted.",
      [], {"limit": {"type": "integer", "minimum": 1, "maximum": 10}, "cursor": {"type": "string", "maxLength": 1024}}, True),
 ]:
-    TOOL_DEFINITIONS.append({"name": _name, "description": _description,
+    TOOL_DEFINITIONS.append({"name": _name, "description": "Retail WoW only. " + _description,
         "inputSchema": {"type": "object", "additionalProperties": False, "required": _required,
                         "properties": _properties},
         "annotations": {"readOnlyHint": _read_only, "destructiveHint": False, "idempotentHint": True}})
@@ -388,7 +391,7 @@ POE2_TOOL_DEFINITIONS = (
                         "properties": {"skillId": {"type": "string", "enum": list(POE2_SKILL_IDS)}}},
         "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True},
     },
-    {"name": "poe2_import", "description": "Import a PoB 2 share code or XML text into this account. Arbitrary URLs, paths and commands are not accepted.",
+    {"name": "poe2_import", "description": "Import a PoB 2 share code or XML text into this account. Active tree 1_0 uses release PoB, archived 0.x trees use legacy PoB. Check engineVersion and summary.treeVersion. No URLs, paths or commands.",
      "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source"], "properties": {
          "source": {"type": "string", "minLength": 1, "maxLength": 2000000}, "title": {"type": "string", "maxLength": 160},
          "patch": {"type": "string", "maxLength": 80}, "league": {"type": "string", "maxLength": 80}}},
@@ -426,7 +429,15 @@ def _game(value):
 
 
 def _tool_definitions(game):
-    return POE2_TOOL_DEFINITIONS if _game(game) == "poe2" else WOW_TOOL_DEFINITIONS
+    if _game(game) == 'poe2':
+        return POE2_TOOL_DEFINITIONS
+    scope = os.environ.get('CHICKENBRO_WOW_SCOPE')
+    if scope not in NON_LIVE_SCOPES:
+        return WOW_TOOL_DEFINITIONS
+    allowed = {TOOL_NAME, 'read_chickenbro_skill', 'get_simulation_job', 'list_simulation_jobs'}
+    if source_available('wow', scope, 'warcraftlogs_rankings'):
+        allowed.add(WCL_RANKINGS_TOOL_NAME)
+    return tuple(item for item in WOW_TOOL_DEFINITIONS if item['name'] in allowed)
 
 
 def _poe2_import_source_allowed(value):
@@ -656,9 +667,14 @@ def handle_rpc_request(request, *, observation_writer=None, game=None):
                 # reader. The model has dedicated server-API tools, but this
                 # guard also keeps an accidental generic call on the safe path.
                 lower_target = target.lower()
-                if "warcraftlogs.com/reports/" in lower_target:
+                is_report = "warcraftlogs.com/reports/" in lower_target
+                is_character = "raider.io/characters/" in lower_target or "raider.io/cn/characters/" in lower_target
+                if (is_report or is_character) and not source_available(
+                        game, os.environ.get('CHICKENBRO_WOW_SCOPE'), 'warcraftlogs' if is_report else 'raiderio'):
+                    result = _partial_tool_result("This WoW API does not cover this game or edition. Use matching public documentation.")
+                elif is_report:
                     result = query_source_gateway("warcraftlogs", target)
-                elif "raider.io/characters/" in lower_target or "raider.io/cn/characters/" in lower_target:
+                elif is_character:
                     result = query_source_gateway("raiderio", target)
                 else:
                     try:

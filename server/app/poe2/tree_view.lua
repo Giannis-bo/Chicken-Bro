@@ -50,7 +50,10 @@ return function(build)
         end
     end
     table.sort(nodes, function(a, b) return a.id < b.id end)
+    local _, _, _, _, _, _, third = spec:CountAllocNodes()
+    local count = build.itemsTab.GetWeaponSetCount and build.itemsTab:GetWeaponSetCount() or 2
     return {treeVersion = spec.treeVersion, className = spec.curClassName,
+        weaponSetCount = math.max(count, (third or 0) > 0 and 3 or 2),
         ascendancy = spec.curAscendClassName or '', secondaryAscendancy = spec.curSecondaryAscendClassName or '',
         nodes = nodes, edges = edges}
 end

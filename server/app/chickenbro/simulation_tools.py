@@ -47,6 +47,7 @@ class SimulationToolContext:
     principal: Principal
     conversation_id: UUID
     run_id: UUID
+    read_only: bool = False
 
 
 @dataclass
@@ -343,6 +344,8 @@ class SimulationToolGateway:
 
     def _execute(self, token: str, operation: str, arguments: dict) -> dict:
         run = self._authorized(token)
+        if run.context.read_only and operation not in ('get', 'list'):
+            return _blocked('SIMC_RETAIL_ONLY')
         try:
             if not isinstance(arguments, dict) or not isinstance(operation, str):
                 raise ValueError("invalid operation arguments")

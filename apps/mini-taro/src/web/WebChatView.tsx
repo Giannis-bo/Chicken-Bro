@@ -21,9 +21,9 @@ import { useChatAutoScroll } from './use-chat-auto-scroll'
 type WebClientAuth = Extract<ClientAuthContext, { kind: 'web' }>
 
 const quickPrompts = [
-  '帮我看看元素萨的手法',
+  '怀旧服和正式服练级有什么区别？',
   '帮我分析WCL的数据',
-  '帮我看看这场战斗如何提升',
+  '阿尔萨斯为什么要去诺森德？',
 ]
 
 export interface WebChatViewProps {
@@ -34,7 +34,7 @@ export interface WebChatViewProps {
 
 export default function WebChatView({ auth, themeId = 'horde', game = 'wow' }: WebChatViewProps) {
   const model = useMemo(() => new ChatModel(wowApi.chat, () => auth, {game}), [auth, game])
-  const prompts = game === 'poe2' ? ['帮我解释这个技能的伤害机制', '帮我分析已导入的 BD，找出攻防短板', '帮我规划这件装备的制作路线'] : quickPrompts
+  const prompts = game === 'poe2' ? ['正式版的武器组天赋点怎么算？', '帮我分析已导入的 BD，找出攻防短板', '旧构筑转到正式版要检查什么？'] : quickPrompts
   const [state, setState] = useState<ChatModelState>(() => model.get())
   const [draft, setDraft] = useState('')
   const imageDraft = useChatImages(() => auth, state.phase !== 'signed_out')
@@ -171,11 +171,11 @@ export default function WebChatView({ auth, themeId = 'horde', game = 'wow' }: W
               <View className={styles['emptyState'] ?? ''}>
                 <Text className={styles['emptyTitle'] ?? ''}>准备好了，随时开始</Text>
                 <Text className={styles['emptyDescription'] ?? ''}>
-                  把你的手法、装备、输出疑惑交给鸡哥
+                  {game === 'poe2' ? '聊聊 POE2 正式版的技能、构筑和装备制作' : '从经典旧世到正式服，魔兽世界都可以问'}
                 </Text>
                 <View className={styles['emptyHint'] ?? ''}>
                   <View className={styles['emptyHintDot'] ?? ''} />
-                  <Text>直接输入问题，就从这里开始</Text>
+                  <Text>{game === 'poe2' ? '已有构筑？贴上构筑 ID 就能继续分析' : '说说你玩的版本，或直接问任务、剧情和打法'}</Text>
                 </View>
               </View>
             ) : null}

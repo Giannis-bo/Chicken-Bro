@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "build": "12.1.7.71535",
+  "locale": "zhCN",
+  "sha256": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+  "retrievedAt": "2026-12-18",
+  "sources": [
+    {
+      "table": "SpellName",
+      "locale": "zhCN",
+      "url": "https://wago.tools/db2/SpellName/csv?build=12.1.7.71535&locale=zhCN",
+      "sha256": "b56816b1457aad92990e06955fcafc42a0adc18bcd0bf2b883f9934111bbadc5",
+      "contentDisposition": "attachment; filename=SpellName.12.1.7.71535.csv"
+    },
+    {
+      "table": "SpellName",
+      "locale": "enUS",
+      "url": "https://wago.tools/db2/SpellName/csv?build=12.1.7.71535&locale=enUS",
+      "sha256": "cb639ff27e63c2fc3357d90abfd51c541346dae952acd9c47b0ecc4afccf7fdf",
+      "contentDisposition": "attachment; filename=SpellName.12.1.7.71535.csv"
+    },
+    {
+      "table": "Creature",
+      "locale": "zhCN",
+      "url": "https://wago.tools/db2/Creature/csv?build=12.1.7.71535&locale=zhCN",
+      "sha256": "5f0e8b321e76d0ec4b61590011a87adf6109f0f95f998d9a8d022de675238482",
+      "contentDisposition": "attachment; filename=Creature.12.1.7.71535.csv"
+    },
+    {
+      "table": "Creature",
+      "locale": "enUS",
+      "url": "https://wago.tools/db2/Creature/csv?build=12.1.7.71535&locale=enUS",
+      "sha256": "cc24aac253a380c9ae2f8dc231527aaed0428f1231666d22893def77bb8c8434",
+      "contentDisposition": "attachment; filename=Creature.12.1.7.71535.csv"
+    },
+    {
+      "table": "ItemSparse",
+      "locale": "zhCN",
+      "url": "https://wago.tools/db2/ItemSparse/csv?build=12.1.7.71535&locale=zhCN",
+      "sha256": "9063d925beade1c2d745d2944cc99c6e9e02ed72d20c83b41229e4e366aec71e",
+      "contentDisposition": "attachment; filename=ItemSparse.12.1.7.71535.csv"
+    }
+  ],
+  "counts": {
+    "spells": 324719,
+    "creatures": 21663,
+    "items": 175693
+  },
+  "ambiguousOrUntranslatedAliases": 69891,
+  "engineRulesSha256": "7b6693e2e046e7405858b1c4ae3eed92008c24911feb49381dce592e82104d5f"
+}

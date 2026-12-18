@@ -8,6 +8,13 @@ from server.app.poe2.tools import Poe2ToolGateway
 
 
 class PresentationTest(unittest.TestCase):
+    def test_renamed_support_uses_recorded_engine_not_display_text(self):
+        from server.app.poe2.engine import RELEASE_VERSION, LEGACY_VERSION
+        skills = [{'gems': [{'name': 'Armour Break III'}]}]
+        for version, label in ((RELEASE_VERSION, '护甲粉碎 III'), (LEGACY_VERSION, '护甲破损 III')):
+            for packet in ({'engineVersion': version}, {'result': {'engineVersion': version}}):
+                self.assertEqual(presentation(packet, skills=skills)['terms'][0]['zhCN'], label)
+
     def test_extracts_only_active_skill_set_and_preserves_levels_enabled_and_tiers(self):
         xml = '<PathOfBuilding2><Skills activeSkillSet="2"><SkillSet id="1"><Skill><Gem nameSpec="Wrong"/></Skill></SkillSet><SkillSet id="2"><Skill enabled="false" label="My group"><Gem nameSpec="Shield Wall" level="20" quality="10" enabled="true"/><Gem nameSpec="Unknown III" level="3" enabled="false"/></Skill></SkillSet></Skills></PathOfBuilding2>'
         groups = build_skills(xml)

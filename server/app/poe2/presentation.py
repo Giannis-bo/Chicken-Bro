@@ -3,11 +3,13 @@ import json
 from functools import lru_cache
 from pathlib import Path
 import xml.etree.ElementTree as ET
+from server.app.poe2.engine import LEGACY_VERSION
 
 
-@lru_cache(maxsize=1)
-def glossary():
-    return json.loads((Path(__file__).resolve().parents[3] / 'packages/domain/src/poe2-terms.zh-CN.json').read_text())
+@lru_cache(maxsize=2)
+def glossary(legacy=False):
+    name = 'poe2-terms.zh-CN.json' if legacy else 'poe2-terms.1_0.zh-CN.json'
+    return json.loads((Path(__file__).resolve().parents[3] / 'packages/domain/src' / name).read_text())
 
 
 def build_skills(xml):
@@ -25,7 +27,8 @@ def build_skills(xml):
 
 
 def presentation(packet, *, skills=None):
-    data = glossary()
+    engine = packet.get('engineVersion') or (packet.get('result') or {}).get('engineVersion')
+    data = glossary(engine == LEGACY_VERSION)
     found = set()
     def collect(value):
         if isinstance(value, dict):

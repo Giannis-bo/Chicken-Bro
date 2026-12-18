@@ -503,7 +503,7 @@ class ChatApplication:
         completed = False
         terminal_persisted = False
         try:
-            from server.app.chickenbro.research_context import current_research_history
+            from server.app.chickenbro.research_context import current_research_history, wow_scope
             history = current_research_history(self._repository.list_messages(principal.user_id, conversation_id))
             image_inputs = []
             image_labels = []
@@ -518,6 +518,8 @@ class ChatApplication:
                                      "imageId": str(identity)})
             prompt_data = json.loads(self._prompt(history, ""))
             prompt_data["game"] = game
+            if game == "wow":
+                prompt_data["wowScope"] = wow_scope(history)
             evidence_reader = getattr(self._repository, 'research_evidence', None)
             if callable(evidence_reader):
                 prompt_data['researchEvidence'] = evidence_reader(principal.user_id, conversation_id)

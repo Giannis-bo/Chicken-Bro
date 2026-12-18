@@ -1,6 +1,6 @@
-"""Cloud-only: project pinned PoB release DDS array slices into a browser atlas.
+"""Cloud-only: project pinned PoB release icons into a browser atlas.
 
-Reads the existing official v0.23.1 portable archive. Does not fetch or execute it.
+Reads the existing official v0.23.1 or v0.26.0 portable archive without executing it.
 Game artwork belongs to Grinding Gear Games; engine license is retained alongside.
 """
 import argparse
@@ -9,12 +9,52 @@ import io
 import json
 import math
 from pathlib import Path
+import re
 import struct
 import subprocess
 from zipfile import ZipFile
 from PIL import Image
 
 PIN = '7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
+RELEASE = '3d6df1a6600976d50131baa5698e606f31e51db5'
+RELEASE_ZIP = '4dfb354faa4be433d7de7b48478b406c591117d24daab57d10a6db9d0ff96358'
+RELEASE_TREE = '95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135'
+
+
+def release_atlas(args):
+    # 1.0 ships a pre-rendered WebP. Read only the strict numeric rectangle
+    # table, without running downloaded Lua or inferring sequential positions.
+    with args.archive.open('rb') as stream:
+        if hashlib.file_digest(stream, 'sha256').hexdigest() != RELEASE_ZIP:
+            raise ValueError('Unexpected PoB release archive')
+    tree = (args.pob / 'src/TreeData/1_0/tree.lua').read_bytes()
+    with ZipFile(args.archive) as source:
+        if (hashlib.sha256(tree).hexdigest() != RELEASE_TREE or
+                source.read('TreeData/1_0/tree.lua').replace(b'\r\n', b'\n') != tree):
+            raise ValueError('PoB source tree and release do not match')
+        atlas = source.read('TreeData/1_0/skills.webp')
+    with Image.open(io.BytesIO(atlas)) as image:
+        width, height = image.size
+        image.verify()
+    section = tree.decode().split('spriteCoords={', 1)[1].split('["skills.webp"]={', 1)[1].split('\n\t\t}', 1)[0]
+    icons = {}
+    for key, h, w, x, y in re.findall(
+            r'\["([^"\\]+)"\]=\{\s*h=(\d+),\s*w=(\d+),\s*x=(\d+),\s*y=(\d+)\s*\}', section):
+        h, w, x, y = map(int, (h, w, x, y))
+        if not w or not h or x + w > width or y + h > height or key in icons:
+            raise ValueError('Invalid atlas rectangle')
+        icons[key] = dict(x=x, y=y, width=w, height=h)
+    if len(icons) != 663 or len(icons) != section.count('"]={'):
+        raise ValueError('Incomplete atlas')
+    args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / 'icons.webp').write_bytes(atlas)
+    manifest = dict(engineCommit=RELEASE, treeVersion='1_0', treeSha256=RELEASE_TREE, archiveSha256=RELEASE_ZIP,
+                    atlasSha256=hashlib.sha256(atlas).hexdigest(), icons=icons,
+                    source='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.26.0')
+    (args.output / 'manifest.json').write_text(json.dumps(manifest, separators=(',', ':')))
+    (args.output / 'NOTICE.txt').write_text('Path of Exile 2 game artwork: Grinding Gear Games.\n'
+        'Extracted from Path of Building Community PoE2 v0.26.0.\n' + (args.pob / 'LICENSE.md').read_text())
+    print(json.dumps({'icons': len(icons), 'atlasBytes': len(atlas), 'engineCommit': RELEASE}))
 
 
 def main():
@@ -22,7 +62,10 @@ def main():
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--pob', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--tree', choices=('0_5', '1_0'), default='0_5')
     args = parser.parse_args()
+    if args.tree == '1_0':
+        return release_atlas(args)
     assert subprocess.check_output(['git', '-C', str(args.pob), 'rev-parse', 'HEAD'], text=True).strip() == PIN
     tree_bytes = (args.pob / 'src/TreeData/0_5/tree.json').read_bytes()
     tree = json.loads(tree_bytes)

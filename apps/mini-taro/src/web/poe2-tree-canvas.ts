@@ -1,6 +1,7 @@
 import {nodeIsAllocated, type Poe2TreeNode, type Poe2TreeEdge} from '@wow-mini/domain'
 
 export interface TreeViewport {x: number; y: number; scale: number}
+export const allocationColors = ['#f3d994', '#8ccff6', '#e9a8c9', '#8fe6ac'] as const
 export interface TreeArt {image: HTMLImageElement; icons: Record<string, {x: number; y: number; width: number; height: number}>}
 export const nodeRadius = (node: Poe2TreeNode, scale: number): number => Math.max(node.ascendancy ? node.type === 'Normal' ? 10 : 17 : node.type === 'Normal' ? 2 : 3, node.size * scale / 2)
 export function fitTree(nodes: Poe2TreeNode[], width: number, height: number): TreeViewport {
@@ -59,13 +60,14 @@ export function drawTree(canvas: HTMLCanvasElement, nodes: Poe2TreeNode[], edges
       ctx.save(); ctx.clip(); ctx.globalAlpha = active ? 1 : .52
       ctx.drawImage(art.image, sprite.x, sprite.y, sprite.width, sprite.height, x - radius, y - radius, radius * 2, radius * 2); ctx.restore()
     }
-    ctx.strokeStyle = active ? '#f3d994' : node.type === 'Keystone' ? '#9988a8' : '#68756a'
+    ctx.strokeStyle = active ? allocationColors[0] : node.type === 'Keystone' ? '#9988a8' : '#68756a'
     ctx.lineWidth = active ? 1.8 : 1; ctx.stroke()
     if (focused || match) {
       ctx.beginPath(); ctx.arc(x, y, radius + 5, 0, Math.PI * 2); ctx.strokeStyle = focused ? '#ffffff' : '#80daca'; ctx.lineWidth = 2; ctx.stroke()
     }
-    if (active && node.allocation > 0 && radius >= 5) {
-      ctx.fillStyle = node.allocation === 1 ? '#8ccff6' : '#e9a8c9'; ctx.beginPath(); ctx.arc(x + radius, y - radius, 3, 0, Math.PI * 2); ctx.fill()
+    const marker = allocationColors[node.allocation]
+    if (active && node.allocation > 0 && marker && radius >= 5) {
+      ctx.fillStyle = marker; ctx.beginPath(); ctx.arc(x + radius, y - radius, 3, 0, Math.PI * 2); ctx.fill()
     }
     if (node.type === 'ClassStart' && view.scale > .025 || focused) {
       ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#eee4cc'; ctx.fillText(node.name, x, y + radius + 19)

@@ -7,6 +7,33 @@ import unittest
 
 @unittest.skipUnless(os.environ.get('POE2_FIXTURE_DIR'), 'cloud engine fixture directory required')
 class CloudPobTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get('POE2_LEGACY_FIXTURE_DIR'), 'dual release fixtures required')
+    def test_release_and_archive_in_one_process_with_third_weapon_set(self):
+        from xml.etree import ElementTree as ET
+        from server.app.poe2.engine import LEGACY_VERSION, RELEASE_VERSION, PobEngine, pinned_engine
+        engine = PobEngine()
+        legacy = Path(os.environ['POE2_LEGACY_FIXTURE_DIR']) / 'build-1.xml'
+        old = engine.calculate(legacy.read_text())
+        self.assertEqual(old['engineVersion'], LEGACY_VERSION)
+        self.assertEqual(old['summary']['treeVersion'], '0_5')
+        fixtures = Path(os.environ['POE2_FIXTURE_DIR'])
+        xml = ET.fromstring((fixtures / 'build-1.xml').read_text())
+        node = json.loads((fixtures / 'build-1.json').read_text())['reachableNode']
+        spec = xml.find('Tree/Spec')
+        spec.set('nodes', ','.join(filter(None, [spec.get('nodes'), str(node)])))
+        ET.SubElement(spec, 'WeaponSet3', nodes=str(node))
+        result = engine.calculate(ET.tostring(xml, encoding='unicode'))
+        self.assertEqual(result['engineVersion'], RELEASE_VERSION)
+        self.assertEqual(result['summary']['treeVersion'], '1_0')
+        self.assertEqual(result['summary']['weaponSetPoints'], [0, 0, 1])
+        self.assertEqual(result['summary']['passivePoints'], 1)
+        view = engine.tree(result['exportCode'])
+        self.assertEqual(view['weaponSetCount'], 3)
+        self.assertEqual(next(n for n in view['nodes'] if n['id'] == node)['allocation'], 3)
+        previous = pinned_engine(engine, old['engineVersion']).tree(old['exportCode'])
+        self.assertEqual((previous['treeVersion'], previous['weaponSetCount']), ('0_5', 2))
+        self.assertEqual(engine.calculate(old['exportCode'])['stats'], old['stats'])
+
     def test_engine_child_cannot_create_network_socket(self):
         import subprocess
         import sys

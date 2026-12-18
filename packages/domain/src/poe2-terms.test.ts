@@ -2,6 +2,12 @@ import {expect, it} from 'vitest'
 import {poe2Term, poe2GemInput, poe2Slots, poe2Config, poe2Unsupported} from './poe2-terms'
 
 it('uses source-verified national names and exact Roman tiers without guessing unknowns', () => {
+  const archive = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
+  expect(poe2Term('Armour Break III', 'gem')).toBe('护甲粉碎 III')
+  expect(poe2Term('Armour Break III', 'gem', archive)).toBe('护甲破损 III')
+  expect(poe2GemInput('护甲破损 III', archive)).toBe('Armour Break III')
+  expect(poe2Term('Master at Arms', 'ascendancy')).toBe('武器大师')
+  expect(poe2Term('Shadow', 'class')).toBe('暗影')
   expect(poe2Term('Gemling Legionnaire', 'ascendancy')).toBe('古灵使徒斗士')
   expect(poe2Term('Shield Wall', 'gem')).toBe('盾墙')
   expect(poe2Term('Unknown III', 'gem')).toBe('Unknown III（国服名称待核实）')

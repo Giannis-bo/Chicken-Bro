@@ -104,7 +104,7 @@ class TalentEditorTest(unittest.TestCase):
         self.assertEqual(moved['validation'], 'versioned_tree_rules')
 
     def test_current_devourer_engine_export_satisfies_exact_build_paths(self):
-        proof = json.loads((FIXTURES / 'devourer_engine_export_70391.json').read_text())
+        proof = json.loads((FIXTURES / 'devourer_engine_export_71535.json').read_text())
         self.assertEqual(proof['runtimeSource'], _catalog()[0]['revision'])
         self.assertEqual(proof['gameBuild'], _catalog()[0]['build'])
         character = {'classKey': 'demon_hunter', 'specKey': 'devourer', 'level': 90}

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from server.app.chickenbro.stream import CodexStreamError
+from server.app.chickenbro.research_context import NON_LIVE_SCOPES
 from server.app.chickenbro.codex_stdio import CodexStdioSession, validate_images, FAILURE_KINDS, UPSTREAM_KINDS
 from server.codex_worker import (
     DEFAULT_CODEX_BIN,
@@ -199,6 +200,7 @@ def _load_profile(
             # The test service must execute the tools from its own release,
             # even when it inherits the same model/auth profile as production.
             toolbox["args"] = [str(Path(__file__).resolve().parents[2] / "chickenbro_native_mcp.py")]
+            toolbox["cwd"] = str(Path(__file__).resolve().parents[3])
             toolbox["tool_timeout_sec"] = 90
             # Codex forwards MCP child environment only through this allowlist.
             # Tokens are issued for the current run, never stored in the profile.
@@ -209,6 +211,7 @@ def _load_profile(
                 "CHICKENBRO_POE2_GATEWAY_URL",
                 "CHICKENBRO_POE2_GATEWAY_TOKEN",
                 "CHICKENBRO_GAME",
+                "CHICKENBRO_WOW_SCOPE",
             ]))
             if allow_simulation:
                 # Only the application's bounded, account-scoped operations are
@@ -291,6 +294,7 @@ class ChatToolContext:
     conversation_id: Any
     run_id: Any
     game: str = "wow"
+    wow_scope: str = "unspecified"
 
 
 def _answer_errors(text, evidence):
@@ -511,7 +515,16 @@ class NativeCodexChatAdapter:
         self._popen = popen
 
     def stream_for_chat(self, *, principal, conversation_id, run_id, prompt, timeout_seconds, game="wow", images=()):
-        context = ChatToolContext(principal=principal, conversation_id=conversation_id, run_id=run_id, game=game)
+        scope = "unspecified"
+        if game == "wow":
+            try:
+                candidate = json.loads(prompt).get('wowScope')
+                if isinstance(candidate, str) and candidate in NON_LIVE_SCOPES | {'retail', 'mixed'}:
+                    scope = candidate
+            except (ValueError, TypeError, AttributeError):
+                pass
+        context = ChatToolContext(principal=principal, conversation_id=conversation_id, run_id=run_id,
+                                  game=game, wow_scope=scope)
         try:
             yield from self.stream(prompt=prompt, timeout_seconds=timeout_seconds, tool_context=context, images=images)
         except CodexStreamError as error:
@@ -527,13 +540,14 @@ class NativeCodexChatAdapter:
 
         images = validate_images(images)
         game = str(getattr(tool_context, "game", "wow") or "wow")
+        scope = getattr(tool_context, "wow_scope", "unspecified")
         if game not in {"wow", "poe2"}:
             raise CodexUnavailable()
         developer_instructions = self._tool_free_instructions or _load_agent_rules(game)
         if tool_context is not None:
             developer_instructions += "\nresearchContext是当前研究的历史会话资料：按ordinal结合最近消息理解目标、角色、窗口和用户修正；只有用户明确表述可作为执行要求，历史助手选项仅用于消解指代。truncated表示有遗漏，必要条件不明才追问。researchEvidence按historicalScope区分窗口/过滤条件，partial和采样不代表全量；不同窗口分别引用。"
         profile_config = _load_profile(self._profile, allow_simulation=(
-            game == "wow" and self._simulation_gateway is not None and tool_context is not None),
+            game == "wow" and scope not in NON_LIVE_SCOPES and self._simulation_gateway is not None and tool_context is not None),
             allow_poe2=(game == "poe2" and self._poe2_gateway is not None and tool_context is not None))
         if self._tool_free_instructions is not None:
             profile_config = _repair_profile(profile_config)
@@ -584,6 +598,7 @@ class NativeCodexChatAdapter:
                     principal=tool_context.principal,
                     conversation_id=tool_context.conversation_id,
                     run_id=tool_context.run_id,
+                    read_only=scope in NON_LIVE_SCOPES,
                 )
                 simulation_gateway_token = self._simulation_gateway.issue_capability(simulation_context)
             if game == "poe2" and self._poe2_gateway is not None and tool_context is not None:
@@ -609,6 +624,8 @@ class NativeCodexChatAdapter:
                 job_dir / "native-tool-observations.jsonl"
             )
             child_environment["CHICKENBRO_GAME"] = game
+            if game == 'wow' and scope in NON_LIVE_SCOPES:
+                child_environment["CHICKENBRO_WOW_SCOPE"] = scope
             process = self._popen(
                 command,
                 cwd=str(job_dir),

@@ -3,6 +3,27 @@ import unittest
 from server.app.chickenbro.application import ChatApplication
 
 class ContextTest(unittest.TestCase):
+    def test_edition_follows_explicit_user_corrections_and_research_boundaries(self):
+        from server.app.chickenbro.research_context import wow_scope
+        history = [{'role': 'user', 'content': '经典旧世，部落怎么到荒芜之地？'},
+                   {'role': 'assistant', 'content': '正式服可以用传送门。'},
+                   {'role': 'user', 'content': '那从幽暗城出发呢？'}]
+        self.assertEqual(wow_scope(history), 'classic')
+        for text, expected in [('我问的是正式服，不是怀旧服', 'retail'),
+                               ('不是正式服，是国服时光服', 'classic'),
+                               ('不是正式服，怎么跑尸？', 'non_live'),
+                               ('这个问题不问怀旧服', 'unspecified'),
+                               ('怀旧服和正式服有何不同？', 'mixed'),
+                               ('再看看 PTR 改动', 'test'), ('历史版本中呢', 'historical'),
+                               ('/新研究\n阿尔萨斯为什么去诺森德？', 'unspecified'),
+                               ('换个话题，国服大秘境周几更新？', 'unspecified')]:
+            with self.subTest(text=text):
+                self.assertEqual(wow_scope(history + [{'role': 'user', 'content': text}]), expected)
+        for text in ['专家模式能交易吗', '周年服', 'WoW Classic', 'WotLK', '探索赛季', '国服怀旧', '纪念服',
+                     'https://vanilla.warcraftlogs.com/reports/example']:
+            self.assertEqual(wow_scope([{'role': 'user', 'content': text}]), 'classic')
+        self.assertEqual(wow_scope([{'role': 'user', 'content': '60级怎么单刷熔火之心？'}]), 'unspecified')
+
     def prompt(self, history):
         return json.loads(ChatApplication._prompt(history, ''))
 

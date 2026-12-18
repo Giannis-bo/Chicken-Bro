@@ -1,0 +1,6023 @@
+{
+  "version": "2026-12-18.1",
+  "locale": "zh-CN",
+  "gameVersion": "1.0 display terms, PoB 0.26.0",
+  "sources": [
+    {
+      "id": "poe2db-cn-20261218",
+      "url": "https://poe2db.tw/cn/",
+      "accessedAt": "2026-12-18",
+      "locale": "cn",
+      "type": "community game-data reference",
+      "version": "1.0 names confirmed against PoB 0.26.0, no exact hotfix claim"
+    }
+  ],
+  "terms": [
+    {
+      "kind": "ascendancy",
+      "en": "Abyssal Lich",
+      "zhCN": "深渊巫妖",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Abyssal_Lich"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Acolyte of Chayula",
+      "zhCN": "夏乌拉追随者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Acolyte_of_Chayula"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Amazon",
+      "zhCN": "亚马逊",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Amazon"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Assassin",
+      "zhCN": "刺客",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Assassin"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Blood Mage",
+      "zhCN": "命源法师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blood_Mage"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Chronomancer",
+      "zhCN": "塑时术师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chronomancer"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Deadeye",
+      "zhCN": "锐眼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deadeye"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Disciple of Varashta",
+      "zhCN": "瓦拉煞的门徒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Disciple_of_Varashta"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Gemling Legionnaire",
+      "zhCN": "古灵使徒斗士",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Gemling_Legionnaire"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Infernalist",
+      "zhCN": "驱炎使",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infernalist"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Infiltrator",
+      "zhCN": "潜行者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infiltrator"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Invoker",
+      "zhCN": "祈求者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Invoker"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Knight",
+      "zhCN": "骑士",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Knight"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Lich",
+      "zhCN": "巫妖",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lich"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Martial Artist",
+      "zhCN": "武圣",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Martial_Artist"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Master at Arms",
+      "zhCN": "武器大师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Master_at_Arms"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Oracle",
+      "zhCN": "神谕者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Oracle"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Pathfinder",
+      "zhCN": "追猎者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pathfinder"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Ritualist",
+      "zhCN": "仪祭师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ritualist"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Shaman",
+      "zhCN": "萨满",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shaman"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Smith of Kitava",
+      "zhCN": "奇塔弗匠师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Smith_of_Kitava"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Spirit Walker",
+      "zhCN": "灵魂行者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spirit_Walker"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Stormweaver",
+      "zhCN": "风暴编织者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stormweaver"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Tactician",
+      "zhCN": "战术家",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tactician"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Titan",
+      "zhCN": "泰坦",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Titan"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Warbringer",
+      "zhCN": "战争使者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Warbringer"
+    },
+    {
+      "kind": "ascendancy",
+      "en": "Witchhunter",
+      "zhCN": "猎巫人",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Witchhunter"
+    },
+    {
+      "kind": "class",
+      "en": "Druid",
+      "zhCN": "德鲁伊",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Druid"
+    },
+    {
+      "kind": "class",
+      "en": "Duelist",
+      "zhCN": "决斗者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Duelist"
+    },
+    {
+      "kind": "class",
+      "en": "Huntress",
+      "zhCN": "女猎手",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Huntress"
+    },
+    {
+      "kind": "class",
+      "en": "Mercenary",
+      "zhCN": "佣兵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mercenary"
+    },
+    {
+      "kind": "class",
+      "en": "Monk",
+      "zhCN": "行者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Monk"
+    },
+    {
+      "kind": "class",
+      "en": "Ranger",
+      "zhCN": "游侠",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ranger"
+    },
+    {
+      "kind": "class",
+      "en": "Shadow",
+      "zhCN": "暗影",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shadow"
+    },
+    {
+      "kind": "class",
+      "en": "Sorceress",
+      "zhCN": "魔巫",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sorceress"
+    },
+    {
+      "kind": "class",
+      "en": "Warrior",
+      "zhCN": "战士",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Warrior"
+    },
+    {
+      "kind": "class",
+      "en": "Witch",
+      "zhCN": "女巫",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Witch"
+    },
+    {
+      "kind": "gem",
+      "en": "Abiding Hex",
+      "zhCN": "恒远魔蛊",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Abiding_Hex"
+    },
+    {
+      "kind": "gem",
+      "en": "Abundant Remnants I",
+      "zhCN": "丰裕残片 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Abundant_Remnants_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Abundant Remnants II",
+      "zhCN": "丰裕残片 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Abundant_Remnants_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Accelerated Growth",
+      "zhCN": "迅猛绽放",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Accelerated_Growth"
+    },
+    {
+      "kind": "gem",
+      "en": "Acrimony",
+      "zhCN": "尖刻",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Acrimony"
+    },
+    {
+      "kind": "gem",
+      "en": "Acute Affliction",
+      "zhCN": "剧烈腐化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Acute_Affliction"
+    },
+    {
+      "kind": "gem",
+      "en": "Adhesive Grenades I",
+      "zhCN": "胶粘榴弹 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Adhesive_Grenades_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Adhesive Grenades II",
+      "zhCN": "胶粘榴弹 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Adhesive_Grenades_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Admixture",
+      "zhCN": "混合物",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Admixture"
+    },
+    {
+      "kind": "gem",
+      "en": "Advancing Storm",
+      "zhCN": "风暴行军",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Advancing_Storm"
+    },
+    {
+      "kind": "gem",
+      "en": "Aftershock I",
+      "zhCN": "余震 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Aftershock_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Aftershock II",
+      "zhCN": "余震 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Aftershock_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Ahn's Citadel",
+      "zhCN": "汉恩的城塞",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ahns_Citadel"
+    },
+    {
+      "kind": "gem",
+      "en": "Ahuana's Aid",
+      "zhCN": "阿华纳的援助",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ahuanas_Aid"
+    },
+    {
+      "kind": "gem",
+      "en": "Ailith's Chimes",
+      "zhCN": "艾利丝钟琴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ailiths_Chimes"
+    },
+    {
+      "kind": "gem",
+      "en": "Alchemist's Boon",
+      "zhCN": "炼金师的恩典",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Alchemists_Boon"
+    },
+    {
+      "kind": "gem",
+      "en": "Alignment I",
+      "zhCN": "相性 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Alignment_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Alignment II",
+      "zhCN": "相性 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Alignment_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Alignment III",
+      "zhCN": "相性 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Alignment_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Amanamu's Tithe",
+      "zhCN": "阿曼娜姆的奉纳",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Amanamus_Tithe"
+    },
+    {
+      "kind": "gem",
+      "en": "Ambrosia I",
+      "zhCN": "仙馔 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ambrosia_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Ambrosia II",
+      "zhCN": "仙馔 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ambrosia_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Ammo Conservation I",
+      "zhCN": "节省弹药 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ammo_Conservation_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Ammo Conservation II",
+      "zhCN": "节省弹药 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ammo_Conservation_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Amplification",
+      "zhCN": "增幅",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Amplification"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Advantage",
+      "zhCN": "先祖优势",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Advantage"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Aid",
+      "zhCN": "先祖之助",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Aid"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Call I",
+      "zhCN": "先祖召唤 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Call_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Call II",
+      "zhCN": "先祖召唤 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Call_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Crescendo",
+      "zhCN": "先祖强音",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Crescendo"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Cry",
+      "zhCN": "先祖战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Inferno",
+      "zhCN": "先祖炼狱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Inferno"
+    },
+    {
+      "kind": "gem",
+      "en": "Ancestral Warrior Totem",
+      "zhCN": "先祖战士图腾",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ancestral_Warrior_Totem"
+    },
+    {
+      "kind": "gem",
+      "en": "Anchor Drop",
+      "zhCN": "天降巨锚",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Anchor_Drop"
+    },
+    {
+      "kind": "gem",
+      "en": "Arakaali's Lust",
+      "zhCN": "阿拉卡力的欲望",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arakaalis_Lust"
+    },
+    {
+      "kind": "gem",
+      "en": "Arbiter's Ignition",
+      "zhCN": "仲裁官的点燃",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arbiters_Ignition"
+    },
+    {
+      "kind": "gem",
+      "en": "Arc",
+      "zhCN": "电弧",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arc"
+    },
+    {
+      "kind": "gem",
+      "en": "Arcane Surge",
+      "zhCN": "秘术增强",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arcane_Surge"
+    },
+    {
+      "kind": "gem",
+      "en": "Archmage",
+      "zhCN": "大法师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Archmage"
+    },
+    {
+      "kind": "gem",
+      "en": "Arctic Armour",
+      "zhCN": "极地装甲",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arctic_Armour"
+    },
+    {
+      "kind": "gem",
+      "en": "Arjun's Medal",
+      "zhCN": "阿尔琼的勋章",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arjuns_Medal"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Break",
+      "zhCN": "护甲粉碎",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Break"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Break II",
+      "zhCN": "护甲粉碎 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Break_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Break III",
+      "zhCN": "护甲粉碎 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Break_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Breaker",
+      "zhCN": "摧甲重击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Breaker"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Demolisher I",
+      "zhCN": "护甲破坏者 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Demolisher_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Demolisher II",
+      "zhCN": "护甲破坏者 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Demolisher_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Explosion",
+      "zhCN": "护甲爆破",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Explosion"
+    },
+    {
+      "kind": "gem",
+      "en": "Armour Implosion",
+      "zhCN": "护甲内爆",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Armour_Implosion"
+    },
+    {
+      "kind": "gem",
+      "en": "Arms Length",
+      "zhCN": "一臂之隔",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Arms_Length"
+    },
+    {
+      "kind": "gem",
+      "en": "Astral Projection",
+      "zhCN": "星界投射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Astral_Projection"
+    },
+    {
+      "kind": "gem",
+      "en": "Atalui's Bloodletting",
+      "zhCN": "阿图鲁伊的放血术",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ataluis_Bloodletting"
+    },
+    {
+      "kind": "gem",
+      "en": "Atmospheric Mana",
+      "zhCN": "大气魔力",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Atmospheric_Mana"
+    },
+    {
+      "kind": "gem",
+      "en": "Atziri's Allure",
+      "zhCN": "阿兹里的魅惑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Atziris_Allure"
+    },
+    {
+      "kind": "gem",
+      "en": "Atziri's Communion",
+      "zhCN": "阿兹里的圣礼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Atziris_Communion"
+    },
+    {
+      "kind": "gem",
+      "en": "Atziri's Impatience",
+      "zhCN": "阿兹里的焦躁",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Atziris_Impatience"
+    },
+    {
+      "kind": "gem",
+      "en": "Auto Reload",
+      "zhCN": "自动装填",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Auto_Reload"
+    },
+    {
+      "kind": "gem",
+      "en": "Avowed Inexorable Critical",
+      "zhCN": "誓约无情暴击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Avowed_Inexorable_Critical"
+    },
+    {
+      "kind": "gem",
+      "en": "Ball Lightning",
+      "zhCN": "天雷之珠",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ball_Lightning"
+    },
+    {
+      "kind": "gem",
+      "en": "Ballistics",
+      "zhCN": "弹道学",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ballistics"
+    },
+    {
+      "kind": "gem",
+      "en": "Barbs I",
+      "zhCN": "荆棘倒刺 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Barbs_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Barbs II",
+      "zhCN": "荆棘倒刺 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Barbs_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Barbs III",
+      "zhCN": "荆棘倒刺 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Barbs_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Barrage",
+      "zhCN": "弹幕",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Barrage"
+    },
+    {
+      "kind": "gem",
+      "en": "Battershout",
+      "zhCN": "震撼战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Battershout"
+    },
+    {
+      "kind": "gem",
+      "en": "Beguiling Shades",
+      "zhCN": "惑敌幽影",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Beguiling_Shades"
+    },
+    {
+      "kind": "gem",
+      "en": "Behead I",
+      "zhCN": "斩首 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Behead_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Behead II",
+      "zhCN": "斩首 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Behead_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Berserk",
+      "zhCN": "盛怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Berserk"
+    },
+    {
+      "kind": "gem",
+      "en": "Bhatair's Vengeance",
+      "zhCN": "巴蒂尔的复仇",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bhatairs_Vengeance"
+    },
+    {
+      "kind": "gem",
+      "en": "Bidding I",
+      "zhCN": "奉命 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bidding_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Bidding II",
+      "zhCN": "奉命 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bidding_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Biting Frost I",
+      "zhCN": "刺骨寒意 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Biting_Frost_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Biting Frost II",
+      "zhCN": "刺骨寒意 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Biting_Frost_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Blade Eruption",
+      "zhCN": "刀刃爆发",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blade_Eruption"
+    },
+    {
+      "kind": "gem",
+      "en": "Blasphemy",
+      "zhCN": "诅咒光环",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blasphemy"
+    },
+    {
+      "kind": "gem",
+      "en": "Blazing Critical",
+      "zhCN": "炽烈绝杀",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blazing_Critical"
+    },
+    {
+      "kind": "gem",
+      "en": "Blazing Vortex",
+      "zhCN": "炽焰漩涡",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blazing_Vortex"
+    },
+    {
+      "kind": "gem",
+      "en": "Bleed I",
+      "zhCN": "流血 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bleed_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Bleed II",
+      "zhCN": "流血 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bleed_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Bleed III",
+      "zhCN": "流血 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bleed_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Bleed IV",
+      "zhCN": "流血 IV",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bleed_IV"
+    },
+    {
+      "kind": "gem",
+      "en": "Blinding Potency",
+      "zhCN": "致盲效能",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blinding_Potency"
+    },
+    {
+      "kind": "gem",
+      "en": "Blindside",
+      "zhCN": "盲点",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blindside"
+    },
+    {
+      "kind": "gem",
+      "en": "Blink",
+      "zhCN": "闪现",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blink"
+    },
+    {
+      "kind": "gem",
+      "en": "Blood Hunt",
+      "zhCN": "猎血寻腥",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blood_Hunt"
+    },
+    {
+      "kind": "gem",
+      "en": "Blood Reave",
+      "zhCN": "鲜血收割",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Blood_Reave"
+    },
+    {
+      "kind": "gem",
+      "en": "Bloodhound's Mark",
+      "zhCN": "血犬印记",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bloodhounds_Mark"
+    },
+    {
+      "kind": "gem",
+      "en": "Bloodlust",
+      "zhCN": "血怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bloodlust"
+    },
+    {
+      "kind": "gem",
+      "en": "Bloodthirst",
+      "zhCN": "血气",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bloodthirst"
+    },
+    {
+      "kind": "gem",
+      "en": "Bone Blast",
+      "zhCN": "针刺爆发",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bone_Blast"
+    },
+    {
+      "kind": "gem",
+      "en": "Bone Cage",
+      "zhCN": "画地为牢",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bone_Cage"
+    },
+    {
+      "kind": "gem",
+      "en": "Bone Offering",
+      "zhCN": "装甲奉献",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bone_Offering"
+    },
+    {
+      "kind": "gem",
+      "en": "Bone Shrapnel",
+      "zhCN": "钙质碎片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bone_Shrapnel"
+    },
+    {
+      "kind": "gem",
+      "en": "Boneshatter",
+      "zhCN": "七伤破",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Boneshatter"
+    },
+    {
+      "kind": "gem",
+      "en": "Bonespear Field",
+      "zhCN": "骨矛大阵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bonespear_Field"
+    },
+    {
+      "kind": "gem",
+      "en": "Bonestorm",
+      "zhCN": "尖刺风暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bonestorm"
+    },
+    {
+      "kind": "gem",
+      "en": "Boundless Energy I",
+      "zhCN": "无边能量 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Boundless_Energy_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Boundless Energy II",
+      "zhCN": "无边能量 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Boundless_Energy_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Bounty",
+      "zhCN": "丰饶",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bounty"
+    },
+    {
+      "kind": "gem",
+      "en": "Bounty II",
+      "zhCN": "丰饶 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bounty_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Brambleslam",
+      "zhCN": "遍地荆棘",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brambleslam"
+    },
+    {
+      "kind": "gem",
+      "en": "Branching Fissures I",
+      "zhCN": "分叉裂缝 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Branching_Fissures_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Branching Fissures II",
+      "zhCN": "分叉裂缝 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Branching_Fissures_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Breaking Pin",
+      "zhCN": "破坏定身",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Breaking_Pin"
+    },
+    {
+      "kind": "gem",
+      "en": "Brink I",
+      "zhCN": "崩溃边缘 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brink_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Brink II",
+      "zhCN": "崩溃边缘 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brink_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Brittle Armour",
+      "zhCN": "脆弱护甲",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brittle_Armour"
+    },
+    {
+      "kind": "gem",
+      "en": "Brutality I",
+      "zhCN": "野性残暴 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brutality_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Brutality II",
+      "zhCN": "野性残暴 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brutality_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Brutus' Brain",
+      "zhCN": "布鲁特斯之脑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Brutus_Brain"
+    },
+    {
+      "kind": "gem",
+      "en": "Burgeon I",
+      "zhCN": "迅猛增幅 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Burgeon_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Burgeon II",
+      "zhCN": "迅猛增幅 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Burgeon_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Burning Effigy",
+      "zhCN": "燃烧雕塑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Burning_Effigy"
+    },
+    {
+      "kind": "gem",
+      "en": "Burning Inscription",
+      "zhCN": "燃烧铭文",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Burning_Inscription"
+    },
+    {
+      "kind": "gem",
+      "en": "Burst Nova",
+      "zhCN": "爆裂新星",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Burst_Nova"
+    },
+    {
+      "kind": "gem",
+      "en": "Bursting Plague",
+      "zhCN": "迸发之疫",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Bursting_Plague"
+    },
+    {
+      "kind": "gem",
+      "en": "Cadence",
+      "zhCN": "节律",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cadence"
+    },
+    {
+      "kind": "gem",
+      "en": "Calculated Traps",
+      "zhCN": "谋定陷阱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Calculated_Traps"
+    },
+    {
+      "kind": "gem",
+      "en": "Caltrops",
+      "zhCN": "铁蒺藜",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Caltrops"
+    },
+    {
+      "kind": "gem",
+      "en": "Candlemaker's Incinerate",
+      "zhCN": "烛匠之焰",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Candlemakers_Incinerate"
+    },
+    {
+      "kind": "gem",
+      "en": "Cannibalism I",
+      "zhCN": "吞灵 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cannibalism_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Cannibalism II",
+      "zhCN": "吞灵 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cannibalism_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Cast on Critical",
+      "zhCN": "暴击时施放",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cast_on_Critical"
+    },
+    {
+      "kind": "gem",
+      "en": "Cast on Elemental Ailment",
+      "zhCN": "元素异常状态时施放",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cast_on_Elemental_Ailment"
+    },
+    {
+      "kind": "gem",
+      "en": "Cast on Minion Death",
+      "zhCN": "召唤生物死亡时施放",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cast_on_Minion_Death"
+    },
+    {
+      "kind": "gem",
+      "en": "Catalysing Elements",
+      "zhCN": "元素催化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Catalysing_Elements"
+    },
+    {
+      "kind": "gem",
+      "en": "Chain I",
+      "zhCN": "连锁 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chain_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Chain II",
+      "zhCN": "连锁 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chain_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Chain III",
+      "zhCN": "连锁 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chain_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Chain Reaction",
+      "zhCN": "连锁反应",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chain_Reaction"
+    },
+    {
+      "kind": "gem",
+      "en": "Chaos Attunement",
+      "zhCN": "混沌协调",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chaos_Attunement"
+    },
+    {
+      "kind": "gem",
+      "en": "Chaos Bolt",
+      "zhCN": "混沌箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chaos_Bolt"
+    },
+    {
+      "kind": "gem",
+      "en": "Chaos Mastery",
+      "zhCN": "混沌专精",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chaos_Mastery"
+    },
+    {
+      "kind": "gem",
+      "en": "Chaotic Freeze",
+      "zhCN": "混沌冻结",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Chaotic_Freeze"
+    },
+    {
+      "kind": "gem",
+      "en": "Charge Inhibitor",
+      "zhCN": "能量球抑制器",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charge_Inhibitor"
+    },
+    {
+      "kind": "gem",
+      "en": "Charge Profusion I",
+      "zhCN": "能量球激增 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charge_Profusion_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Charge Profusion II",
+      "zhCN": "能量球激增 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charge_Profusion_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Charged Mark",
+      "zhCN": "充能印记",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charged_Mark"
+    },
+    {
+      "kind": "gem",
+      "en": "Charged Shots I",
+      "zhCN": "充能射击 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charged_Shots_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Charged Shots II",
+      "zhCN": "充能射击 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charged_Shots_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Charged Sparks",
+      "zhCN": "充能电球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charged_Sparks"
+    },
+    {
+      "kind": "gem",
+      "en": "Charm Bounty",
+      "zhCN": "咒符恩典",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Charm_Bounty"
+    },
+    {
+      "kind": "gem",
+      "en": "Cirel's Cultivation",
+      "zhCN": "西雷尔的教化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cirels_Cultivation"
+    },
+    {
+      "kind": "gem",
+      "en": "Clarity I",
+      "zhCN": "清晰 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Clarity_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Clarity II",
+      "zhCN": "清晰 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Clarity_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Clash",
+      "zhCN": "形势逆转",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Clash"
+    },
+    {
+      "kind": "gem",
+      "en": "Cleaving Stance",
+      "zhCN": "劈砍姿态",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cleaving_Stance"
+    },
+    {
+      "kind": "gem",
+      "en": "Close Combat I",
+      "zhCN": "近战 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Close_Combat_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Close Combat II",
+      "zhCN": "近战 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Close_Combat_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Cloud Of Vipers",
+      "zhCN": "毒蛇之云",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cloud_Of_Vipers"
+    },
+    {
+      "kind": "gem",
+      "en": "Coiling Bolts",
+      "zhCN": "盘绕魔弹",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Coiling_Bolts"
+    },
+    {
+      "kind": "gem",
+      "en": "Cold Attunement",
+      "zhCN": "冰霜协调",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cold_Attunement"
+    },
+    {
+      "kind": "gem",
+      "en": "Cold Exposure",
+      "zhCN": "冰霜曝露",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cold_Exposure"
+    },
+    {
+      "kind": "gem",
+      "en": "Cold Inhibitor",
+      "zhCN": "冰霜抑制器",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cold_Inhibitor"
+    },
+    {
+      "kind": "gem",
+      "en": "Cold Mastery",
+      "zhCN": "冰霜专精",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cold_Mastery"
+    },
+    {
+      "kind": "gem",
+      "en": "Combat Frenzy",
+      "zhCN": "战斗狂怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Combat_Frenzy"
+    },
+    {
+      "kind": "gem",
+      "en": "Combo Finisher I",
+      "zhCN": "连击终结 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Combo_Finisher_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Combo Finisher II",
+      "zhCN": "连击终结 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Combo_Finisher_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Combustion",
+      "zhCN": "燃烧",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Combustion"
+    },
+    {
+      "kind": "gem",
+      "en": "Comet",
+      "zhCN": "彗星落",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Comet"
+    },
+    {
+      "kind": "gem",
+      "en": "Commandment",
+      "zhCN": "调遣",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Commandment"
+    },
+    {
+      "kind": "gem",
+      "en": "Commiserate",
+      "zhCN": "以己度人",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Commiserate"
+    },
+    {
+      "kind": "gem",
+      "en": "Compound Fracture",
+      "zhCN": "破裂之境",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Compound_Fracture"
+    },
+    {
+      "kind": "gem",
+      "en": "Compressed Duration I",
+      "zhCN": "持续时间压缩 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Compressed_Duration_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Compressed Duration II",
+      "zhCN": "持续时间压缩 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Compressed_Duration_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Conceal",
+      "zhCN": "隐匿",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Conceal"
+    },
+    {
+      "kind": "gem",
+      "en": "Concentrated Area",
+      "zhCN": "范围集中",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Concentrated_Area"
+    },
+    {
+      "kind": "gem",
+      "en": "Concoct I",
+      "zhCN": "调和术 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Concoct_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Concoct II",
+      "zhCN": "调和术 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Concoct_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Concussive Spells",
+      "zhCN": "冲击法术",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Concussive_Spells"
+    },
+    {
+      "kind": "gem",
+      "en": "Considered Casting",
+      "zhCN": "审慎施法",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Considered_Casting"
+    },
+    {
+      "kind": "gem",
+      "en": "Contagion",
+      "zhCN": "瘟疫",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Contagion"
+    },
+    {
+      "kind": "gem",
+      "en": "Controlled Destruction",
+      "zhCN": "精准破坏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Controlled_Destruction"
+    },
+    {
+      "kind": "gem",
+      "en": "Controlled Hazard",
+      "zhCN": "受控危技",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Controlled_Hazard"
+    },
+    {
+      "kind": "gem",
+      "en": "Convalescence",
+      "zhCN": "康复",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Convalescence"
+    },
+    {
+      "kind": "gem",
+      "en": "Cool Headed",
+      "zhCN": "冷静头脑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cool_Headed"
+    },
+    {
+      "kind": "gem",
+      "en": "Cooldown Recovery I",
+      "zhCN": "冷却回复 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cooldown_Recovery_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Cooldown Recovery II",
+      "zhCN": "冷却回复 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cooldown_Recovery_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Corpse Conservation",
+      "zhCN": "灵柩留存",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Corpse_Conservation"
+    },
+    {
+      "kind": "gem",
+      "en": "Corrosion",
+      "zhCN": "腐蚀",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Corrosion"
+    },
+    {
+      "kind": "gem",
+      "en": "Corrupting Cry I",
+      "zhCN": "腐化战吼 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Corrupting_Cry_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Corrupting Cry II",
+      "zhCN": "腐化战吼 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Corrupting_Cry_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Coursing Current",
+      "zhCN": "奔雷疾走",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Coursing_Current"
+    },
+    {
+      "kind": "gem",
+      "en": "Crackling Barrier",
+      "zhCN": "霹雳屏障",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crackling_Barrier"
+    },
+    {
+      "kind": "gem",
+      "en": "Crater",
+      "zhCN": "陨坑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crater"
+    },
+    {
+      "kind": "gem",
+      "en": "Crazed Minions",
+      "zhCN": "癫狂召唤生物",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crazed_Minions"
+    },
+    {
+      "kind": "gem",
+      "en": "Creeping Chill",
+      "zhCN": "蔓延霜寒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Creeping_Chill"
+    },
+    {
+      "kind": "gem",
+      "en": "Crescendo I",
+      "zhCN": "渐入佳境 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crescendo_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Crescendo II",
+      "zhCN": "渐入佳境 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crescendo_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Crushing Earth",
+      "zhCN": "撕裂大地",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crushing_Earth"
+    },
+    {
+      "kind": "gem",
+      "en": "Crystalline Shards",
+      "zhCN": "水晶碎片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Crystalline_Shards"
+    },
+    {
+      "kind": "gem",
+      "en": "Cull The Weak",
+      "zhCN": "终结弱者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cull_The_Weak"
+    },
+    {
+      "kind": "gem",
+      "en": "Culling Strike I",
+      "zhCN": "终结 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Culling_Strike_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Culling Strike II",
+      "zhCN": "终结 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Culling_Strike_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Culmination I",
+      "zhCN": "登峰造极 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Culmination_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Culmination II",
+      "zhCN": "登峰造极 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Culmination_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Cursed Ground",
+      "zhCN": "诅咒之地",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Cursed_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Danse Macabre",
+      "zhCN": "死亡之舞",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Danse_Macabre"
+    },
+    {
+      "kind": "gem",
+      "en": "Daresso's Passion",
+      "zhCN": "德瑞索的热情",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Daressos_Passion"
+    },
+    {
+      "kind": "gem",
+      "en": "Dark Effigy",
+      "zhCN": "黑暗塑像",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Dark_Effigy"
+    },
+    {
+      "kind": "gem",
+      "en": "Dark Torture",
+      "zhCN": "黑暗折磨",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Dark_Torture"
+    },
+    {
+      "kind": "gem",
+      "en": "Darktongue's Reproach",
+      "zhCN": "黑舌训示",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Darktongues_Reproach"
+    },
+    {
+      "kind": "gem",
+      "en": "Dauntless",
+      "zhCN": "不动如山",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Dauntless"
+    },
+    {
+      "kind": "gem",
+      "en": "Daze",
+      "zhCN": "恍惚",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Daze"
+    },
+    {
+      "kind": "gem",
+      "en": "Deadly Herald",
+      "zhCN": "致命之捷",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deadly_Herald"
+    },
+    {
+      "kind": "gem",
+      "en": "Deadly Poison I",
+      "zhCN": "致命毒素 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deadly_Poison_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Deadly Poison II",
+      "zhCN": "致命毒素 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deadly_Poison_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Deadly Resolve",
+      "zhCN": "致命决心",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deadly_Resolve"
+    },
+    {
+      "kind": "gem",
+      "en": "Deatheater",
+      "zhCN": "食死徒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deatheater"
+    },
+    {
+      "kind": "gem",
+      "en": "Deathmarch",
+      "zhCN": "终末行军",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deathmarch"
+    },
+    {
+      "kind": "gem",
+      "en": "Decay",
+      "zhCN": "朽坏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Decay"
+    },
+    {
+      "kind": "gem",
+      "en": "Decaying Hex",
+      "zhCN": "朽坏魔蛊",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Decaying_Hex"
+    },
+    {
+      "kind": "gem",
+      "en": "Decompose",
+      "zhCN": "降解",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Decompose"
+    },
+    {
+      "kind": "gem",
+      "en": "Deep Cuts I",
+      "zhCN": "凌迟 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deep_Cuts_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Deep Cuts II",
+      "zhCN": "凌迟 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deep_Cuts_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Deep Freeze",
+      "zhCN": "深度冻结",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deep_Freeze"
+    },
+    {
+      "kind": "gem",
+      "en": "Defensive Stance",
+      "zhCN": "防御姿态",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Defensive_Stance"
+    },
+    {
+      "kind": "gem",
+      "en": "Defy I",
+      "zhCN": "顽抗 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Defy_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Defy II",
+      "zhCN": "顽抗 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Defy_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Delayed Gratification",
+      "zhCN": "延迟满足",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Delayed_Gratification"
+    },
+    {
+      "kind": "gem",
+      "en": "Delayed Reaction",
+      "zhCN": "延迟激活",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Delayed_Reaction"
+    },
+    {
+      "kind": "gem",
+      "en": "Deliberation",
+      "zhCN": "从容不迫",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Deliberation"
+    },
+    {
+      "kind": "gem",
+      "en": "Derange",
+      "zhCN": "错乱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Derange"
+    },
+    {
+      "kind": "gem",
+      "en": "Despair",
+      "zhCN": "绝望",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Despair"
+    },
+    {
+      "kind": "gem",
+      "en": "Detonate Dead",
+      "zhCN": "爆灵术",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Detonate_Dead"
+    },
+    {
+      "kind": "gem",
+      "en": "Detonating Arrow",
+      "zhCN": "爆破箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Detonating_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Dialla's Desire",
+      "zhCN": "达拉的渴望",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Diallas_Desire"
+    },
+    {
+      "kind": "gem",
+      "en": "Direstrike I",
+      "zhCN": "蛮勇打击 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Direstrike_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Direstrike II",
+      "zhCN": "蛮勇打击 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Direstrike_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Discipline",
+      "zhCN": "纪律",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Discipline"
+    },
+    {
+      "kind": "gem",
+      "en": "Disengage",
+      "zhCN": "退避三舍",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Disengage"
+    },
+    {
+      "kind": "gem",
+      "en": "Dismember I",
+      "zhCN": "肢解 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Dismember_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Dismember II",
+      "zhCN": "肢解 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Dismember_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Doedre's Undoing",
+      "zhCN": "德瑞的毁灭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Doedres_Undoing"
+    },
+    {
+      "kind": "gem",
+      "en": "Dominus' Grasp",
+      "zhCN": "神主之握",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Dominus_Grasp"
+    },
+    {
+      "kind": "gem",
+      "en": "Double Barrel I",
+      "zhCN": "双管齐下 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Double_Barrel_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Double Barrel II",
+      "zhCN": "双管齐下 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Double_Barrel_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Double Barrel III",
+      "zhCN": "双管齐下 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Double_Barrel_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Drain Ailments",
+      "zhCN": "异常状态吸收",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Drain_Ailments"
+    },
+    {
+      "kind": "gem",
+      "en": "Durability I",
+      "zhCN": "耐久度 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Durability_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Durability II",
+      "zhCN": "耐久度 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Durability_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Earthquake",
+      "zhCN": "震地",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Earthquake"
+    },
+    {
+      "kind": "gem",
+      "en": "Earthshatter",
+      "zhCN": "尖刺战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Earthshatter"
+    },
+    {
+      "kind": "gem",
+      "en": "Echoing Cry",
+      "zhCN": "回荡战嚎",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Echoing_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Efficiency I",
+      "zhCN": "效能 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Efficiency_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Efficiency II",
+      "zhCN": "效能 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Efficiency_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Einhar's Beastrite",
+      "zhCN": "伊恩哈尔的魔物仪式",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Einhars_Beastrite"
+    },
+    {
+      "kind": "gem",
+      "en": "Electrocute",
+      "zhCN": "触电",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Electrocute"
+    },
+    {
+      "kind": "gem",
+      "en": "Electrocuting Arrow",
+      "zhCN": "电殛箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Electrocuting_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Electromagnetism",
+      "zhCN": "电磁力场",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Electromagnetism"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Armament I",
+      "zhCN": "元素军械 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Armament_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Armament II",
+      "zhCN": "元素军械 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Armament_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Army",
+      "zhCN": "元素大军",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Army"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Confluence",
+      "zhCN": "元素汇流",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Confluence"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Conflux",
+      "zhCN": "元素汇流",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Conflux"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Discharge",
+      "zhCN": "元素解放",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Discharge"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Focus",
+      "zhCN": "元素集中",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Focus"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Penetration",
+      "zhCN": "元素穿透",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Penetration"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Sundering",
+      "zhCN": "元素碎裂",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Sundering"
+    },
+    {
+      "kind": "gem",
+      "en": "Elemental Weakness",
+      "zhCN": "元素要害",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Elemental_Weakness"
+    },
+    {
+      "kind": "gem",
+      "en": "Ember Fusillade",
+      "zhCN": "灰烬连射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ember_Fusillade"
+    },
+    {
+      "kind": "gem",
+      "en": "Embitter",
+      "zhCN": "苦寒之意",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Embitter"
+    },
+    {
+      "kind": "gem",
+      "en": "Encroaching Ground",
+      "zhCN": "侵蚀地面",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Encroaching_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Enduring Impact I",
+      "zhCN": "持续冲击 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Enduring_Impact_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Enduring Impact II",
+      "zhCN": "持续冲击 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Enduring_Impact_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Energy Capacitor",
+      "zhCN": "能量电容",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Energy_Capacitor"
+    },
+    {
+      "kind": "gem",
+      "en": "Energy Retention",
+      "zhCN": "能量保存",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Energy_Retention"
+    },
+    {
+      "kind": "gem",
+      "en": "Enervating Nova",
+      "zhCN": "衰颓新星",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Enervating_Nova"
+    },
+    {
+      "kind": "gem",
+      "en": "Enfeeble",
+      "zhCN": "衰弱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Enfeeble"
+    },
+    {
+      "kind": "gem",
+      "en": "Enraged Warcry I",
+      "zhCN": "燃怒战吼 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Enraged_Warcry_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Enraged Warcry II",
+      "zhCN": "燃怒战吼 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Enraged_Warcry_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Eonyr's Thunder",
+      "zhCN": "伊奥尼尔的雷霆",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eonyrs_Thunder"
+    },
+    {
+      "kind": "gem",
+      "en": "Eroding Sands",
+      "zhCN": "侵蚀之沙",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eroding_Sands"
+    },
+    {
+      "kind": "gem",
+      "en": "Escalating Poison",
+      "zhCN": "毒性加剧",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Escalating_Poison"
+    },
+    {
+      "kind": "gem",
+      "en": "Escalating Totems",
+      "zhCN": "增强图腾",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Escalating_Totems"
+    },
+    {
+      "kind": "gem",
+      "en": "Escape Shot",
+      "zhCN": "逃脱射击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Escape_Shot"
+    },
+    {
+      "kind": "gem",
+      "en": "Esh's Radiance",
+      "zhCN": "艾许的光辉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eshs_Radiance"
+    },
+    {
+      "kind": "gem",
+      "en": "Essence Drain",
+      "zhCN": "精华吸取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Essence_Drain"
+    },
+    {
+      "kind": "gem",
+      "en": "Essence Harvest",
+      "zhCN": "收割精华",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Essence_Harvest"
+    },
+    {
+      "kind": "gem",
+      "en": "Eternal Flame I",
+      "zhCN": "长明烈焰 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eternal_Flame_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Eternal Flame II",
+      "zhCN": "长明烈焰 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eternal_Flame_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Eternal Mark",
+      "zhCN": "永恒印记",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eternal_Mark"
+    },
+    {
+      "kind": "gem",
+      "en": "Eternal Rage",
+      "zhCN": "永恒狂怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eternal_Rage"
+    },
+    {
+      "kind": "gem",
+      "en": "Excise",
+      "zhCN": "净除",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Excise"
+    },
+    {
+      "kind": "gem",
+      "en": "Excision",
+      "zhCN": "剜除",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Excision"
+    },
+    {
+      "kind": "gem",
+      "en": "Execrate",
+      "zhCN": "怨恨",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Execrate"
+    },
+    {
+      "kind": "gem",
+      "en": "Execute I",
+      "zhCN": "处决 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Execute_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Execute II",
+      "zhCN": "处决 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Execute_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Execute III",
+      "zhCN": "处决 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Execute_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Expand",
+      "zhCN": "扩展",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Expand"
+    },
+    {
+      "kind": "gem",
+      "en": "Expanse",
+      "zhCN": "开疆",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Expanse"
+    },
+    {
+      "kind": "gem",
+      "en": "Exploit Weakness",
+      "zhCN": "弱点击破",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Exploit_Weakness"
+    },
+    {
+      "kind": "gem",
+      "en": "Explosive Retreat",
+      "zhCN": "爆破撤退",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Explosive_Retreat"
+    },
+    {
+      "kind": "gem",
+      "en": "Explosive Spear",
+      "zhCN": "爆破战矛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Explosive_Spear"
+    },
+    {
+      "kind": "gem",
+      "en": "Exposing Cry",
+      "zhCN": "洞悉战嚎",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Exposing_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Extraction",
+      "zhCN": "萃取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Extraction"
+    },
+    {
+      "kind": "gem",
+      "en": "Eye of Winter",
+      "zhCN": "凛冬之眼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Eye_of_Winter"
+    },
+    {
+      "kind": "gem",
+      "en": "Fan The Flames I",
+      "zhCN": "煽风点火 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fan_The_Flames_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Fan The Flames II",
+      "zhCN": "煽风点火II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fan_The_Flames_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Fangs of Frost",
+      "zhCN": "刺骨寒冰",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fangs_of_Frost"
+    },
+    {
+      "kind": "gem",
+      "en": "Feast of Flesh",
+      "zhCN": "血肉盛宴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Feast_of_Flesh"
+    },
+    {
+      "kind": "gem",
+      "en": "Feeding Frenzy I",
+      "zhCN": "狂噬 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Feeding_Frenzy_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Feeding Frenzy II",
+      "zhCN": "狂噬 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Feeding_Frenzy_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Ferocity",
+      "zhCN": "狂暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ferocity"
+    },
+    {
+      "kind": "gem",
+      "en": "Fiery Death",
+      "zhCN": "炽灭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fiery_Death"
+    },
+    {
+      "kind": "gem",
+      "en": "Find Weakness",
+      "zhCN": "寻找弱点",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Find_Weakness"
+    },
+    {
+      "kind": "gem",
+      "en": "Fire Attunement",
+      "zhCN": "火焰协调",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fire_Attunement"
+    },
+    {
+      "kind": "gem",
+      "en": "Fire Exposure",
+      "zhCN": "火焰曝露",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fire_Exposure"
+    },
+    {
+      "kind": "gem",
+      "en": "Fire Inhibitor",
+      "zhCN": "火焰抑制器",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fire_Inhibitor"
+    },
+    {
+      "kind": "gem",
+      "en": "Fire Mastery",
+      "zhCN": "火焰专精",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fire_Mastery"
+    },
+    {
+      "kind": "gem",
+      "en": "Fire Penetration II",
+      "zhCN": "火焰穿透 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fire_Penetration_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Fireball",
+      "zhCN": "火球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fireball"
+    },
+    {
+      "kind": "gem",
+      "en": "Firebolt",
+      "zhCN": "火焰弹",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Firebolt"
+    },
+    {
+      "kind": "gem",
+      "en": "Firestorm",
+      "zhCN": "烈炎风暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Firestorm"
+    },
+    {
+      "kind": "gem",
+      "en": "Fist of War I",
+      "zhCN": "战争铁拳 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fist_of_War_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Fist of War II",
+      "zhCN": "战争铁拳 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fist_of_War_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Fist of War III",
+      "zhCN": "战争铁拳 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fist_of_War_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Flame Pillar",
+      "zhCN": "烈焰之柱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Flame_Pillar"
+    },
+    {
+      "kind": "gem",
+      "en": "Flame Wall",
+      "zhCN": "烈焰之墙",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Flame_Wall"
+    },
+    {
+      "kind": "gem",
+      "en": "Flameblast",
+      "zhCN": "烈焰爆破",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Flameblast"
+    },
+    {
+      "kind": "gem",
+      "en": "Fluke",
+      "zhCN": "运势",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fluke"
+    },
+    {
+      "kind": "gem",
+      "en": "Focused Curse",
+      "zhCN": "聚焦诅咒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Focused_Curse"
+    },
+    {
+      "kind": "gem",
+      "en": "Font of Anger",
+      "zhCN": "愤怒之泉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Font_of_Anger"
+    },
+    {
+      "kind": "gem",
+      "en": "Font of Blood",
+      "zhCN": "血脉源泉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Font_of_Blood"
+    },
+    {
+      "kind": "gem",
+      "en": "Font of Mana",
+      "zhCN": "魔力源泉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Font_of_Mana"
+    },
+    {
+      "kind": "gem",
+      "en": "Forge Hammer",
+      "zhCN": "锻造之锤",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Forge_Hammer"
+    },
+    {
+      "kind": "gem",
+      "en": "Fork",
+      "zhCN": "分叉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fork"
+    },
+    {
+      "kind": "gem",
+      "en": "Fortifying Cry",
+      "zhCN": "坚韧战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fortifying_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Fortress I",
+      "zhCN": "坚城 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fortress_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Fortress II",
+      "zhCN": "坚城 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fortress_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Frantic Rapid Attacks",
+      "zhCN": "狂乱速攻",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frantic_Rapid_Attacks"
+    },
+    {
+      "kind": "gem",
+      "en": "Freeze",
+      "zhCN": "冻结",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Freeze"
+    },
+    {
+      "kind": "gem",
+      "en": "Freezing Salvo",
+      "zhCN": "冻结齐射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Freezing_Salvo"
+    },
+    {
+      "kind": "gem",
+      "en": "Freezing Shards",
+      "zhCN": "急冻碎片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Freezing_Shards"
+    },
+    {
+      "kind": "gem",
+      "en": "Frenzied Riposte",
+      "zhCN": "狂怒反击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frenzied_Riposte"
+    },
+    {
+      "kind": "gem",
+      "en": "Frenzied Slicing",
+      "zhCN": "狂怒斩击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frenzied_Slicing"
+    },
+    {
+      "kind": "gem",
+      "en": "Fresh Clip",
+      "zhCN": "新装箭匣",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fresh_Clip"
+    },
+    {
+      "kind": "gem",
+      "en": "From the Icy Brink",
+      "zhCN": "自冰封边缘",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/From_the_Icy_Brink"
+    },
+    {
+      "kind": "gem",
+      "en": "Frost Bomb",
+      "zhCN": "寒霜爆",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frost_Bomb"
+    },
+    {
+      "kind": "gem",
+      "en": "Frost Darts",
+      "zhCN": "冰霜飞镖",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frost_Darts"
+    },
+    {
+      "kind": "gem",
+      "en": "Frost Nexus",
+      "zhCN": "封冻枢纽",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frost_Nexus"
+    },
+    {
+      "kind": "gem",
+      "en": "Frost Wall",
+      "zhCN": "冰墙",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frost_Wall"
+    },
+    {
+      "kind": "gem",
+      "en": "Frostbolt",
+      "zhCN": "寒冰弹",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frostbolt"
+    },
+    {
+      "kind": "gem",
+      "en": "Frostfire",
+      "zhCN": "霜火",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frostfire"
+    },
+    {
+      "kind": "gem",
+      "en": "Frozen Spite",
+      "zhCN": "冰冻怨恨",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Frozen_Spite"
+    },
+    {
+      "kind": "gem",
+      "en": "Fulmination",
+      "zhCN": "轰鸣烈焰",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fulmination"
+    },
+    {
+      "kind": "gem",
+      "en": "Fungal Terrain",
+      "zhCN": "真菌地带",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Fungal_Terrain"
+    },
+    {
+      "kind": "gem",
+      "en": "Galvanic Field",
+      "zhCN": "电流场",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Galvanic_Field"
+    },
+    {
+      "kind": "gem",
+      "en": "Galvanising Blades I",
+      "zhCN": "电光之刃 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Galvanising_Blades_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Galvanising Blades II",
+      "zhCN": "电光之刃 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Galvanising_Blades_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Gambleshot",
+      "zhCN": "投机射击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Gambleshot"
+    },
+    {
+      "kind": "gem",
+      "en": "Garukhan's Resolve",
+      "zhCN": "格鲁坎的决心",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Garukhans_Resolve"
+    },
+    {
+      "kind": "gem",
+      "en": "Gas Arrow",
+      "zhCN": "瓦斯之箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Gas_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Geyser",
+      "zhCN": "间歇冰泉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Geyser"
+    },
+    {
+      "kind": "gem",
+      "en": "Glacial Lance",
+      "zhCN": "冰川长枪",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Glacial_Lance"
+    },
+    {
+      "kind": "gem",
+      "en": "Glacier",
+      "zhCN": "冰川",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Glacier"
+    },
+    {
+      "kind": "gem",
+      "en": "Glorious Carnage",
+      "zhCN": "光耀屠杀",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Glorious_Carnage"
+    },
+    {
+      "kind": "gem",
+      "en": "Gorge",
+      "zhCN": "狼吞虎咽",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Gorge"
+    },
+    {
+      "kind": "gem",
+      "en": "Gouge",
+      "zhCN": "穿凿",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Gouge"
+    },
+    {
+      "kind": "gem",
+      "en": "Greatwolf's Bane",
+      "zhCN": "巨狼克星",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Greatwolfs_Bane"
+    },
+    {
+      "kind": "gem",
+      "en": "Grim Feast",
+      "zhCN": "饕餮飨宴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Grim_Feast"
+    },
+    {
+      "kind": "gem",
+      "en": "Grounding Rod",
+      "zhCN": "引雷之柱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Grounding_Rod"
+    },
+    {
+      "kind": "gem",
+      "en": "Growing Storm",
+      "zhCN": "膨胀风暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Growing_Storm"
+    },
+    {
+      "kind": "gem",
+      "en": "Guatelitzi's Ablation",
+      "zhCN": "瓜铁雷兹的消融",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Guatelitzis_Ablation"
+    },
+    {
+      "kind": "gem",
+      "en": "Guillotine",
+      "zhCN": "断头台",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Guillotine"
+    },
+    {
+      "kind": "gem",
+      "en": "Haemocrystals",
+      "zhCN": "赤炼水晶",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Haemocrystals"
+    },
+    {
+      "kind": "gem",
+      "en": "Hammer of the Gods",
+      "zhCN": "诸天之锤",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hammer_of_the_Gods"
+    },
+    {
+      "kind": "gem",
+      "en": "Hardy Totems I",
+      "zhCN": "坚韧图腾 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hardy_Totems_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Hardy Totems II",
+      "zhCN": "坚韧图腾 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hardy_Totems_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Harmonic Remnants I",
+      "zhCN": "和谐残迹 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Harmonic_Remnants_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Harmonic Remnants II",
+      "zhCN": "和谐残迹 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Harmonic_Remnants_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Hayoxi's Fulmination",
+      "zhCN": "海幽夏的诛罚",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hayoxis_Fulmination"
+    },
+    {
+      "kind": "gem",
+      "en": "Heart of Ice",
+      "zhCN": "冰雪之心",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heart_of_Ice"
+    },
+    {
+      "kind": "gem",
+      "en": "Heavy Projectiles I",
+      "zhCN": "沉重投射物 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heavy_Projectiles_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Heavy Projectiles II",
+      "zhCN": "沉重投射物 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heavy_Projectiles_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Heavy Swing",
+      "zhCN": "沉重挥舞",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heavy_Swing"
+    },
+    {
+      "kind": "gem",
+      "en": "Heft",
+      "zhCN": "势大力沉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heft"
+    },
+    {
+      "kind": "gem",
+      "en": "Heightened Accuracy I",
+      "zhCN": "精准增强 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heightened_Accuracy_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Heightened Accuracy II",
+      "zhCN": "精准增强 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heightened_Accuracy_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Heightened Charges",
+      "zhCN": "强化能量球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heightened_Charges"
+    },
+    {
+      "kind": "gem",
+      "en": "Heightened Curse",
+      "zhCN": "强效诅咒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Heightened_Curse"
+    },
+    {
+      "kind": "gem",
+      "en": "Helbrym's Hide",
+      "zhCN": "赫尔布林的隐瞒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Helbryms_Hide"
+    },
+    {
+      "kind": "gem",
+      "en": "Herald of Ash",
+      "zhCN": "灰烬之捷",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Herald_of_Ash"
+    },
+    {
+      "kind": "gem",
+      "en": "Herald of Plague",
+      "zhCN": "荒芜之捷",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Herald_of_Plague"
+    },
+    {
+      "kind": "gem",
+      "en": "Herald of Thunder",
+      "zhCN": "闪电之捷",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Herald_of_Thunder"
+    },
+    {
+      "kind": "gem",
+      "en": "Herbalism I",
+      "zhCN": "药草学 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Herbalism_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Herbalism II",
+      "zhCN": "药草学 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Herbalism_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Hex Bloom",
+      "zhCN": "魔蛊绽放",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hex_Bloom"
+    },
+    {
+      "kind": "gem",
+      "en": "Hexblast",
+      "zhCN": "魔蛊爆炸",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hexblast"
+    },
+    {
+      "kind": "gem",
+      "en": "Hit and Run",
+      "zhCN": "连打带跑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hit_and_Run"
+    },
+    {
+      "kind": "gem",
+      "en": "Holy Descent",
+      "zhCN": "神圣降临",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Holy_Descent"
+    },
+    {
+      "kind": "gem",
+      "en": "Hourglass",
+      "zhCN": "时之沙漏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hourglass"
+    },
+    {
+      "kind": "gem",
+      "en": "Hulking Minions",
+      "zhCN": "魁梧仆从",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hulking_Minions"
+    },
+    {
+      "kind": "gem",
+      "en": "Hyrri's Draw",
+      "zhCN": "西里之引",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Hyrris_Draw"
+    },
+    {
+      "kind": "gem",
+      "en": "Ice Bite I",
+      "zhCN": "霜咬 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ice_Bite_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Ice Bite II",
+      "zhCN": "霜咬 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ice_Bite_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Ice Nova",
+      "zhCN": "冰霜新星",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ice_Nova"
+    },
+    {
+      "kind": "gem",
+      "en": "Ice Shot",
+      "zhCN": "冰霜射击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ice_Shot"
+    },
+    {
+      "kind": "gem",
+      "en": "Ice-Tipped Arrows",
+      "zhCN": "冰尖箭矢",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ice-Tipped_Arrows"
+    },
+    {
+      "kind": "gem",
+      "en": "Icestorm",
+      "zhCN": "冰风暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Icestorm"
+    },
+    {
+      "kind": "gem",
+      "en": "Icicle",
+      "zhCN": "冰刺",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Icicle"
+    },
+    {
+      "kind": "gem",
+      "en": "Ignite I",
+      "zhCN": "点燃 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ignite_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Ignite II",
+      "zhCN": "点燃 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ignite_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Ignite III",
+      "zhCN": "点燃 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ignite_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Imminent Doom",
+      "zhCN": "末日迫近",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Imminent_Doom"
+    },
+    {
+      "kind": "gem",
+      "en": "Immolate",
+      "zhCN": "焚祭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Immolate"
+    },
+    {
+      "kind": "gem",
+      "en": "Impact Shockwave",
+      "zhCN": "冲击震波",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impact_Shockwave"
+    },
+    {
+      "kind": "gem",
+      "en": "Impale",
+      "zhCN": "穿刺",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impale"
+    },
+    {
+      "kind": "gem",
+      "en": "Impaling Blade I",
+      "zhCN": "穿刺之刃 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impaling_Blade_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Impaling Blade II",
+      "zhCN": "穿刺之刃 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impaling_Blade_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Impaling Blade III",
+      "zhCN": "穿刺之刃 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impaling_Blade_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Impending Doom",
+      "zhCN": "末日将至",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impending_Doom"
+    },
+    {
+      "kind": "gem",
+      "en": "Impurity",
+      "zhCN": "不净",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Impurity"
+    },
+    {
+      "kind": "gem",
+      "en": "Incinerate",
+      "zhCN": "烧毁",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Incinerate"
+    },
+    {
+      "kind": "gem",
+      "en": "Incision",
+      "zhCN": "创口",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Incision"
+    },
+    {
+      "kind": "gem",
+      "en": "Inexorable Critical",
+      "zhCN": "无情暴击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Inexorable_Critical"
+    },
+    {
+      "kind": "gem",
+      "en": "Infernal Cry",
+      "zhCN": "炽焰战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infernal_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Infernal Empowerment",
+      "zhCN": "炼狱强化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infernal_Empowerment"
+    },
+    {
+      "kind": "gem",
+      "en": "Infernal Legion I",
+      "zhCN": "炎军 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infernal_Legion_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Infernal Legion II",
+      "zhCN": "炎军 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infernal_Legion_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Infernal Legion III",
+      "zhCN": "炎军 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infernal_Legion_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Inferno",
+      "zhCN": "炼狱火海",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Inferno"
+    },
+    {
+      "kind": "gem",
+      "en": "Infusion Inhibitor",
+      "zhCN": "灌注抑制器",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Infusion_Inhibitor"
+    },
+    {
+      "kind": "gem",
+      "en": "Inner Rage",
+      "zhCN": "怒火中烧",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Inner_Rage"
+    },
+    {
+      "kind": "gem",
+      "en": "Innervate",
+      "zhCN": "闪电支配",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Innervate"
+    },
+    {
+      "kind": "gem",
+      "en": "Innocence's Ambition",
+      "zhCN": "无罪的野心",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Innocences_Ambition"
+    },
+    {
+      "kind": "gem",
+      "en": "Intense Agony",
+      "zhCN": "剧烈痛苦",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Intense_Agony"
+    },
+    {
+      "kind": "gem",
+      "en": "Iron Ward",
+      "zhCN": "钢铁看守",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Iron_Ward"
+    },
+    {
+      "kind": "gem",
+      "en": "Ixchel's Torment",
+      "zhCN": "伊克切尔的折磨",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ixchels_Torment"
+    },
+    {
+      "kind": "gem",
+      "en": "Jagged Ground",
+      "zhCN": "崎岖之地",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Jagged_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Kalisa's Crescendo",
+      "zhCN": "卡莉莎的强音",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Kalisas_Crescendo"
+    },
+    {
+      "kind": "gem",
+      "en": "Kaom's Madness",
+      "zhCN": "冈姆的疯狂",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Kaoms_Madness"
+    },
+    {
+      "kind": "gem",
+      "en": "Khatal's Rejuvenation",
+      "zhCN": "卡哈塔的复苏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Khatals_Rejuvenation"
+    },
+    {
+      "kind": "gem",
+      "en": "Knockback",
+      "zhCN": "击退",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Knockback"
+    },
+    {
+      "kind": "gem",
+      "en": "Kulemak's Dominion",
+      "zhCN": "库勒马克的统治",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Kulemaks_Dominion"
+    },
+    {
+      "kind": "gem",
+      "en": "Kurgal's Leash",
+      "zhCN": "古加尔的缰绳",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Kurgals_Leash"
+    },
+    {
+      "kind": "gem",
+      "en": "Last Gasp",
+      "zhCN": "亡命之息",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Last_Gasp"
+    },
+    {
+      "kind": "gem",
+      "en": "Lasting Ground",
+      "zhCN": "持续地面",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lasting_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Lasting Shock",
+      "zhCN": "持久感电",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lasting_Shock"
+    },
+    {
+      "kind": "gem",
+      "en": "Leap Slam",
+      "zhCN": "跃击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Leap_Slam"
+    },
+    {
+      "kind": "gem",
+      "en": "Life Bounty",
+      "zhCN": "生命丰沛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Life_Bounty"
+    },
+    {
+      "kind": "gem",
+      "en": "Life Drain",
+      "zhCN": "生命榨取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Life_Drain"
+    },
+    {
+      "kind": "gem",
+      "en": "Life Leech I",
+      "zhCN": "生命偷取 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Life_Leech_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Life Leech II",
+      "zhCN": "生命偷取 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Life_Leech_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Life Leech III",
+      "zhCN": "生命偷取 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Life_Leech_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Lifetap",
+      "zhCN": "赤炼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lifetap"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Arrow",
+      "zhCN": "闪电箭矢",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Attunement",
+      "zhCN": "闪电协调",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Attunement"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Bolt",
+      "zhCN": "闪电",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Bolt"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Conduit",
+      "zhCN": "闪电通道",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Conduit"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Exposure",
+      "zhCN": "闪电曝露",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Exposure"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Inhibitor",
+      "zhCN": "闪电抑制器",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Inhibitor"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Mastery",
+      "zhCN": "闪电专精",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Mastery"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Rod",
+      "zhCN": "引雷针",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Rod"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Spear",
+      "zhCN": "闪电战矛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Spear"
+    },
+    {
+      "kind": "gem",
+      "en": "Lightning Warp",
+      "zhCN": "闪电传送",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lightning_Warp"
+    },
+    {
+      "kind": "gem",
+      "en": "Living Bomb",
+      "zhCN": "活动炸弹",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Living_Bomb"
+    },
+    {
+      "kind": "gem",
+      "en": "Living Lightning I",
+      "zhCN": "活体闪电 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Living_Lightning_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Living Lightning II",
+      "zhCN": "活体闪电 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Living_Lightning_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Lockdown",
+      "zhCN": "封锁",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lockdown"
+    },
+    {
+      "kind": "gem",
+      "en": "Long Fuse I",
+      "zhCN": "加长引线 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Long_Fuse_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Long Fuse II",
+      "zhCN": "加长引线 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Long_Fuse_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Longshot I",
+      "zhCN": "远射 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Longshot_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Longshot II",
+      "zhCN": "远射 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Longshot_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Loyalty",
+      "zhCN": "忠诚",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Loyalty"
+    },
+    {
+      "kind": "gem",
+      "en": "Lunar Bombardment",
+      "zhCN": "月华轰击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lunar_Bombardment"
+    },
+    {
+      "kind": "gem",
+      "en": "Lundara's Gale",
+      "zhCN": "兰拉之飓风",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Lundaras_Gale"
+    },
+    {
+      "kind": "gem",
+      "en": "Magma Barrier",
+      "zhCN": "岩浆屏障",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Magma_Barrier"
+    },
+    {
+      "kind": "gem",
+      "en": "Magnetic Remnants",
+      "zhCN": "磁化残片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Magnetic_Remnants"
+    },
+    {
+      "kind": "gem",
+      "en": "Magnetic Salvo",
+      "zhCN": "磁性齐射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Magnetic_Salvo"
+    },
+    {
+      "kind": "gem",
+      "en": "Magnified Area I",
+      "zhCN": "范围扩大 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Magnified_Area_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Magnified Area II",
+      "zhCN": "范围扩大 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Magnified_Area_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Maim",
+      "zhCN": "瘫痪",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Maim"
+    },
+    {
+      "kind": "gem",
+      "en": "Malady",
+      "zhCN": "错乱病症",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Malady"
+    },
+    {
+      "kind": "gem",
+      "en": "Malice",
+      "zhCN": "怨毒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Malice"
+    },
+    {
+      "kind": "gem",
+      "en": "Malignant Growth",
+      "zhCN": "恶性生长",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Malignant_Growth"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Bounty",
+      "zhCN": "魔力丰沛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Bounty"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Burst",
+      "zhCN": "魔力迸发",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Burst"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Drain",
+      "zhCN": "魔力吸取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Drain"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Flare",
+      "zhCN": "魔力耀斑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Flare"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Leech",
+      "zhCN": "魔力偷取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Leech"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Remnants",
+      "zhCN": "魔力残片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Remnants"
+    },
+    {
+      "kind": "gem",
+      "en": "Mana Tempest",
+      "zhCN": "魔力风暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mana_Tempest"
+    },
+    {
+      "kind": "gem",
+      "en": "Mark for Death I",
+      "zhCN": "死亡印记 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mark_for_Death_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Mark for Death II",
+      "zhCN": "死亡印记 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mark_for_Death_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Mark of Siphoning I",
+      "zhCN": "虹吸印记 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mark_of_Siphoning_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Mark of Siphoning II",
+      "zhCN": "虹吸印记II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mark_of_Siphoning_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Master's Will",
+      "zhCN": "主宰之令",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Masters_Will"
+    },
+    {
+      "kind": "gem",
+      "en": "Measured Ammo Conservation",
+      "zhCN": "从容节省弹药",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Measured_Ammo_Conservation"
+    },
+    {
+      "kind": "gem",
+      "en": "Meat Shield I",
+      "zhCN": "肉盾 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Meat_Shield_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Meat Shield II",
+      "zhCN": "肉盾 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Meat_Shield_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Meginord's Pride",
+      "zhCN": "梅吉诺德的傲慢",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Meginords_Pride"
+    },
+    {
+      "kind": "gem",
+      "en": "Minion Instability",
+      "zhCN": "复仇之灵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Minion_Instability"
+    },
+    {
+      "kind": "gem",
+      "en": "Minion Mastery",
+      "zhCN": "召唤生物专精",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Minion_Mastery"
+    },
+    {
+      "kind": "gem",
+      "en": "Minion Pact I",
+      "zhCN": "召唤契约 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Minion_Pact_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Minion Pact II",
+      "zhCN": "召唤契约 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Minion_Pact_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Minion Splash I",
+      "zhCN": "召唤生物溅射伤害 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Minion_Splash_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Minion Splash II",
+      "zhCN": "召唤生物溅射伤害 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Minion_Splash_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Mirror of Refraction",
+      "zhCN": "折射之镜",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mirror_of_Refraction"
+    },
+    {
+      "kind": "gem",
+      "en": "Mobility",
+      "zhCN": "机动",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mobility"
+    },
+    {
+      "kind": "gem",
+      "en": "Molten Blast",
+      "zhCN": "熔岩爆裂",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Molten_Blast"
+    },
+    {
+      "kind": "gem",
+      "en": "Molten Forge",
+      "zhCN": "熔火锻炉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Molten_Forge"
+    },
+    {
+      "kind": "gem",
+      "en": "Momentum",
+      "zhCN": "动量",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Momentum"
+    },
+    {
+      "kind": "gem",
+      "en": "Morgana's Tempest",
+      "zhCN": "莫甘娜的暴风",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Morganas_Tempest"
+    },
+    {
+      "kind": "gem",
+      "en": "Multishot I",
+      "zhCN": "多重射击 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Multishot_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Multishot II",
+      "zhCN": "多重射击 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Multishot_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Multitrap",
+      "zhCN": "多重陷阱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Multitrap"
+    },
+    {
+      "kind": "gem",
+      "en": "Murderous Intent",
+      "zhCN": "坚韧磨砺",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Murderous_Intent"
+    },
+    {
+      "kind": "gem",
+      "en": "Muster",
+      "zhCN": "海纳百川",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Muster"
+    },
+    {
+      "kind": "gem",
+      "en": "Mysticism I",
+      "zhCN": "灵秘 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mysticism_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Mysticism II",
+      "zhCN": "灵秘 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Mysticism_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Neural Overload",
+      "zhCN": "神经超载",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Neural_Overload"
+    },
+    {
+      "kind": "gem",
+      "en": "Ngamahu's Fire",
+      "zhCN": "努葛玛呼之火",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ngamahus_Fire"
+    },
+    {
+      "kind": "gem",
+      "en": "Nimble Reload",
+      "zhCN": "敏捷装填",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Nimble_Reload"
+    },
+    {
+      "kind": "gem",
+      "en": "Nova Projectiles",
+      "zhCN": "新星投射物",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Nova_Projectiles"
+    },
+    {
+      "kind": "gem",
+      "en": "Open Wound",
+      "zhCN": "开放创口",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Open_Wound"
+    },
+    {
+      "kind": "gem",
+      "en": "Open Wound II",
+      "zhCN": "开放创口 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Open_Wound_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Opening Move",
+      "zhCN": "起手式",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Opening_Move"
+    },
+    {
+      "kind": "gem",
+      "en": "Orb of Storms",
+      "zhCN": "风暴漩涡",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Orb_of_Storms"
+    },
+    {
+      "kind": "gem",
+      "en": "Overabundance I",
+      "zhCN": "冗余 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overabundance_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Overabundance II",
+      "zhCN": "冗余 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overabundance_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Overamplification",
+      "zhCN": "过度增幅",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overamplification"
+    },
+    {
+      "kind": "gem",
+      "en": "Overchannel",
+      "zhCN": "超载引导",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overchannel"
+    },
+    {
+      "kind": "gem",
+      "en": "Overextend",
+      "zhCN": "竭力痛击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overextend"
+    },
+    {
+      "kind": "gem",
+      "en": "Overpowering Fury",
+      "zhCN": "无上狂怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overpowering_Fury"
+    },
+    {
+      "kind": "gem",
+      "en": "Overreach",
+      "zhCN": "过度延伸",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overreach"
+    },
+    {
+      "kind": "gem",
+      "en": "Overwhelming Presence",
+      "zhCN": "压迫气场",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Overwhelming_Presence"
+    },
+    {
+      "kind": "gem",
+      "en": "Pain Offering",
+      "zhCN": "苦痛奉献",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pain_Offering"
+    },
+    {
+      "kind": "gem",
+      "en": "Paquate's Pact",
+      "zhCN": "帕夸特的契约",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Paquates_Pact"
+    },
+    {
+      "kind": "gem",
+      "en": "Payload",
+      "zhCN": "子母弹",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Payload"
+    },
+    {
+      "kind": "gem",
+      "en": "Perfect Strike",
+      "zhCN": "完美一击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Perfect_Strike"
+    },
+    {
+      "kind": "gem",
+      "en": "Perfected Endurance",
+      "zhCN": "完美耐力",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Perfected_Endurance"
+    },
+    {
+      "kind": "gem",
+      "en": "Perfection",
+      "zhCN": "完美",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Perfection"
+    },
+    {
+      "kind": "gem",
+      "en": "Perpetual Charge",
+      "zhCN": "永续充能",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Perpetual_Charge"
+    },
+    {
+      "kind": "gem",
+      "en": "Persistent Ground I",
+      "zhCN": "持久地面 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Persistent_Ground_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Persistent Ground II",
+      "zhCN": "持久地面 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Persistent_Ground_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Persistent Ground III",
+      "zhCN": "持久地面 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Persistent_Ground_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Pervasive Profanity",
+      "zhCN": "弥漫亵渎",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pervasive_Profanity"
+    },
+    {
+      "kind": "gem",
+      "en": "Phasing",
+      "zhCN": "迷踪",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Phasing"
+    },
+    {
+      "kind": "gem",
+      "en": "Physical Mastery",
+      "zhCN": "物理专精",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Physical_Mastery"
+    },
+    {
+      "kind": "gem",
+      "en": "Pierce I",
+      "zhCN": "穿透 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pierce_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Pierce II",
+      "zhCN": "穿透 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pierce_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Pierce III",
+      "zhCN": "穿透 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pierce_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Pin",
+      "zhCN": "定身",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pin"
+    },
+    {
+      "kind": "gem",
+      "en": "Pin II",
+      "zhCN": "定身 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pin_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Pin III",
+      "zhCN": "定身 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pin_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Pinned",
+      "zhCN": "定身",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pinned"
+    },
+    {
+      "kind": "gem",
+      "en": "Pinpoint Critical",
+      "zhCN": "精准暴击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pinpoint_Critical"
+    },
+    {
+      "kind": "gem",
+      "en": "Plague Bearer",
+      "zhCN": "瘟疫使者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Plague_Bearer"
+    },
+    {
+      "kind": "gem",
+      "en": "Planned Fuse",
+      "zhCN": "预设引信",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Planned_Fuse"
+    },
+    {
+      "kind": "gem",
+      "en": "Poison I",
+      "zhCN": "中毒 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Poison_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Poison II",
+      "zhCN": "中毒 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Poison_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Poison III",
+      "zhCN": "中毒 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Poison_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Poison Spores",
+      "zhCN": "毒孢迸溅",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Poison_Spores"
+    },
+    {
+      "kind": "gem",
+      "en": "Poisonburst Arrow",
+      "zhCN": "毒爆箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Poisonburst_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Polar Sparks",
+      "zhCN": "极地电球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Polar_Sparks"
+    },
+    {
+      "kind": "gem",
+      "en": "Potent Exposure",
+      "zhCN": "强力曝露",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Potent_Exposure"
+    },
+    {
+      "kind": "gem",
+      "en": "Power Siphon",
+      "zhCN": "力量抽取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Power_Siphon"
+    },
+    {
+      "kind": "gem",
+      "en": "Practical Magic",
+      "zhCN": "实用魔法",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Practical_Magic"
+    },
+    {
+      "kind": "gem",
+      "en": "Practical Magic II",
+      "zhCN": "实用魔法 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Practical_Magic_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Practiced Combo",
+      "zhCN": "娴熟连击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Practiced_Combo"
+    },
+    {
+      "kind": "gem",
+      "en": "Precision I",
+      "zhCN": "精准 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Precision_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Precision II",
+      "zhCN": "精准 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Precision_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Primal Strikes",
+      "zhCN": "原始打击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Primal_Strikes"
+    },
+    {
+      "kind": "gem",
+      "en": "Profane Ritual",
+      "zhCN": "不敬之礼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Profane_Ritual"
+    },
+    {
+      "kind": "gem",
+      "en": "Profanity",
+      "zhCN": "亵渎",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Profanity"
+    },
+    {
+      "kind": "gem",
+      "en": "Projected Mirage",
+      "zhCN": "蜃影射手",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Projected_Mirage"
+    },
+    {
+      "kind": "gem",
+      "en": "Projectile Acceleration",
+      "zhCN": "投射物加速",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Projectile_Acceleration"
+    },
+    {
+      "kind": "gem",
+      "en": "Prolonged Duration I",
+      "zhCN": "持续时间延长 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Prolonged_Duration_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Prolonged Duration II",
+      "zhCN": "持续时间延长 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Prolonged_Duration_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Prolonged Electrocution",
+      "zhCN": "持久触电",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Prolonged_Electrocution"
+    },
+    {
+      "kind": "gem",
+      "en": "Punch Through",
+      "zhCN": "击穿",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Punch_Through"
+    },
+    {
+      "kind": "gem",
+      "en": "Puppet Master I",
+      "zhCN": "傀儡大师 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Puppet_Master_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Puppet Master II",
+      "zhCN": "傀儡大师 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Puppet_Master_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Pure Brutality",
+      "zhCN": "纯粹残暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pure_Brutality"
+    },
+    {
+      "kind": "gem",
+      "en": "Purity of Fire",
+      "zhCN": "火焰净化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Purity_of_Fire"
+    },
+    {
+      "kind": "gem",
+      "en": "Purity of Ice",
+      "zhCN": "冰霜净化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Purity_of_Ice"
+    },
+    {
+      "kind": "gem",
+      "en": "Purity of Lightning",
+      "zhCN": "闪电净化",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Purity_of_Lightning"
+    },
+    {
+      "kind": "gem",
+      "en": "Pursuit I",
+      "zhCN": "迫近追逐 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pursuit_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Pursuit II",
+      "zhCN": "迫近追逐 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pursuit_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Pursuit III",
+      "zhCN": "迫近追逐 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Pursuit_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Quench",
+      "zhCN": "淬灭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Quench"
+    },
+    {
+      "kind": "gem",
+      "en": "Quill Burst",
+      "zhCN": "棘刺爆发",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Quill_Burst"
+    },
+    {
+      "kind": "gem",
+      "en": "Rage I",
+      "zhCN": "狂怒 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rage_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Rage II",
+      "zhCN": "狂怒 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rage_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Rage III",
+      "zhCN": "狂怒 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rage_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Rageforged I",
+      "zhCN": "怒火锤炼 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rageforged_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Rageforged II",
+      "zhCN": "怒火锤炼 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rageforged_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Raging Cry",
+      "zhCN": "愤怒战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Raging_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Raging Spirits",
+      "zhCN": "愤怒狂灵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Raging_Spirits"
+    },
+    {
+      "kind": "gem",
+      "en": "Rain of Arrows",
+      "zhCN": "箭雨",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rain_of_Arrows"
+    },
+    {
+      "kind": "gem",
+      "en": "Raise Husk",
+      "zhCN": "躯壳复苏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Raise_Husk"
+    },
+    {
+      "kind": "gem",
+      "en": "Raise Zombie",
+      "zhCN": "魔卫复苏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Raise_Zombie"
+    },
+    {
+      "kind": "gem",
+      "en": "Rake",
+      "zhCN": "斜掠",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rake"
+    },
+    {
+      "kind": "gem",
+      "en": "Rakiata's Flow",
+      "zhCN": "拉其塔之流",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rakiatas_Flow"
+    },
+    {
+      "kind": "gem",
+      "en": "Rapid Assault",
+      "zhCN": "极速进攻",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rapid_Assault"
+    },
+    {
+      "kind": "gem",
+      "en": "Rapid Attacks I",
+      "zhCN": "快速攻击 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rapid_Attacks_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Rapid Attacks II",
+      "zhCN": "快速攻击 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rapid_Attacks_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Rapid Casting I",
+      "zhCN": "快速施法 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rapid_Casting_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Rapid Casting II",
+      "zhCN": "快速施法 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rapid_Casting_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Rapid Clip",
+      "zhCN": "快速箭匣",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rapid_Clip"
+    },
+    {
+      "kind": "gem",
+      "en": "Ratha's Assault",
+      "zhCN": "拉莎的突袭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rathas_Assault"
+    },
+    {
+      "kind": "gem",
+      "en": "Ravenous Swarm",
+      "zhCN": "饕餮虫群",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ravenous_Swarm"
+    },
+    {
+      "kind": "gem",
+      "en": "Reap",
+      "zhCN": "赤炼收割",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Reap"
+    },
+    {
+      "kind": "gem",
+      "en": "Rearm I",
+      "zhCN": "重新武装 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rearm_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Rearm II",
+      "zhCN": "重新武装 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rearm_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Refraction I",
+      "zhCN": "折射 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Refraction_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Refraction II",
+      "zhCN": "折射 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Refraction_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Reinforced Totems I",
+      "zhCN": "增强图腾 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Reinforced_Totems_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Reinforced Totems II",
+      "zhCN": "增强图腾 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Reinforced_Totems_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Relentless Rage",
+      "zhCN": "无尽怒火",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Relentless_Rage"
+    },
+    {
+      "kind": "gem",
+      "en": "Relentless Stun",
+      "zhCN": "无休晕眩",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Relentless_Stun"
+    },
+    {
+      "kind": "gem",
+      "en": "Remnant Potency",
+      "zhCN": "残片效能",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Remnant_Potency"
+    },
+    {
+      "kind": "gem",
+      "en": "Remnant Potency III",
+      "zhCN": "残片效能 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Remnant_Potency_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Remnant Resonance",
+      "zhCN": "残片共鸣",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Remnant_Resonance"
+    },
+    {
+      "kind": "gem",
+      "en": "Rending Apex",
+      "zhCN": "撕裂巅峰",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rending_Apex"
+    },
+    {
+      "kind": "gem",
+      "en": "Reprieve",
+      "zhCN": "援护",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Reprieve"
+    },
+    {
+      "kind": "gem",
+      "en": "Resilient Shades I",
+      "zhCN": "坚韧幽影 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Resilient_Shades_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Resilient Shades II",
+      "zhCN": "坚韧幽影 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Resilient_Shades_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Resonating Shield",
+      "zhCN": "共振护盾",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Resonating_Shield"
+    },
+    {
+      "kind": "gem",
+      "en": "Retaliate I",
+      "zhCN": "反击 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Retaliate_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Retaliate II",
+      "zhCN": "反击 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Retaliate_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Retreat I",
+      "zhCN": "撤退 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Retreat_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Retreat II",
+      "zhCN": "撤退 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Retreat_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Retreat III",
+      "zhCN": "撤退 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Retreat_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Reverberate",
+      "zhCN": "回荡",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Reverberate"
+    },
+    {
+      "kind": "gem",
+      "en": "Rhoa Mount",
+      "zhCN": "恐喙鸟坐骑",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rhoa_Mount"
+    },
+    {
+      "kind": "gem",
+      "en": "Ricochet I",
+      "zhCN": "弹射 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ricochet_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Ricochet II",
+      "zhCN": "弹射 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ricochet_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Rigwald's Ferocity",
+      "zhCN": "瑞佛的凶猛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rigwalds_Ferocity"
+    },
+    {
+      "kind": "gem",
+      "en": "Rip",
+      "zhCN": "撕裂",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rip"
+    },
+    {
+      "kind": "gem",
+      "en": "Rising Tempest",
+      "zhCN": "风暴骤起",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rising_Tempest"
+    },
+    {
+      "kind": "gem",
+      "en": "Ritualistic Curse",
+      "zhCN": "仪祭诅咒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ritualistic_Curse"
+    },
+    {
+      "kind": "gem",
+      "en": "Rolling Slam",
+      "zhCN": "轰动猛击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rolling_Slam"
+    },
+    {
+      "kind": "gem",
+      "en": "Romira's Requital",
+      "zhCN": "罗米拉的报复",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Romiras_Requital"
+    },
+    {
+      "kind": "gem",
+      "en": "Rusted Spikes",
+      "zhCN": "锈蚀尖刺",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Rusted_Spikes"
+    },
+    {
+      "kind": "gem",
+      "en": "Ruthless",
+      "zhCN": "无情",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Ruthless"
+    },
+    {
+      "kind": "gem",
+      "en": "Sacrifice",
+      "zhCN": "替代牺牲",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sacrifice"
+    },
+    {
+      "kind": "gem",
+      "en": "Sacrificial Lamb I",
+      "zhCN": "替罪羔羊 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sacrificial_Lamb_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Sacrificial Lamb II",
+      "zhCN": "替罪羔羊 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sacrificial_Lamb_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Sacrificial Offering",
+      "zhCN": "牺牲供奉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sacrificial_Offering"
+    },
+    {
+      "kind": "gem",
+      "en": "Salvo",
+      "zhCN": "齐射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Salvo"
+    },
+    {
+      "kind": "gem",
+      "en": "Sand and Death",
+      "zhCN": "黄沙与死亡",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sand_and_Death"
+    },
+    {
+      "kind": "gem",
+      "en": "Sandstorm",
+      "zhCN": "沙暴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sandstorm"
+    },
+    {
+      "kind": "gem",
+      "en": "Scavenged Plating",
+      "zhCN": "装甲回收",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Scavenged_Plating"
+    },
+    {
+      "kind": "gem",
+      "en": "Searing Flame I",
+      "zhCN": "焚躯烈焰 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Searing_Flame_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Searing Flame II",
+      "zhCN": "焚躯烈焰 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Searing_Flame_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Searing Flame III",
+      "zhCN": "焚躯烈焰 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Searing_Flame_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Second Wind I",
+      "zhCN": "助力之风 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Second_Wind_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Second Wind II",
+      "zhCN": "助力之风 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Second_Wind_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Second Wind III",
+      "zhCN": "助力之风 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Second_Wind_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Seismic Cry",
+      "zhCN": "震地战吼",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Seismic_Cry"
+    },
+    {
+      "kind": "gem",
+      "en": "Seismic Upheaval",
+      "zhCN": "震地剧变",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Seismic_Upheaval"
+    },
+    {
+      "kind": "gem",
+      "en": "Selfless Remnants",
+      "zhCN": "无我残片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Selfless_Remnants"
+    },
+    {
+      "kind": "gem",
+      "en": "Serpent Bearer",
+      "zhCN": "剧毒蛇主",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Serpent_Bearer"
+    },
+    {
+      "kind": "gem",
+      "en": "Sevira's Devotion",
+      "zhCN": "塞维拉的虔诚",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Seviras_Devotion"
+    },
+    {
+      "kind": "gem",
+      "en": "Sevira's Malice",
+      "zhCN": "塞维拉的恶意",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Seviras_Malice"
+    },
+    {
+      "kind": "gem",
+      "en": "Shard of Winter",
+      "zhCN": "凛冬碎片",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shard_of_Winter"
+    },
+    {
+      "kind": "gem",
+      "en": "Sharpened Blades",
+      "zhCN": "锐化之刃",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sharpened_Blades"
+    },
+    {
+      "kind": "gem",
+      "en": "Shattering Parry",
+      "zhCN": "碎裂招架",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shattering_Parry"
+    },
+    {
+      "kind": "gem",
+      "en": "Shield Charge",
+      "zhCN": "重盾冲锋",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shield_Charge"
+    },
+    {
+      "kind": "gem",
+      "en": "Shield Wall",
+      "zhCN": "盾墙",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shield_Wall"
+    },
+    {
+      "kind": "gem",
+      "en": "Shifting Rapid Casting",
+      "zhCN": "变幻快速施法",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shifting_Rapid_Casting"
+    },
+    {
+      "kind": "gem",
+      "en": "Shock",
+      "zhCN": "感电",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shock"
+    },
+    {
+      "kind": "gem",
+      "en": "Shock Conduction I",
+      "zhCN": "感电传导 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shock_Conduction_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Shock Conduction II",
+      "zhCN": "感电传导 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shock_Conduction_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Shock Siphon",
+      "zhCN": "感电虹吸",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shock_Siphon"
+    },
+    {
+      "kind": "gem",
+      "en": "Shockchain Arrow",
+      "zhCN": "连环震击箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shockchain_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Shocking Leap",
+      "zhCN": "电震跃击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shocking_Leap"
+    },
+    {
+      "kind": "gem",
+      "en": "Shockwave Totem",
+      "zhCN": "震波图腾",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Shockwave_Totem"
+    },
+    {
+      "kind": "gem",
+      "en": "Short Fuse I",
+      "zhCN": "短暂引信 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Short_Fuse_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Short Fuse II",
+      "zhCN": "短暂引信 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Short_Fuse_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Sigil of Power",
+      "zhCN": "威能法印",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sigil_of_Power"
+    },
+    {
+      "kind": "gem",
+      "en": "Silas' Hunger",
+      "zhCN": "希拉斯的饥渴",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Silas_Hunger"
+    },
+    {
+      "kind": "gem",
+      "en": "Sin's Lament",
+      "zhCN": "罪孽的悲叹",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sins_Lament"
+    },
+    {
+      "kind": "gem",
+      "en": "Sione's Temper",
+      "zhCN": "西奥妮的怒火",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Siones_Temper"
+    },
+    {
+      "kind": "gem",
+      "en": "Siphon Elements",
+      "zhCN": "汲取元素",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Siphon_Elements"
+    },
+    {
+      "kind": "gem",
+      "en": "Sitting Duck",
+      "zhCN": "活靶子",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sitting_Duck"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Arsonist",
+      "zhCN": "魔侍焚焰使",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Arsonist"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Brute",
+      "zhCN": "魔侍蛮兵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Brute"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Cleric",
+      "zhCN": "魔侍祭司",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Cleric"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Frost Mage",
+      "zhCN": "魔侍冰霜法师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Frost_Mage"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Reaver",
+      "zhCN": "魔侍掠夺者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Reaver"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Sniper",
+      "zhCN": "魔侍神射手",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Sniper"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Storm Mage",
+      "zhCN": "魔侍风暴法师",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Storm_Mage"
+    },
+    {
+      "kind": "gem",
+      "en": "Skeletal Warrior",
+      "zhCN": "魔侍武士",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skeletal_Warrior"
+    },
+    {
+      "kind": "gem",
+      "en": "Skitterbots",
+      "zhCN": "探测机兽",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skitterbots"
+    },
+    {
+      "kind": "gem",
+      "en": "Skittering Stone I",
+      "zhCN": "飞掠石 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skittering_Stone_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Skittering Stone II",
+      "zhCN": "飞掠石 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Skittering_Stone_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Slow Potency",
+      "zhCN": "减速效能",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Slow_Potency"
+    },
+    {
+      "kind": "gem",
+      "en": "Snap",
+      "zhCN": "激变",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Snap"
+    },
+    {
+      "kind": "gem",
+      "en": "Snipe",
+      "zhCN": "狙击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Snipe"
+    },
+    {
+      "kind": "gem",
+      "en": "Sniper's Mark",
+      "zhCN": "狙击印记",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Snipers_Mark"
+    },
+    {
+      "kind": "gem",
+      "en": "Solar Orb",
+      "zhCN": "日曜球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Solar_Orb"
+    },
+    {
+      "kind": "gem",
+      "en": "Soul Drain",
+      "zhCN": "魂魔榨取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Soul_Drain"
+    },
+    {
+      "kind": "gem",
+      "en": "Soul Extraction",
+      "zhCN": "灵魂萃取",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Soul_Extraction"
+    },
+    {
+      "kind": "gem",
+      "en": "Soul Offering",
+      "zhCN": "灵之奉献",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Soul_Offering"
+    },
+    {
+      "kind": "gem",
+      "en": "Soulrend",
+      "zhCN": "裂魂术",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Soulrend"
+    },
+    {
+      "kind": "gem",
+      "en": "Spar",
+      "zhCN": "角力",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spar"
+    },
+    {
+      "kind": "gem",
+      "en": "Spark",
+      "zhCN": "电球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spark"
+    },
+    {
+      "kind": "gem",
+      "en": "Spear of Solaris",
+      "zhCN": "日耀之矛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spear_of_Solaris"
+    },
+    {
+      "kind": "gem",
+      "en": "Spearfield",
+      "zhCN": "枪林矛阵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spearfield"
+    },
+    {
+      "kind": "gem",
+      "en": "Spectral Staggershot",
+      "zhCN": "幻灵搓射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spectral_Staggershot"
+    },
+    {
+      "kind": "gem",
+      "en": "Spectral Twinshot",
+      "zhCN": "幻灵双射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spectral_Twinshot"
+    },
+    {
+      "kind": "gem",
+      "en": "Spectral Volley",
+      "zhCN": "灵体齐射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spectral_Volley"
+    },
+    {
+      "kind": "gem",
+      "en": "Spell Cascade",
+      "zhCN": "多重范围施法",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spell_Cascade"
+    },
+    {
+      "kind": "gem",
+      "en": "Spell Echo",
+      "zhCN": "施法回响",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spell_Echo"
+    },
+    {
+      "kind": "gem",
+      "en": "Spellslinger",
+      "zhCN": "法术节魔",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spellslinger"
+    },
+    {
+      "kind": "gem",
+      "en": "Spiral Volley",
+      "zhCN": "螺旋齐射",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spiral_Volley"
+    },
+    {
+      "kind": "gem",
+      "en": "Spiralling Conspiracy",
+      "zhCN": "鸦群密谋",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spiralling_Conspiracy"
+    },
+    {
+      "kind": "gem",
+      "en": "Spirits of Solerai",
+      "zhCN": "索瑞之灵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Spirits_of_Solerai"
+    },
+    {
+      "kind": "gem",
+      "en": "Splinter Totem I",
+      "zhCN": "碎片图腾 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Splinter_Totem_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Splinter Totem II",
+      "zhCN": "碎片图腾 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Splinter_Totem_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Splintering Ice",
+      "zhCN": "碎裂寒冰",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Splintering_Ice"
+    },
+    {
+      "kind": "gem",
+      "en": "Stampede",
+      "zhCN": "奔踏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stampede"
+    },
+    {
+      "kind": "gem",
+      "en": "Static Shocks",
+      "zhCN": "静电脉冲",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Static_Shocks"
+    },
+    {
+      "kind": "gem",
+      "en": "Steadfast I",
+      "zhCN": "坚定 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Steadfast_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Steadfast II",
+      "zhCN": "坚定 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Steadfast_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Stoicism I",
+      "zhCN": "坚忍 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stoicism_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Stoicism II",
+      "zhCN": "坚忍 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stoicism_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Stomping Ground",
+      "zhCN": "震撼大地",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stomping_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Storm Lance",
+      "zhCN": "岚舞长枪",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Storm_Lance"
+    },
+    {
+      "kind": "gem",
+      "en": "Stormcaller Arrow",
+      "zhCN": "唤雷箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stormcaller_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Stormchain",
+      "zhCN": "风暴连锁",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stormchain"
+    },
+    {
+      "kind": "gem",
+      "en": "Stormfire",
+      "zhCN": "风暴之炎",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stormfire"
+    },
+    {
+      "kind": "gem",
+      "en": "Streamlined Rounds",
+      "zhCN": "流线弹药",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Streamlined_Rounds"
+    },
+    {
+      "kind": "gem",
+      "en": "Strong Hearted",
+      "zhCN": "强健心灵",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Strong_Hearted"
+    },
+    {
+      "kind": "gem",
+      "en": "Stun I",
+      "zhCN": "晕眩 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stun_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Stun II",
+      "zhCN": "晕眩 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stun_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Stunforged",
+      "zhCN": "晕眩锤锻",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Stunforged"
+    },
+    {
+      "kind": "gem",
+      "en": "Subjugation",
+      "zhCN": "强控",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Subjugation"
+    },
+    {
+      "kind": "gem",
+      "en": "Sunder",
+      "zhCN": "大地震击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Sunder"
+    },
+    {
+      "kind": "gem",
+      "en": "Supercharged Slam",
+      "zhCN": "蓄威神锤",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Supercharged_Slam"
+    },
+    {
+      "kind": "gem",
+      "en": "Supercritical",
+      "zhCN": "特化暴击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Supercritical"
+    },
+    {
+      "kind": "gem",
+      "en": "Surprise Attack",
+      "zhCN": "奇袭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Surprise_Attack"
+    },
+    {
+      "kind": "gem",
+      "en": "Swift Affliction I",
+      "zhCN": "极速腐化 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Swift_Affliction_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Swift Affliction II",
+      "zhCN": "极速腐化 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Swift_Affliction_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Syzygy",
+      "zhCN": "朔望",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Syzygy"
+    },
+    {
+      "kind": "gem",
+      "en": "Tacati's Ire",
+      "zhCN": "塔卡提之怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tacatis_Ire"
+    },
+    {
+      "kind": "gem",
+      "en": "Tame Beast",
+      "zhCN": "驯服野兽",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tame_Beast"
+    },
+    {
+      "kind": "gem",
+      "en": "Tasalio's Rhythm",
+      "zhCN": "塔萨里奥的律动",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tasalios_Rhythm"
+    },
+    {
+      "kind": "gem",
+      "en": "Tawhoa's Tending",
+      "zhCN": "塔赫亚的照料",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tawhoas_Tending"
+    },
+    {
+      "kind": "gem",
+      "en": "Tear",
+      "zhCN": "撕扯",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tear"
+    },
+    {
+      "kind": "gem",
+      "en": "Tecrod's Revenge",
+      "zhCN": "特克罗的复仇",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tecrods_Revenge"
+    },
+    {
+      "kind": "gem",
+      "en": "Tectonic Ground",
+      "zhCN": "断层地面",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tectonic_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Tectonic Slams",
+      "zhCN": "破釜一击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tectonic_Slams"
+    },
+    {
+      "kind": "gem",
+      "en": "Temporal Chains",
+      "zhCN": "时空锁链",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Temporal_Chains"
+    },
+    {
+      "kind": "gem",
+      "en": "Thornskin I",
+      "zhCN": "荆棘皮肤 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Thornskin_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Thornskin II",
+      "zhCN": "荆棘皮肤 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Thornskin_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Thrill of the Kill I",
+      "zhCN": "杀戮快感 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Thrill_of_the_Kill_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Thrill of the Kill II",
+      "zhCN": "杀戮快感II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Thrill_of_the_Kill_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Thunderous Leap",
+      "zhCN": "雷鸣飞跃",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Thunderous_Leap"
+    },
+    {
+      "kind": "gem",
+      "en": "Time of Need",
+      "zhCN": "紧急时刻",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Time_of_Need"
+    },
+    {
+      "kind": "gem",
+      "en": "Tireless",
+      "zhCN": "冷酷",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tireless"
+    },
+    {
+      "kind": "gem",
+      "en": "Tornado Shot",
+      "zhCN": "龙卷射击",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tornado_Shot"
+    },
+    {
+      "kind": "gem",
+      "en": "Toxic Domain",
+      "zhCN": "毒性领域",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Toxic_Domain"
+    },
+    {
+      "kind": "gem",
+      "en": "Toxic Growth",
+      "zhCN": "剧毒增生",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Toxic_Growth"
+    },
+    {
+      "kind": "gem",
+      "en": "Trail of Caltrops",
+      "zhCN": "铁蒺藜之路",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Trail_of_Caltrops"
+    },
+    {
+      "kind": "gem",
+      "en": "Transience",
+      "zhCN": "刹那",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Transience"
+    },
+    {
+      "kind": "gem",
+      "en": "Tul's Stillness",
+      "zhCN": "托沃的寂静",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Tuls_Stillness"
+    },
+    {
+      "kind": "gem",
+      "en": "Twister",
+      "zhCN": "旋龙",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Twister"
+    },
+    {
+      "kind": "gem",
+      "en": "Uhtred's Augury",
+      "zhCN": "乌崔德的占卜",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Uhtreds_Augury"
+    },
+    {
+      "kind": "gem",
+      "en": "Uhtred's Exodus",
+      "zhCN": "乌崔德的出走",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Uhtreds_Exodus"
+    },
+    {
+      "kind": "gem",
+      "en": "Uhtred's Omen",
+      "zhCN": "乌崔德的预兆",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Uhtreds_Omen"
+    },
+    {
+      "kind": "gem",
+      "en": "Undermine",
+      "zhCN": "暗中破坏",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Undermine"
+    },
+    {
+      "kind": "gem",
+      "en": "Unearth",
+      "zhCN": "开掘",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Unearth"
+    },
+    {
+      "kind": "gem",
+      "en": "Unerring Power",
+      "zhCN": "精准之力",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Unerring_Power"
+    },
+    {
+      "kind": "gem",
+      "en": "Unleash",
+      "zhCN": "释出",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Unleash"
+    },
+    {
+      "kind": "gem",
+      "en": "Unstable Ground",
+      "zhCN": "摇晃地面",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Unstable_Ground"
+    },
+    {
+      "kind": "gem",
+      "en": "Untouchable",
+      "zhCN": "不可触及",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Untouchable"
+    },
+    {
+      "kind": "gem",
+      "en": "Upheaval",
+      "zhCN": "剧变",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Upheaval"
+    },
+    {
+      "kind": "gem",
+      "en": "Upwelling I",
+      "zhCN": "升流 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Upwelling_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Upwelling II",
+      "zhCN": "升流 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Upwelling_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Urgent Totems I",
+      "zhCN": "紧急图腾 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Urgent_Totems_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Urgent Totems II",
+      "zhCN": "紧急图腾 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Urgent_Totems_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Urgent Totems III",
+      "zhCN": "紧急图腾 III",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Urgent_Totems_III"
+    },
+    {
+      "kind": "gem",
+      "en": "Uruk's Smelting",
+      "zhCN": "厄罗克的熔炼术",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Uruks_Smelting"
+    },
+    {
+      "kind": "gem",
+      "en": "Uul-Netol's Embrace",
+      "zhCN": "乌尔尼多的拥抱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Uul-Netols_Embrace"
+    },
+    {
+      "kind": "gem",
+      "en": "Vampirism",
+      "zhCN": "吸血主义",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vampirism"
+    },
+    {
+      "kind": "gem",
+      "en": "Vanguard I",
+      "zhCN": "先锋 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vanguard_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Vanguard II",
+      "zhCN": "先锋 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vanguard_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Varashta's Blessing",
+      "zhCN": "瓦拉煞的祝福",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Varashtas_Blessing"
+    },
+    {
+      "kind": "gem",
+      "en": "Verglas",
+      "zhCN": "雨淞",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Verglas"
+    },
+    {
+      "kind": "gem",
+      "en": "Vilenta's Propulsion",
+      "zhCN": "薇伦塔之推进",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vilentas_Propulsion"
+    },
+    {
+      "kind": "gem",
+      "en": "Vine Arrow",
+      "zhCN": "藤缠箭",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vine_Arrow"
+    },
+    {
+      "kind": "gem",
+      "en": "Viridi's Lead",
+      "zhCN": "翠绿之引",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Viridis_Lead"
+    },
+    {
+      "kind": "gem",
+      "en": "Vitality I",
+      "zhCN": "活力 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vitality_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Vitality II",
+      "zhCN": "活力 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vitality_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Volatile Dead",
+      "zhCN": "灵体火球",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Volatile_Dead"
+    },
+    {
+      "kind": "gem",
+      "en": "Volatile Shades",
+      "zhCN": "无常幽影",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Volatile_Shades"
+    },
+    {
+      "kind": "gem",
+      "en": "Volatility",
+      "zhCN": "无常",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Volatility"
+    },
+    {
+      "kind": "gem",
+      "en": "Volcanic Eruption",
+      "zhCN": "熔火喷发",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Volcanic_Eruption"
+    },
+    {
+      "kind": "gem",
+      "en": "Volcanic Fissure",
+      "zhCN": "火山裂缝",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Volcanic_Fissure"
+    },
+    {
+      "kind": "gem",
+      "en": "Volt",
+      "zhCN": "电伏积聚",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Volt"
+    },
+    {
+      "kind": "gem",
+      "en": "Voltaic Mark",
+      "zhCN": "流电印记",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Voltaic_Mark"
+    },
+    {
+      "kind": "gem",
+      "en": "Vruun's Inevitability",
+      "zhCN": "弗伦的必然",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vruuns_Inevitability"
+    },
+    {
+      "kind": "gem",
+      "en": "Vulnerability",
+      "zhCN": "脆弱",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Vulnerability"
+    },
+    {
+      "kind": "gem",
+      "en": "Warm Blooded",
+      "zhCN": "温热血脉",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Warm_Blooded"
+    },
+    {
+      "kind": "gem",
+      "en": "Wasting Hex",
+      "zhCN": "衰败魔蛊",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wasting_Hex"
+    },
+    {
+      "kind": "gem",
+      "en": "Whirling Slash",
+      "zhCN": "回旋挥斩",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Whirling_Slash"
+    },
+    {
+      "kind": "gem",
+      "en": "Whirlwind Lance",
+      "zhCN": "旋风投枪",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Whirlwind_Lance"
+    },
+    {
+      "kind": "gem",
+      "en": "Wildfire",
+      "zhCN": "野火",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wildfire"
+    },
+    {
+      "kind": "gem",
+      "en": "Wildshards I",
+      "zhCN": "狂野碎片 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wildshards_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Wildshards II",
+      "zhCN": "狂野碎片 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wildshards_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Wind Blades",
+      "zhCN": "疾风刃",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wind_Blades"
+    },
+    {
+      "kind": "gem",
+      "en": "Wind Dancer",
+      "zhCN": "风舞者",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wind_Dancer"
+    },
+    {
+      "kind": "gem",
+      "en": "Wind Serpent's Fury",
+      "zhCN": "腾蛇之怒",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wind_Serpents_Fury"
+    },
+    {
+      "kind": "gem",
+      "en": "Wind Wave",
+      "zhCN": "劲风波",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wind_Wave"
+    },
+    {
+      "kind": "gem",
+      "en": "Window of Opportunity I",
+      "zhCN": "大好时机 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Window_of_Opportunity_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Window of Opportunity II",
+      "zhCN": "大好时机 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Window_of_Opportunity_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Wither",
+      "zhCN": "死亡凋零",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Wither"
+    },
+    {
+      "kind": "gem",
+      "en": "Withering Presence",
+      "zhCN": "凋零姿态",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Withering_Presence"
+    },
+    {
+      "kind": "gem",
+      "en": "Withering Touch",
+      "zhCN": "凋零之触",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Withering_Touch"
+    },
+    {
+      "kind": "gem",
+      "en": "Xibaqua's Rending",
+      "zhCN": "夏巴夸亚的撕裂",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Xibaquas_Rending"
+    },
+    {
+      "kind": "gem",
+      "en": "Xoph's Pyre",
+      "zhCN": "索伏的葬火",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Xophs_Pyre"
+    },
+    {
+      "kind": "gem",
+      "en": "Zarokh's Refrain",
+      "zhCN": "扎洛卡的克制",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Zarokhs_Refrain"
+    },
+    {
+      "kind": "gem",
+      "en": "Zarokh's Revolt",
+      "zhCN": "扎洛卡的反叛",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Zarokhs_Revolt"
+    },
+    {
+      "kind": "gem",
+      "en": "Zenith I",
+      "zhCN": "天顶 I",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Zenith_I"
+    },
+    {
+      "kind": "gem",
+      "en": "Zenith II",
+      "zhCN": "天顶 II",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Zenith_II"
+    },
+    {
+      "kind": "gem",
+      "en": "Zerphi's Infamy",
+      "zhCN": "泽佛伊的恶名",
+      "sourceId": "poe2db-cn-20261218",
+      "sourceUrl": "https://poe2db.tw/cn/Zerphis_Infamy"
+    }
+  ]
+}

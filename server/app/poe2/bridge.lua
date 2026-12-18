@@ -40,7 +40,10 @@ local function execute()
         end
     end
     for _, candidate in ipairs(changes.items or {}) do
-        local item = new('Item', candidate.text)
+        -- 0.26 split allocation from construction. The 0.23 runtime still owns
+        -- archived builds and initializes an item in new() itself.
+        local newSyntax = input.splitItemConstructor
+        local item = newSyntax and new('Item'):Item(candidate.text) or new('Item', candidate.text)
         item:BuildAndParseRaw()
         assert(item.base, 'POE2_ITEM_UNRECOGNIZED')
         assert(build.itemsTab.slots[candidate.slot] and build.itemsTab:IsItemValidForSlot(item, candidate.slot), 'POE2_ITEM_SLOT_INVALID')
@@ -66,10 +69,14 @@ local function execute()
     runCallback('OnFrame')
     if input.viewTree then return treeView(build) end
     local output = build.calcsTab.mainOutput
-    local used, asc, secondary, _, weapon1, weapon2 = build.spec:CountAllocNodes()
+    local used, asc, secondary, _, weapon1, weapon2, weapon3 = build.spec:CountAllocNodes()
+    weapon3 = weapon3 or 0
+    local largest = math.max(weapon1, weapon2, weapon3)
+    local spent = used - weapon1 - weapon2 - weapon3 + largest
+    local weaponLimit = build.maxWeaponSets + (output.PassivePointsToWeaponSetPoints or 0)
     local pointLimit = build.characterLevel - 1 + build.maxWeaponSets + (output.ExtraPoints or 0)
     if changes.allocateNodes or changes.deallocateNodes then
-        assert(used - math.min(weapon1, weapon2) <= pointLimit and asc <= 8 and secondary <= 8,
+        assert(spent <= pointLimit and largest <= weaponLimit and asc <= 8 and secondary <= 8,
             'POE2_PASSIVE_POINTS_EXCEEDED')
     end
     local stats = {}
@@ -87,7 +94,7 @@ local function execute()
     for _, warning in ipairs(build.controls.warnings.lines or {}) do
         unsupported[#unsupported + 1] = warning
     end
-    if used - math.min(weapon1, weapon2) > pointLimit then
+    if spent > pointLimit then
         unsupported[#unsupported + 1] = 'Passive points exceed level budget (all quest rewards assumed)'
     end
     for key, value in pairs(build.configTab.input or {}) do
@@ -120,7 +127,8 @@ local function execute()
     table.sort(nodes)
     local xml = assert(build:SaveDB('code'), 'POE2_EXPORT_FAILED')
     return {stats = stats, summary = {level = build.characterLevel, className = build.spec.curClassName,
-        ascendancy = build.spec.curAscendClassName, treeVersion = build.spec.treeVersion},
+        ascendancy = build.spec.curAscendClassName, treeVersion = build.spec.treeVersion,
+        passivePoints = spent, weaponSetPoints = {weapon1, weapon2, weapon3}, weaponSetLimit = weaponLimit},
         effectiveConfig = config, mainSocketGroup = build.mainSocketGroup, skills = skills,
         items = items, allocatedNodes = nodes, unsupported = unsupported, exportXml = xml,
         scope = 'configured_theoretical_calculation'}

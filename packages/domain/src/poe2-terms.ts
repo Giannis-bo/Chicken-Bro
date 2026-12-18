@@ -1,14 +1,20 @@
-import dictionary from './poe2-terms.zh-CN.json'
+import legacy from './poe2-terms.zh-CN.json'
+import dictionary from './poe2-terms.1_0.zh-CN.json'
+import {poe2TreeRelease} from './poe2-tree'
+
+function terms(engine?: string) {
+  return (engine && poe2TreeRelease(engine, '0_5') ? legacy : dictionary).terms
+}
 
 export type Poe2TermKind = 'gem' | 'class' | 'ascendancy'
 export const poe2TermVersion = dictionary.version
-export function poe2Term(name: string, kind: Poe2TermKind): string {
+export function poe2Term(name: string, kind: Poe2TermKind, engine?: string): string {
   if (!name) return '未标记'
-  const entry = dictionary.terms.find(term => term.kind === kind && term.en === name)
+  const entry = terms(engine).find(term => term.kind === kind && term.en === name)
   return entry?.zhCN ?? `${name}（国服名称待核实）`
 }
-export function poe2GemInput(name: string): string {
-  const matches = dictionary.terms.filter(term => term.kind === 'gem' && term.zhCN === name)
+export function poe2GemInput(name: string, engine?: string): string {
+  const matches = terms(engine).filter(term => term.kind === 'gem' && term.zhCN === name)
   if (matches.length === 1) return matches[0]!.en
   if (/[\u3400-\u9fff]/u.test(name)) throw new Error(`“${name}”国服名称待核实，请核对名称与阶级，或使用 PoB 原文名称。`)
   return name

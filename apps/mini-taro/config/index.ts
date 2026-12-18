@@ -7,6 +7,7 @@ const repositoryRoot = path.resolve(appRoot, '../..')
 const target = process.env['TARO_ENV']
 if (target !== 'h5') throw new Error('微信小程序已停止交付；仅支持 H5 构建')
 const configuredOutputRoot = process.env['WOW_TARO_OUTPUT_ROOT']?.trim()
+const treeArtRoot = process.env['WOW_POE2_TREE_ART_ROOT']?.trim()
 const outputRoot = configuredOutputRoot || `dist/${target}`
 const isolatedBuild = process.env['WOW_TARO_ISOLATED_BUILD'] === '1'
 const productionBuild = process.env['NODE_ENV'] === 'production'
@@ -54,7 +55,11 @@ export default defineConfig<'webpack5'>({
   outputRoot,
   copy: {
     patterns: target === 'h5'
-      ? [{ from: 'public/brand', to: path.join(outputRoot, 'brand') }]
+      ? [{ from: 'public/brand', to: path.join(outputRoot, 'brand') },
+        ...(treeArtRoot ? ['7d6f530c', '3d6df1a6'].map(revision => ({
+          from: path.join(treeArtRoot, revision),
+          to: path.join(outputRoot, 'poe2-tree-art', revision),
+        })) : [])]
       : [],
     options: {},
   },

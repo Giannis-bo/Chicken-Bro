@@ -1,5 +1,7 @@
 # POE2 构筑分析流程
 
+默认核实正式版 1.0 及后续热修。以 summary.treeVersion 和 engineVersion 确认活动页与实际计算版本，Build.targetVersion 只是文件格式。0.x 与 1.0 分开保存和计算。三组武器天赋按公共点加单组最大点数计算，每组单独核上限，不能相加或把第 3 组归入第 2 组。仅用本次生效的技能与装备判断收益，未识别的机制需查本补丁说明。
+
 1. 确认输入是 PoB 2 分享码/XML 正文或本账号已有 buildId，并记录版本、赛季、输入来源和引擎身份。
 2. 先用 `poe2_get` 读取构筑；有 `baselineJobId` 时直接用 `poe2_job_get` 读取已有基线，缺失基线才调用空 changes 的 `poe2_calculate`。导入 ready 返回的 baselineJobId 同样直接复用。读取成功计算的攻防摘要、有效配置和 unsupported；缺失关键配置时先补齐，不从名称推断数值。
 3. 解释核心机制、资源闭环、输出条件与防御层，指出能由当前结果直接支持的短板。

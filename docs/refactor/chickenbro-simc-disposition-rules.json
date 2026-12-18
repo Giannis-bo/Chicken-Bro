@@ -2,6 +2,41 @@
   "schemaVersion": 1,
   "rules": [
     {
+      "id": "dual-game-refresh-20261218",
+      "disposition": "keep",
+      "category": "current-release-evidence",
+      "owner": "control_and_cleanup",
+      "reason": "Retain the game edition rules, dual PoB runtime verification, engine and model release records.",
+      "prefixes": [
+        "artifacts/verification/2026-12-18-game-refresh/",
+        "artifacts/verification/2026-12-18-game-review/"
+      ],
+      "paths": [
+        "docs/plans/2026-12-18-game-refresh.md"
+      ]
+    },
+    {
+      "id": "poe2-terms-20261218",
+      "disposition": "keep",
+      "category": "target-product",
+      "owner": "poe2",
+      "reason": "Keep the 1.0 glossary alongside the older passive tree translations.",
+      "paths": [
+        "packages/domain/src/poe2-terms.1_0.zh-CN.json"
+      ]
+    },
+    {
+      "id": "simc-exports-20261218",
+      "disposition": "keep",
+      "category": "target-product",
+      "owner": "simc",
+      "reason": "Preserve SimC 71535 export fixtures for engine regression tests.",
+      "paths": [
+        "tests/fixtures/simc/devourer_engine_export_71535.json",
+        "tests/fixtures/simc/giannis_wcl_engine_export_71535.json"
+      ]
+    },
+    {
       "id": "official-qqbot-integration-20261016",
       "disposition": "keep",
       "category": "target-product",

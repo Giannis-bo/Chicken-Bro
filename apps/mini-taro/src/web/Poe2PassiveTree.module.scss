@@ -7,10 +7,14 @@
 .panel .searchInput { flex: 1; width: 0; min-width: 0; height: 100%; padding: 0; border: 0; border-radius: 0; outline: none; box-shadow: none; background: transparent; color: #26382e; font: inherit; font-size: 14px; &::placeholder { color: #839084; opacity: 1; } }
 .panel .searchBox .searchClear { display: flex; align-items: center; justify-content: center; flex: 0 0 28px; width: 28px; height: 28px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #637167; font-size: 21px; line-height: 1; &:hover { background: #e5ece2; } &:focus-visible { outline: 2px solid #648269; outline-offset: 1px; } }
 @media (max-width: 600px) { .searchBox { flex-basis: 100%; width: 100%; } .panel .searchInput { font-size: 16px; } }
-.stage { position: relative; min-width: 0; background: #111c1b; }
-.canvas { display: block; width: 100%; height: 550px; touch-action: none; cursor: grab; outline-offset: -3px; &:active { cursor: grabbing; } }
-.controls { position: absolute; bottom: 14px; left: 14px; display: flex; flex-wrap: wrap; gap: 6px; max-width: calc(100% - 28px); button { font-size: 12px; padding: 7px 10px !important; background: #eff1e8 !important; } }
-.legend { position: absolute; top: 12px; left: 14px; right: 14px; color: #ddcfaa; pointer-events: none; font-size: 11px; line-height: 1.6; }
+.stage { position: relative; display: grid; grid-template-rows: auto minmax(200px, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-width: 0; height: 550px; background: #111c1b; }
+.canvas { display: block; width: 100%; height: 100%; min-height: 0; touch-action: none; cursor: grab; outline-offset: -3px; &:active { cursor: grabbing; } }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; button { font-size: 12px; padding: 7px 10px !important; background: #eff1e8 !important; } }
+.legend { display: flex; gap: 0 12px; flex-wrap: wrap; padding: 10px 14px; color: #ddcfaa; font-size: 12px; line-height: 1.6;
+  span { white-space: nowrap; }
+  i { display: inline-block; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%; }
+  small { flex-basis: 100%; color: #b6c6be; font-size: 11px; }
+}
 .tooltip { position: absolute; right: 14px; top: 64px; max-width: min(270px, calc(100% - 28px)); padding: 12px; color: #eee6d4; background: #172422f2; border: 1px solid #9b8658; border-radius: 7px; font-size: 12px; line-height: 1.6; pointer-events: none; z-index: 1; strong { display: block; color: #efd99c; margin-bottom: 5px; } }
 .detail { display: flex; flex-direction: column; gap: 14px; min-width: 0; height: 550px; box-sizing: border-box; padding: 18px; border-left: 1px solid #dfe5df; overflow: hidden; color: #26382e; }
 .nodeInfo { flex: 0 0 auto; min-height: 0; max-height: 240px; overflow-y: auto; overflow-wrap: anywhere; line-height: 1.7; }
@@ -26,4 +30,5 @@
 .status { padding: 24px; color: #56655b; }
 .footer { padding: 9px 20px; color: #687469; font-size: 11px; }
 @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); } .detail { border-left: 0; border-top: 1px solid #dfe5df; height: auto; } .results { flex: none; max-height: 280px; } }
-@media (max-width: 480px) { .heading { padding: 16px 12px 12px; } .toolbar { padding: 0 12px 12px; } .canvas { height: 420px; } .toolbar input { width: 100%; } .detail { padding: 14px; } }
+@media (max-width: 480px) { .heading { padding: 16px 12px 12px; } .toolbar { padding: 0 12px 12px; } .stage { height: 460px; } .toolbar input { width: 100%; } .detail { padding: 14px; } }
+@media (max-height: 480px) and (max-width: 1100px) { .stage { height: 330px; } }

@@ -10,6 +10,7 @@ import copy
 import json
 from threading import RLock
 from server.app.chickenbro.answer_grounding import collect_evidence
+from server.app.chickenbro.research_context import ranking_edition_matches, source_available
 from server.app.chickenbro.research_budget import ResearchBudget
 from concurrent.futures import ThreadPoolExecutor
 from collections.abc import Callable, Mapping
@@ -27,6 +28,24 @@ from server.app.chickenbro.wcl_source import build_wcl_log_evidence, validate_wc
 SOURCE_GATEWAY_PATH = "/api/v2/internal/chickenbro/source-query"
 DEFAULT_SOURCE_GATEWAY_URL = "http://127.0.0.1:8790" + SOURCE_GATEWAY_PATH
 MAX_SOURCE_RESULT_BYTES = 180000  # Match ToolRecorder's UTF-8 serialization limit.
+
+
+def _edition_rankings(scope: str, result: Mapping[str, Any]) -> Mapping[str, Any]:
+    # A catalog may contain both realms. Never expose mismatched samples to
+    # either the model or the persistent answer evidence index.
+    if 'rankings' not in result:
+        if scope in ('test', 'mixed') and result.get('facts'):
+            return {**result, 'nextActions': [
+                'Select the requested partition by name from this catalog. Keep PTR and live samples separate.']}
+        return result
+    reported = result.get('scope')
+    partition = reported.get('partitionName') if isinstance(reported, Mapping) else None
+    if ranking_edition_matches(scope, partition):
+        return result
+    return {'sourceKey': 'warcraftlogs_rankings', 'status': 'blocked',
+            'errorCode': 'SOURCE_EDITION_UNSUPPORTED', 'facts': [],
+            'limitations': ['The returned partition does not confirm the requested edition.'],
+            'nextActions': ['Check the partition catalog or use public sources for that edition.']}
 
 
 def _bounded_result(result: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -342,6 +361,7 @@ class ChickenbroSourceGateway:
         self._research_budget = research_budget
         self._research_budget_factory = research_budget_factory
         self._web_states = {}
+        self._source_scopes = {}
         self._lock = RLock()
 
     def issue_capability(self, context=None) -> str:
@@ -357,6 +377,8 @@ class ChickenbroSourceGateway:
             self._budgets[token] = budget
             from server.chickenbro_public_web_research import PublicWebState
             self._web_states[token] = PublicWebState()
+            self._source_scopes[token] = (getattr(context, 'game', 'wow'),
+                                          getattr(context, 'wow_scope', 'unspecified'))
             return token
 
     def revoke(self, token: str) -> None:
@@ -365,6 +387,7 @@ class ChickenbroSourceGateway:
             self._answer_evidence.pop(str(token or ""), None)
             self._budgets.pop(str(token or ""), None)
             self._web_states.pop(str(token or ""), None)
+            self._source_scopes.pop(str(token or ""), None)
 
     def query(self, token: str, provider: str, target: str, options: Mapping[str, Any] | None = None) -> Mapping[str, Any]:
         with self._lock:
@@ -372,6 +395,11 @@ class ChickenbroSourceGateway:
             self._prune(now)
             if not self._valid(token, now):
                 raise SourceGatewayUnauthorized("source gateway capability is invalid or expired")
+            game, scope = self._source_scopes[token]
+            if not source_available(game, scope, str(provider).strip().lower()):
+                return {'status': 'blocked', 'errorCode': 'SOURCE_EDITION_UNSUPPORTED', 'facts': [],
+                        'limitations': ['This provider does not attest the requested game or edition.'],
+                        'nextActions': ['Use public sources for the requested edition. Do not rewrite the hostname.']}
             if str(provider).lower().startswith('warcraftlogs'):
                 index = self._answer_evidence.setdefault(token, {"reports": [], "groups": [], "truncated": False})
                 index['attemptedWcl'] = True
@@ -393,6 +421,8 @@ class ChickenbroSourceGateway:
         else:
             result = self._query_service(provider, target)
         if isinstance(result, Mapping):
+            if str(provider).strip().lower() == 'warcraftlogs_rankings':
+                result = _edition_rankings(scope, result)
             result = _bounded_result(result)
         with self._lock:
             self._prune(self._aware_now())
@@ -418,6 +448,8 @@ class ChickenbroSourceGateway:
         with self._lock:
             if not self._valid(token,self._aware_now()):
                 raise SourceGatewayUnauthorized()
+            if not source_available(*self._source_scopes[token], 'warcraftlogs'):
+                return {'facts': []}
             admitted=[]
             for fact in evidence.get('facts',[]):
                 if not isinstance(fact,dict) or not fact.get('reportCode') or not fact.get('fightId'):continue
@@ -475,6 +507,7 @@ class ChickenbroSourceGateway:
                 self._answer_evidence.pop(token, None)
                 self._budgets.pop(token, None)
                 self._web_states.pop(token, None)
+                self._source_scopes.pop(token, None)
 
 
 __all__ = (

@@ -9,6 +9,24 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FormalChickenbroNativeMcpTest(unittest.TestCase):
+    def test_classic_scope_keeps_research_but_cannot_forward_retail_links(self):
+        module = importlib.import_module('server.chickenbro_native_mcp')
+        with patch.dict('os.environ', {'CHICKENBRO_WOW_SCOPE': 'classic'}):
+            methods = {t['name'] for t in module.handle_rpc_request(
+                {'id': 1, 'method': 'tools/list'}, game='wow')['result']['tools']}
+            self.assertEqual(methods, {'read_chickenbro_skill', 'research_public_web',
+                                       'get_simulation_job', 'list_simulation_jobs'})
+            with patch.object(module, 'query_source_gateway') as query:
+                for game in ('wow', 'poe2'):
+                    module.handle_rpc_request({'id': 2, 'method': 'tools/call', 'params': {
+                        'name': 'research_public_web', 'arguments': {
+                            'target': 'https://classic.warcraftlogs.com/reports/EXAMPLE'}}}, game=game)
+                query.assert_not_called()
+        with patch.dict('os.environ', {'CHICKENBRO_WOW_SCOPE': 'test'}):
+            methods = {t['name'] for t in module._tool_definitions('wow')}
+            self.assertIn('query_warcraftlogs_rankings', methods)
+            self.assertNotIn('submit_simulation', methods)
+
     def test_poe2_calculate_schema_exposes_only_engine_supported_changes(self):
         module = importlib.import_module("server.chickenbro_native_mcp")
         definitions = {item["name"]: item for item in module.handle_rpc_request(

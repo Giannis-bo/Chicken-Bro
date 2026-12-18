@@ -173,6 +173,7 @@ describe('Web chat composer interactions', () => {
     const create = Array.from(container.querySelectorAll('button')).find(button => button.textContent?.includes('+ 新对话'))!
     await act(async () => create.click())
     expect(container.textContent).toContain('准备好了，随时开始')
+    expect(container.textContent).toContain("从经典旧世到正式服")
     expect(container.querySelector('[data-empty="true"]')).not.toBeNull()
     expect(container.textContent).not.toContain('已有消息')
     expect(container.textContent).not.toContain('回到最新')

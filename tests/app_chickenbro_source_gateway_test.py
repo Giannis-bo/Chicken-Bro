@@ -13,6 +13,43 @@ from server.app.chickenbro.source_gateway import (
 
 
 class ChickenbroSourceGatewayTest(unittest.TestCase):
+    def test_ranking_receipts_match_the_requested_partition_before_indexing(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        for scope, name, allowed in [('test', '12.1 PTR', True), ('test', '12.1', False),
+                                     ('test', None, False), ('retail', '测试服', False),
+                                     ('retail', '12.1', True), ('mixed', '12.1 PTR', True)]:
+            with self.subTest(scope=scope, partition=name):
+                service, budget = Mock(), Mock()
+                budget.reserve.return_value = (None, 'receipt')
+                service.query.return_value = {'status': 'source_reference', 'facts': [],
+                    'scope': {'partitionName': name}, 'rankings': [{'rank': 1}]}
+                gateway = ChickenbroSourceGateway(query_service=service, research_budget=budget)
+                token = gateway.issue_capability(SimpleNamespace(game='wow', wow_scope=scope))
+                result = gateway.query(token, 'warcraftlogs_rankings', 'rankings', {'partition': 1})
+                self.assertEqual('rankings' in result, allowed)
+                budget.observe.assert_called_once_with('receipt', result)
+                if not allowed:
+                    self.assertEqual(result['errorCode'], 'SOURCE_EDITION_UNSUPPORTED')
+                    self.assertFalse(gateway.answer_evidence(token).get('reports'))
+
+    def test_game_and_edition_isolation_precedes_evidence_and_upstream_charge(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+        service, budget = Mock(), Mock()
+        gateway = ChickenbroSourceGateway(query_service=service, research_budget=budget)
+        for game, scope in [('wow', 'classic'), ('poe2', 'unspecified'), ('wow', 'historical')]:
+            token = gateway.issue_capability(SimpleNamespace(game=game, wow_scope=scope))
+            for provider in ('warcraftlogs', 'warcraftlogs_batch', 'raiderio', 'raiderio_rankings'):
+                self.assertEqual(gateway.query(token, provider, 'test')['errorCode'], 'SOURCE_EDITION_UNSUPPORTED')
+            self.assertEqual(gateway.seed_evidence(token, {'facts': [{'reportCode': 'other', 'fightId': 1}]}), {'facts': []})
+            self.assertFalse(gateway.answer_evidence(token).get('attemptedWcl'))
+            gateway.revoke(token)
+            with self.assertRaises(SourceGatewayUnauthorized):
+                gateway.query(token, 'public_web', 'test')
+        budget.reserve.assert_not_called()
+        service.query.assert_not_called()
+
     def test_logged_cast_counts_are_preserved_without_manual_attribution(self):
         for view in ('full', 'overview', 'events', 'statistics'):
             with self.subTest(view=view):

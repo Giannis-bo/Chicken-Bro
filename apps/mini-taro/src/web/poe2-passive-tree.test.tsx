@@ -18,9 +18,21 @@ beforeEach(() => {
 })
 afterEach(async () => {await act(async () => root.unmount()); container.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals()})
 const render = async (buildId = 'a') => act(async () => root.render(createElement(Poe2PassiveTree, {auth, buildId})))
+it('keeps the 1.0 weapon legend and spent points in sync without counting the class start', async () => {
+  getTree.mockResolvedValueOnce({payload: {...tree, treeVersion: '1_0', weaponSetCount: 3, nodes: [
+    {...node, allocation: 3}, {...node, id: 3, type: 'ClassStart', name: 'Ranger', allocation: 0},
+  ]}, fromFallback: false})
+  await render()
+  expect(container.querySelector('[aria-label="天赋树图例"]')?.textContent).toContain('武器组 3')
+  expect(container.querySelector('[aria-label="天赋武器组"] option[value="3"]')).toBeTruthy()
+  expect(container.textContent).toContain('当前视图已点 1 个节点')
+  expect(container.querySelectorAll('[aria-label="天赋节点列表"] button')).toHaveLength(1)
+  expect(container.querySelector('[aria-label="天赋节点列表"]')?.textContent).not.toContain('Ranger')
+})
 it('renders current ascendancy and node details without any calculation submission', async () => {
   await render()
   expect(container.textContent).toContain('天赋树')
+  expect(container.querySelector('[aria-label="天赋树图例"]')?.textContent).not.toContain('武器组 3')
   const asc = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('升华'))!
   await act(async () => asc.click())
   const entry = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('Adaptive Capability'))!

@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
 import {wowApi, type ClientAuthContext, type ApiResult} from '@wow-mini/api-client'
 import type {Poe2Build, Poe2Changes, Poe2Comparison, Poe2Job} from '@wow-mini/domain'
-import {poe2Term, poe2GemInput, poe2Slots, poe2Config} from '@wow-mini/domain'
+import {poe2BuildVersion, poe2Term, poe2GemInput, poe2Slots, poe2Config} from '@wow-mini/domain'
 import styles from './WebPoe2.module.scss'
 import Poe2PassiveTree from './Poe2PassiveTree'
 import Poe2SkillCards from './Poe2SkillCards'
@@ -10,6 +10,11 @@ type Auth = Extract<ClientAuthContext, {kind: 'web'}>
 const labels: Record<string, string> = {Str: '力量', Dex: '敏捷', Int: '智慧', Spirit: '精魂', Life: '生命', Mana: '魔力', EnergyShield: '能量护盾', CombinedDPS: '综合 DPS', TotalDPS: '命中 DPS', TotalEHP: '有效生命', Armour: '护甲', Evasion: '闪避', FireResist: '火焰抗性', ColdResist: '冰冷抗性', LightningResist: '闪电抗性', ChaosResist: '混沌抗性', LifeRegen: '生命回复', PhysicalMaximumHitTaken: '物理最大承伤'}
 const stateLabels = {queued: '排队中', running: '计算中', succeeded: '已完成', failed: '失败'}
 const errors: Record<string, string> = {
+  POE2_TREE_VERSION_UNSUPPORTED: '无法确认此构筑的天赋树版本，请用对应版本的 PoB 2 重新导出。',
+  POE2_ACTIVE_SPEC_INVALID: '当前天赋页无效，请在 PoB 2 选中要导入的天赋页后重新导出。',
+  POE2_LEGACY_ENGINE_UNAVAILABLE: '旧版构筑的计算环境暂不可用，请稍后重试。',
+  POE2_ENGINE_VERSION_MISMATCH: '此构筑与计算引擎版本不一致，请检查导出版本。',
+  POE2_TREE_VERSION_MISMATCH: '天赋树版本与导入内容不一致，请重新导出。',
   POE2_ENGINE_BUSY: '计算资源正在使用，请稍后重试。', POE2_ENGINE_TIMEOUT: '此构筑计算超时，请精简方案后重试。',
   POE2_ENGINE_UNAVAILABLE: '计算引擎暂不可用，请稍后重试。', POE2_BUILD_FORMAT_INVALID: '这里只接受 PoB 2 字符串，请重新复制完整导入码。',
   POE2_BUILD_INPUT_INVALID: '分享码无效，请检查是否复制完整。', POE2_ITEM_UNRECOGNIZED: '引擎未识别这件装备，请检查复制的装备文本。',
@@ -17,10 +22,10 @@ const errors: Record<string, string> = {
   POE2_NODE_UNREACHABLE: '此天赋节点无法从当前树连接，请检查节点 ID。', AUTH_REQUIRED: '登录已失效，请重新登录。',
 }
 const errorMessage = (code: string) => errors[code] ? `${errors[code]}（${code}）` : code
-function describeChanges(changes: Poe2Changes): string {
+function describeChanges(changes: Poe2Changes, engine?: string): string {
   const parts: string[] = []
   if (changes.items) parts.push(...changes.items.map(item => `替换 ${poe2Slots[item.slot] ?? `${item.slot}（槽位待核对）`}`))
-  if (changes.skillGroups) parts.push(...changes.skillGroups.map(group => `技能组 ${group.index}：${group.gems.map(gem => `${poe2Term(gem.name, 'gem')} ${gem.level}级`).join(' / ')}`))
+  if (changes.skillGroups) parts.push(...changes.skillGroups.map(group => `技能组 ${group.index}：${group.gems.map(gem => `${poe2Term(gem.name, 'gem', engine)} ${gem.level}级`).join(' / ')}`))
   if (changes.mainSocketGroup) parts.push(`主技能组 ${changes.mainSocketGroup}`)
   if (changes.level) parts.push(`角色 ${changes.level} 级`)
   if (changes.config) parts.push(`配置：${poe2Config(changes.config).join('；') || '其他配置（原始字段见详情）'}`)
@@ -176,21 +181,22 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     if (editKind === 'passive') return {[nodeAction]: nodes.split(/[,，\s]+/u).filter(Boolean).map(Number)}
     if (editKind === 'group') return {mainSocketGroup: Number(group)}
     return {skillGroups: [{index: Number(group), gems: gems.split('\n').filter(line => line.trim()).map(line => {
-      const parts = line.trim().split('|'); return {name: poe2GemInput(parts[0]?.trim() ?? ''), level: Number(parts[1] || 1), quality: Number(parts[2] || 0)}
+      const parts = line.trim().split('|'); return {name: poe2GemInput(parts[0]?.trim() ?? '', activeBuild?.engineVersion), level: Number(parts[1] || 1), quality: Number(parts[2] || 0)}
     })}]}
   }
   return <section className={styles['workbench']} aria-label="POE2 构筑工作台">
     <aside className={styles['sidebar']}>
       <h2>我的构筑</h2>
-      <p>国际服 PoB 2 · 中文助手</p>
+      <p>POE2 正式版 · PoB 2</p>
       {!builds.length ? <p>导入 PoB 2 构筑，开始诊断与比较。</p> : null}
       <button type="button" disabled={busy} onClick={() => {selectionEpoch.current++; setSelected(''); setSource(''); setTitle(''); setError(''); setStep(1)}}>＋ 导入新构筑</button>
       {builds.map(build => <div key={build.id} className={styles['buildItem']} data-active={build.id === selected}>
         <button className={styles['buildSelect']} type="button" disabled={busy} aria-pressed={build.id === selected} onClick={() => {selectionEpoch.current++; setSelected(build.id); setDeleteTarget(''); setStep(1)}}>
           <span className={styles['buildName']}>{build.title}</span>
           <span className={styles['buildIdentity']}>{[
-            typeof build.summary['className'] === 'string' ? poe2Term(build.summary['className'], 'class') : '',
-            typeof build.summary['ascendancy'] === 'string' && build.summary['ascendancy'] !== 'None' ? poe2Term(build.summary['ascendancy'], 'ascendancy') : '',
+            poe2BuildVersion(build),
+            typeof build.summary['className'] === 'string' ? poe2Term(build.summary['className'], 'class', build.engineVersion) : '',
+            typeof build.summary['ascendancy'] === 'string' && build.summary['ascendancy'] !== 'None' ? poe2Term(build.summary['ascendancy'], 'ascendancy', build.engineVersion) : '',
             typeof build.summary['level'] === 'number' ? `${build.summary['level']} 级` : '',
           ].filter(Boolean).join(' · ')}</span>
           <span className={styles['buildDate']}>导入于 {new Date(build.createdAt).toLocaleString('zh-CN', {month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'})}</span>
@@ -213,7 +219,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
       {error ? <div role="alert" className={styles['error']}>{errorMessage(error)}</div> : null}
       {step === 1 ? <section className={styles['card']} aria-label="导入构筑指引">
         <h2>第一步 · 导入构筑</h2>
-        <p>导入 PoB 2 字符串，直接查看角色、属性、天赋和技能。</p>
+        <p>导入 PoB 2 字符串查看属性、天赋和技能。正式版与抢先体验构筑按各自版本计算。</p>
         {activeBuild ? <section className={styles['parsedCharacter']} aria-label="已解析角色">
           <div className={styles['characterHeader']}>
             <h3>角色解析成功</h3>
@@ -234,8 +240,8 @@ export default function WebPoe2({auth}: {auth: Auth}) {
           </div>
           <dl className={styles['preview']}>
             {typeof activeBuild.summary['level'] === 'number' ? <div><dt className={styles['characterLabel']}>角色等级</dt><dd className={styles['characterValue']}>{activeBuild.summary['level']} 级</dd></div> : null}
-            {typeof activeBuild.summary['className'] === 'string' && activeBuild.summary['className'] ? <div><dt className={styles['characterLabel']}>职业</dt><dd className={styles['characterValue']}>{poe2Term(activeBuild.summary['className'], 'class')}</dd></div> : null}
-            {typeof activeBuild.summary['ascendancy'] === 'string' && activeBuild.summary['ascendancy'] ? <div><dt className={styles['characterLabel']}>升华</dt><dd className={styles['characterValue']}>{poe2Term(activeBuild.summary['ascendancy'], 'ascendancy')}</dd></div> : null}
+            {typeof activeBuild.summary['className'] === 'string' && activeBuild.summary['className'] ? <div><dt className={styles['characterLabel']}>职业</dt><dd className={styles['characterValue']}>{poe2Term(activeBuild.summary['className'], 'class', activeBuild.engineVersion)}</dd></div> : null}
+            {typeof activeBuild.summary['ascendancy'] === 'string' && activeBuild.summary['ascendancy'] ? <div><dt className={styles['characterLabel']}>升华</dt><dd className={styles['characterValue']}>{poe2Term(activeBuild.summary['ascendancy'], 'ascendancy', activeBuild.engineVersion)}</dd></div> : null}
           </dl>
         </section> : <>
         <div className={styles['guide']}>
@@ -251,7 +257,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
         <button type="button" disabled={busy} onClick={() => void importBuild()}>{busy ? '正在导入…' : '导入构筑'}</button>
         </>}
       </section> : null}
-      {activeBuild && step !== 1 ? <section className={styles['buildSummary']}><h2>{activeBuild.title}</h2><p>{poe2Term(String(activeBuild.summary['className'] ?? ''), 'class')} · {poe2Term(String(activeBuild.summary['ascendancy'] ?? ''), 'ascendancy')} · {String(activeBuild.summary['level'] ?? '—')} 级 · 树版本 {activeBuild.gameVersion || '未标记'} · 赛季 {activeBuild.league || '未标记'}</p></section> : null}
+      {activeBuild && step !== 1 ? <section className={styles['buildSummary']}><h2>{activeBuild.title}</h2><p>{poe2Term(String(activeBuild.summary['className'] ?? ''), 'class', activeBuild.engineVersion)} · {poe2Term(String(activeBuild.summary['ascendancy'] ?? ''), 'ascendancy', activeBuild.engineVersion)} · {String(activeBuild.summary['level'] ?? '—')} 级 · {poe2BuildVersion(activeBuild)} · 赛季 {activeBuild.league || '未标记'}</p></section> : null}
       {activeBuild && step === 1 && !baseline?.result ? <section className={styles['card']} role="status"><h2>角色属性与技能</h2><p>{overviewLoading || pending ? '正在读取构筑详情…' : '构筑详情暂未生成。'}</p>{!overviewLoading && !pending ? <button type="button" disabled={busy} onClick={() => void calculate()}>重新读取构筑详情</button> : null}</section> : null}
       {activeBuild && step === 2 ? <>
         <h2>第二步 · 对比</h2><p>选择一项调整，与导入时的原始构筑自动对比。</p>
@@ -277,7 +283,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
         {baseline?.errorCode || candidate?.errorCode ? <p role="alert">{errorMessage(baseline?.errorCode || candidate?.errorCode || '')} 修改输入后可重新计算。</p> : null}
         {comparing ? <p role="status">正在生成对比结果…</p> : null}
         {baselineId && candidateId && !comparison && !comparing ? <button type="button" onClick={() => {setError(''); setCompareRetry(v => v + 1)}}>重新加载对比</button> : null}
-        {comparison ? <section className={styles['card']}><h2>方案对比</h2><p>按选择顺序：基线 → 候选。结果适用于各自记录的配置。</p><p>基线：{describeChanges(comparison.baselineChanges)}</p><p>候选：{describeChanges(comparison.candidateChanges)}</p><table><thead><tr><th>指标</th><th>基线</th><th>候选</th><th>变化</th></tr></thead><tbody>{Object.entries(comparison.metrics).filter(([key]) => key in labels).map(([key, metric]) => <tr key={key}><td>{labels[key]}</td><td>{number(metric.baseline)}</td><td>{number(metric.candidate)}</td><td>{metric.percent === null ? number(metric.delta) : `${number(metric.percent)}%`}</td></tr>)}</tbody></table></section> : null}
+        {comparison ? <section className={styles['card']}><h2>方案对比</h2><p>按选择顺序：基线 → 候选。结果适用于各自记录的配置。</p><p>基线：{describeChanges(comparison.baselineChanges, activeBuild.engineVersion)}</p><p>候选：{describeChanges(comparison.candidateChanges, activeBuild.engineVersion)}</p><table><thead><tr><th>指标</th><th>基线</th><th>候选</th><th>变化</th></tr></thead><tbody>{Object.entries(comparison.metrics).filter(([key]) => key in labels).map(([key, metric]) => <tr key={key}><td>{labels[key]}</td><td>{number(metric.baseline)}</td><td>{number(metric.candidate)}</td><td>{metric.percent === null ? number(metric.delta) : `${number(metric.percent)}%`}</td></tr>)}</tbody></table></section> : null}
         <div className={styles['actions']}><button type="button" disabled={busy} onClick={() => setStep(1)}>返回原始构筑</button></div>
       </> : null}
       {activeBuild && step === 1 && resultJob?.result ? <section className={styles['card']} aria-label="构筑详情"><h2>角色属性与技能</h2>

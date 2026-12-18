@@ -5,10 +5,11 @@ from pathlib import Path
 import sys
 from urllib.parse import urlparse
 
+from server.app.poe2.engine import RELEASE_VERSION
 from server.test_login_runtime import prepare_environment as prepare_test_environment
 
 
-_CANDIDATE_ROOT = "/opt/chickenbro-candidates/poe2-20260918"
+_ENGINE_ROOT = "/opt/chickenbro-poe2-runtime/3d6df1a6"
 
 
 def prepare_environment(source, read_text=lambda path: Path(path).read_text()):
@@ -19,8 +20,8 @@ def prepare_environment(source, read_text=lambda path: Path(path).read_text()):
     env = prepare_test_environment(source, read_text=read_text)
     database = urlparse(env["WOW_DATABASE_URL"])
     env["WOW_DATABASE_URL"] = database._replace(path="/chickenbro_poe2_candidate").geturl()
-    runtime_root = _CANDIDATE_ROOT + "/runtime/root"
-    pob_root = _CANDIDATE_ROOT + "/upstream/pob"
+    runtime_root = _ENGINE_ROOT + "/root"
+    pob_root = _ENGINE_ROOT + "/pob"
     env.update({
         "WOW_APP_ENV": "test",
         "WOW_DATABASE_RUNTIME": "postgres_only",
@@ -36,22 +37,23 @@ def prepare_environment(source, read_text=lambda path: Path(path).read_text()):
         "WOW_WORKER_V2_HEARTBEAT_PATH": "/var/lib/chickenbro/poe2-candidate-worker-heartbeat.json",
         "WOW_CODEX_JOBS_DIR": "/var/lib/chickenbro/poe2-candidate-codex-jobs",
         "WOW_CHICKENBRO_CODEX_ENABLED": "1",
-        "WOW_CODEX_BIN": "/usr/local/bin/codex",
+        "WOW_CODEX_BIN": "/home/ubuntu/.codex/packages/standalone/releases/0.179.0-x86_64-unknown-linux-musl/bin/codex",
         "WOW_CODEX_HOME": "/home/ubuntu/.codex",
         "CODEX_HOME": "/home/ubuntu/.codex",
-        "WOW_CODEX_PROFILE": "chickenbro-production",
+        "WOW_CODEX_PROFILE": "chickenbro-candidate",
         "WOW_CODEX_SANDBOX": "read-only",
         "HOME": "/home/ubuntu",
-        "WOW_SIMC_BIN": "/opt/wow-simc/current/simc",
+        "WOW_SIMC_BIN": "/opt/wow-simc/candidate-20261218/simc",
         "WOW_SIMC_SUPPORTED_SPECS": "all",
         "WOW_SIMC_COMPILER_REVISION": "chickenbro-simc-compiler-v6",
         "POE2_POB_ROOT": pob_root,
-        "POE2_LUAJIT": runtime_root + "/usr/bin/luajit",
-        "POE2_ENGINE_VERSION": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "POE2_LUAJIT": runtime_root + "/usr/bin/luajit-new",
+        "POE2_ENGINE_VERSION": RELEASE_VERSION,
+        "POE2_LEGACY_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/7d6f530c",
         "POE2_ENGINE_LOCK": "/var/lib/chickenbro/poe2-candidate-engine.lock",
-        "LD_LIBRARY_PATH": runtime_root + "/usr/lib/x86_64-linux-gnu",
-        "LUA_CPATH": runtime_root + "/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;",
-        "LUA_PATH": pob_root + "/runtime/lua/?.lua;" + pob_root + "/runtime/lua/?/init.lua;;",
+        "POE2_LD_LIBRARY_PATH": runtime_root + "/usr/lib/x86_64-linux-gnu",
+        "POE2_LUA_CPATH": runtime_root + "/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;",
+        "POE2_LUA_PATH": pob_root + "/runtime/lua/?.lua;" + pob_root + "/runtime/lua/?/init.lua;;",
         "HTTP_PROXY": "http://127.0.0.1:7890",
         "HTTPS_PROXY": "http://127.0.0.1:7890",
         "ALL_PROXY": "http://127.0.0.1:7890",

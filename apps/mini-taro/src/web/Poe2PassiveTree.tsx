@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {wowApi, type ClientAuthContext} from '@wow-mini/api-client'
-import {nodeIsAllocated, treeNodesForView, poe2Term, type Poe2Tree, type Poe2TreeNode} from '@wow-mini/domain'
-import {drawTree, fitTree, hitNode, zoomAt, type TreeViewport, type TreeArt} from './poe2-tree-canvas'
+import {nodeIsAllocated, treeNodesForView, poe2TreeRelease, poe2Term, type Poe2Tree, type Poe2TreeNode} from '@wow-mini/domain'
+import {allocationColors, drawTree, fitTree, hitNode, zoomAt, type TreeViewport, type TreeArt} from './poe2-tree-canvas'
 import styles from './Poe2PassiveTree.module.scss'
 
 type Props = {auth: Extract<ClientAuthContext, {kind: 'web'}>; buildId: string; jobId?: string}
@@ -43,7 +43,8 @@ function TreeScene({tree}: {tree: Poe2Tree}) {
   const gesture = useRef({moved: false, startX: 0, startY: 0})
   const nodes = useMemo(() => treeNodesForView(tree, ascendancy), [tree, ascendancy])
   const allocated = useMemo(() => nodes.filter(n => nodeIsAllocated(n, weapon)), [nodes, weapon])
-  const results = useMemo(() => query.trim() ? tree.nodes.filter(n => `${n.name} ${n.id} ${n.stats.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())) : allocated, [query, tree, allocated])
+  const spent = useMemo(() => allocated.filter(n => !n.type.endsWith('Start')), [allocated])
+  const results = useMemo(() => query.trim() ? tree.nodes.filter(n => `${n.name} ${n.id} ${n.stats.join(' ')} ${n.originalName ?? ''} ${n.originalStats?.join(' ') ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())) : spent, [query, tree, spent])
   const matches = useMemo(() => new Set(query.trim() ? results.map(n => n.id) : []), [query, results])
   const ascendancies = [...new Set([tree.ascendancy, tree.secondaryAscendancy].filter(s => s && s !== 'None'))]
   const focus = (node: Poe2TreeNode) => {
@@ -65,11 +66,12 @@ function TreeScene({tree}: {tree: Poe2Tree}) {
     // Selection uses focus(); changing the viewport must not reset itself.
   }, [ascendancy, size])
   useEffect(() => {
-    if (!tree.engineVersion.includes('7d6f530c') || tree.treeVersion !== '0_5') {setArtFailed(true); return}
+    const release = poe2TreeRelease(tree.engineVersion, tree.treeVersion)
+    if (!release) {setArtFailed(true); return}
     let live = true
-    const base = (typeof __WOW_H5_PUBLIC_PATH__ === 'string' ? __WOW_H5_PUBLIC_PATH__ : '/') + 'poe2-tree-art/7d6f530c/'
+    const base = (typeof __WOW_H5_PUBLIC_PATH__ === 'string' ? __WOW_H5_PUBLIC_PATH__ : '/') + 'poe2-tree-art/' + release.commit.slice(0, 8) + '/'
     void fetch(base + 'manifest.json').then(r => {if (!r.ok) throw new Error('art'); return r.json()}).then(manifest => {
-      if (manifest.engineCommit !== '7d6f530cbdab20389ff8bc6ba97a37ac27f74e41' || manifest.treeVersion !== tree.treeVersion) throw new Error('art version')
+      if (manifest.engineCommit !== release.commit || manifest.treeVersion !== tree.treeVersion) throw new Error('art version')
       const img = new Image()
       img.onload = () => {if (live) setArt({image: img, icons: manifest.icons})}
       img.onerror = () => {if (live) setArtFailed(true)}
@@ -91,12 +93,12 @@ function TreeScene({tree}: {tree: Poe2Tree}) {
   const changeView = (value: string) => {setSelected(undefined); setHovered(undefined); setQuery(''); setAscendancy(value)}
   const fit = (all: boolean) => {setSelected(undefined); setView(fitTree(all || !allocated.length ? nodes : allocated, size.width, size.height))}
   return <section className={styles['panel']} aria-label="构筑天赋树" data-tree-nodes={tree.nodes.length} data-art-ready={Boolean(art)}>
-    <header className={styles['heading']}><div><h2>天赋树与升华</h2><p>{tree.jobId ? '当前计算结果的天赋分配' : '原始构筑的天赋分配'} · 树版本 {tree.treeVersion.replace('_', '.')}</p></div><p>当前视图已点 {allocated.filter(n => !n.type.endsWith('Start')).length} 个节点</p></header>
+    <header className={styles['heading']}><div><h2>天赋树与升华</h2><p>{tree.jobId ? '当前计算结果的天赋分配' : '原始构筑的天赋分配'} · 树版本 {tree.treeVersion.replace('_', '.')}</p></div><p>当前视图已点 {spent.length} 个节点</p></header>
     <div className={styles['toolbar']}>
       <button type="button" aria-pressed={!ascendancy} onClick={() => changeView('')}>天赋树</button>
-      {ascendancies.map(name => <button key={name} type="button" aria-pressed={ascendancy === name} onClick={() => changeView(name)}>升华 · {poe2Term(name, 'ascendancy')}</button>)}
+      {ascendancies.map(name => <button key={name} type="button" aria-pressed={ascendancy === name} onClick={() => changeView(name)}>升华 · {poe2Term(name, 'ascendancy', tree.engineVersion)}</button>)}
       {!ascendancies.length ? <span>此构筑尚未选择升华</span> : null}
-      <select aria-label="天赋武器组" value={weapon} onChange={e => setWeapon(Number(e.target.value))}><option value={0}>全部分配</option><option value={1}>武器组 1</option><option value={2}>武器组 2</option></select>
+      <select aria-label="天赋武器组" value={weapon} onChange={e => setWeapon(Number(e.target.value))}><option value={0}>全部分配</option><option value={1}>武器组 1</option><option value={2}>武器组 2</option>{tree.weaponSetCount === 3 ? <option value={3}>武器组 3</option> : null}</select>
       <div className={styles['searchBox']}>
         <svg className={styles['searchIcon']} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4 4" strokeLinecap="round" /></svg>
         <input ref={searchInput} className={styles['searchInput']} aria-label="搜索天赋节点" placeholder="搜索节点名称、属性或编号" autoComplete="off" value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {if (e.key === 'Escape') setQuery('')}} />
@@ -104,7 +106,11 @@ function TreeScene({tree}: {tree: Poe2Tree}) {
       </div>
     </div>
     <div className={styles['layout']}><div className={styles['stage']}>
-      <div className={styles['legend']}>金色：已分配 · 蓝点：武器组 1 · 粉点：武器组 2<br />拖拽移动 · 滚轮或双指缩放 · 点击查看节点</div>
+      <div className={styles['legend']} aria-label="天赋树图例">
+        {allocationColors.slice(0, (tree.weaponSetCount ?? 2) + 1).map((color, group) =>
+          <span key={group}><i style={{backgroundColor: color}} />{group ? `武器组 ${group}` : '已分配'}</span>)}
+        <small>拖拽移动 · 滚轮或双指缩放 · 点击查看节点</small>
+      </div>
       {hovered ? <div className={styles['tooltip']} role="tooltip"><strong>{hovered.name}</strong>{hovered.stats.slice(0, 5).map((line, i) => <div key={i}>{line}</div>)}</div> : null}
       <canvas ref={canvas} className={styles['canvas']} tabIndex={0} aria-label="交互天赋树，方向键移动，加减键缩放；也可使用节点列表查看详情"
         onKeyDown={e => {
@@ -144,6 +150,6 @@ function TreeScene({tree}: {tree: Poe2Tree}) {
       <div className={styles['listHeading']}>{query.trim() ? `搜索结果 · ${results.length}` : `当前视图已点节点 · ${results.length}`}</div>
       <div className={styles['results']} aria-label="天赋节点列表">{results.slice(0, 150).map(node => <button className={styles['nodeRow']} type="button" key={node.id} aria-pressed={selected?.id === node.id} onClick={() => focus(node)}><span className={styles['nodeName']}>{node.name}</span><small className={styles['nodeId']}>#{node.id}</small></button>)}{!results.length ? <p>{query.trim() ? '没有匹配节点' : '此视图没有已分配节点'}</p> : null}{results.length > 150 ? <p>显示前 150 项，请细化搜索。</p> : null}</div>
     </aside></div>
-    <div className={styles['footer']}>节点名称与属性使用简体中文，数值来自当前 PoB 构筑。{artFailed ? '图标暂不可用，节点布局与分配正常展示。' : ''}</div>
+    <div className={styles['footer']}>节点数值取自当前 PoB 构筑，未核实的中文名称与词条保留原文。{artFailed ? '图标暂不可用，节点布局与分配正常展示。' : ''}</div>
   </section>
 }

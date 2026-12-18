@@ -1,7 +1,8 @@
 # Render this file into an environment-specific $CODEX_HOME profile.
 # Its runtime-root placeholder is substituted at deploy time and must resolve
 # to the exact candidate or production application root for that deployment.
-model = "gpt-5.6-luna"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "xhigh"
 # Native Codex research uses its own current web-search capability; the MCP
 # tools remain optional read-only helpers for service-owned snapshots and URLs.
 web_search = "live"
@@ -17,6 +18,8 @@ env_vars = [
   "CHICKENBRO_NATIVE_OBSERVATIONS_PATH",
   "CHICKENBRO_SOURCE_GATEWAY_URL",
   "CHICKENBRO_SOURCE_GATEWAY_TOKEN",
+  "CHICKENBRO_GAME",
+  "CHICKENBRO_WOW_SCOPE",
   "HTTP_PROXY",
   "HTTPS_PROXY",
   "ALL_PROXY",

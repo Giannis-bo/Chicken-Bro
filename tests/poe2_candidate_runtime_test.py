@@ -66,8 +66,11 @@ class Poe2CandidateRuntimeTest(unittest.TestCase):
             "WOW_CHAT_WORKER_TOOL_PORT": "18794",
             "WOW_WORKER_V2_HEARTBEAT_PATH": "/var/lib/chickenbro/poe2-candidate-worker-heartbeat.json",
             "WOW_CODEX_JOBS_DIR": "/var/lib/chickenbro/poe2-candidate-codex-jobs",
-            "WOW_CODEX_PROFILE": "chickenbro-production",
-            "POE2_ENGINE_VERSION": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+            "WOW_CODEX_PROFILE": "chickenbro-candidate",
+            "WOW_CODEX_BIN": "/home/ubuntu/.codex/packages/standalone/releases/0.179.0-x86_64-unknown-linux-musl/bin/codex",
+            "WOW_SIMC_BIN": "/opt/wow-simc/candidate-20261218/simc",
+            "POE2_ENGINE_VERSION": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+            "POE2_LEGACY_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/7d6f530c",
             "POE2_ENGINE_LOCK": "/var/lib/chickenbro/poe2-candidate-engine.lock",
         }
         for key, value in expected.items():
@@ -84,13 +87,13 @@ class Poe2CandidateRuntimeTest(unittest.TestCase):
 
     def test_forces_engine_runtime_and_loopback_proxy_bypass(self):
         env = self.prepare()
-        root = "/opt/chickenbro-candidates/poe2-20260918"
-        self.assertEqual(env["POE2_POB_ROOT"], root + "/upstream/pob")
-        self.assertEqual(env["POE2_LUAJIT"], root + "/runtime/root/usr/bin/luajit")
-        self.assertEqual(env["LD_LIBRARY_PATH"], root + "/runtime/root/usr/lib/x86_64-linux-gnu")
-        self.assertEqual(env["LUA_CPATH"], root + "/runtime/root/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;")
-        self.assertEqual(env["LUA_PATH"], root + "/upstream/pob/runtime/lua/?.lua;" +
-                         root + "/upstream/pob/runtime/lua/?/init.lua;;")
+        root = "/opt/chickenbro-poe2-runtime/3d6df1a6"
+        self.assertEqual(env["POE2_POB_ROOT"], root + "/pob")
+        self.assertEqual(env["POE2_LUAJIT"], root + "/root/usr/bin/luajit-new")
+        self.assertEqual(env["POE2_LD_LIBRARY_PATH"], root + "/root/usr/lib/x86_64-linux-gnu")
+        self.assertEqual(env["POE2_LUA_CPATH"], root + "/root/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;")
+        self.assertEqual(env["POE2_LUA_PATH"], root + "/pob/runtime/lua/?.lua;" +
+                         root + "/pob/runtime/lua/?/init.lua;;")
         for key in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"):
             self.assertEqual(env[key], "http://127.0.0.1:7890")
         for host in ("127.0.0.1", "localhost", "::1"):

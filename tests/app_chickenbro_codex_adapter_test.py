@@ -728,7 +728,7 @@ class ChickenbroCodexAdapterTest(unittest.TestCase):
                 "CHICKENBRO_SOURCE_GATEWAY_TOKEN", "HTTP_PROXY",
                 "CHICKENBRO_SIMULATION_GATEWAY_URL", "CHICKENBRO_SIMULATION_GATEWAY_TOKEN",
                 "CHICKENBRO_POE2_GATEWAY_URL", "CHICKENBRO_POE2_GATEWAY_TOKEN",
-                "CHICKENBRO_GAME"])
+                "CHICKENBRO_GAME", "CHICKENBRO_WOW_SCOPE"])
             self.assertNotIn("tools", config["mcp_servers"]["chickenbro_toolbox"])
             scoped = _load_profile("test", allow_simulation=True)
             self.assertEqual(scoped["mcp_servers"]["chickenbro_toolbox"]["tools"], {

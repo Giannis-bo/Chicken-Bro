@@ -2,6 +2,7 @@ import re
 from uuid import uuid4
 
 from server.app.poe2.application import validate_result
+from server.app.poe2.engine import LEGACY_VERSION, RELEASE_VERSION, pinned_engine
 
 
 class Poe2Worker:
@@ -15,8 +16,11 @@ class Poe2Worker:
         try:
             build=self.repository.get_build(job.user_id,job.build_id)
             if build is None:raise RuntimeError('POE2_BUILD_NOT_FOUND')
-            result=self.engine.calculate(build.source_xml,dict(job.changes))
+            engine = pinned_engine(self.engine, build.engine_version)
+            result=engine.calculate(build.source_xml,dict(job.changes))
             validate_result(result)
+            if build.engine_version in (RELEASE_VERSION, LEGACY_VERSION) and result['engineVersion'] != build.engine_version:
+                raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
             if result.get('inputSha256') != build.input_sha256:
                 raise RuntimeError('POE2_RESULT_BASELINE_MISMATCH')
             self.repository.complete(job.id,self.worker_id,result)
