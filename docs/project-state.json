@@ -1142,8 +1142,21 @@
     "candidateEnvironment": {
       "database": "chickenbro_poe2_candidate",
       "url": "https://www.chickenbro.cloud/poe2-candidate/",
+      "access": "ipv4_loopback_via_ssh",
+      "publicStatus": 404,
+      "webEnvironments": 1,
+      "accessGuide": "docs/test-account-login.md",
       "purpose": "isolated_validation_no_data_migration"
     }
+  },
+  "webValidation20261218": {
+    "active": "chickenbro_poe2_candidate",
+    "retired": ["chickenbro_test", "chickenbro_qq_candidate_20260909"],
+    "oldServicesMasked": 4,
+    "oldDatabases": "offline_connections_disabled_restore_verified",
+    "publicRetiredPathStatus": 410,
+    "activeModelProcesses": 6,
+    "evidence": "artifacts/verification/2026-12-18-test-retirement/README.md"
   },
   "currentProduction": {
     "recordedAt": "2026-12-18",

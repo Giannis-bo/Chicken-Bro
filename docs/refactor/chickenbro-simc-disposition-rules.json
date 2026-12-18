@@ -2,6 +2,16 @@
   "schemaVersion": 1,
   "rules": [
     {
+      "id": "web-validation-retirement-20261218",
+      "disposition": "keep",
+      "category": "current-release-evidence",
+      "owner": "control_and_cleanup",
+      "reason": "Retain the Web validation retirement, recovery checks and restricted access record.",
+      "prefixes": [
+        "artifacts/verification/2026-12-18-test-retirement/"
+      ]
+    },
+    {
       "id": "dual-game-refresh-20261218",
       "disposition": "keep",
       "category": "current-release-evidence",

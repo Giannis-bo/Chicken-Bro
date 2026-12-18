@@ -1,0 +1,67 @@
+{
+  "verifiedAtUTC": "2026-12-18T10:10:04Z",
+  "webRelease": "review-20261218-baa9feeb576e7cf2",
+  "implementationBase": "a9ce3d2baaf210878ece215044eee49c7eb1eec2",
+  "retirement": {
+    "maskedUnits": [
+      "chickenbro-test-api",
+      "chickenbro-test-worker",
+      "chickenbro-qq-candidate-api",
+      "chickenbro-qq-candidate-worker"
+    ],
+    "databases": [
+      "chickenbro_test",
+      "chickenbro_qq_candidate_20260909"
+    ],
+    "connections": 0,
+    "allowConnections": false,
+    "restoreVerifiedTableCounts": [
+      15,
+      17
+    ],
+    "offlinePaths": 19,
+    "offlineEntries": 12588,
+    "privateRecordSha256": {
+      "preflight": "37386a79ef310dedfeabfa20acff844154a3aeac7f9e671741553becf89705a8",
+      "frozen": "4dd2b90d16a883a4cb988c9418cb05c8a6101523e5ee9782d35d4c13d09479f7",
+      "restoreProof": "f83f15882501b3a3de5fef21f8a10a252a58a3a5098846be13568fc72523fd71"
+    }
+  },
+  "publicPaths": {
+    "retired": {
+      "count": 11,
+      "status": 410
+    },
+    "candidate": {
+      "count": 11,
+      "status": 404
+    }
+  },
+  "retained": {
+    "webRuntimeFiles": 212,
+    "publicProductionAssets": 21,
+    "sshCandidateAssets": 21,
+    "sshCandidateRoutes": 4,
+    "productionReadyComponents": 8,
+    "webCandidateDatabase": "chickenbro_poe2_candidate",
+    "candidateQqLogin": false,
+    "modelProcesses": 6,
+    "botAllowedGroups": 2,
+    "botQueryOnly": true,
+    "productionAndCandidateRecoveryPrechecks": true
+  },
+  "nginxSnippetSha256": {
+    "chickenbro-poe2-candidate.conf": "3c5904f8d5e268580fa48e1f719735332c1fa22548ad941b3f5c6f99c2b53777",
+    "chickenbro-qq-candidate.conf": "c2e3c745703748beb0cc4bde3fc2d6a76dbae1c80f3b3e142299c5c3e072d624",
+    "chickenbro-test-api.chickenbro.cloud.conf": "6d1bd92aedcb30994ab66d64aa3cb44c456130c2728dd3cc75e3fc0f5cdcee46",
+    "chickenbro-test-wow-v2-web.conf": "6d1bd92aedcb30994ab66d64aa3cb44c456130c2728dd3cc75e3fc0f5cdcee46"
+  },
+  "privateExecutorSha256": {
+    "archive.py": "9308641cf87a20e9390ee718f6eef74e17d24413ba8859c60fdf92c1bfc73601",
+    "preflight.py": "91e92625a469446987f0253423b6573ee683b90477df7f751bd1154c3a233ba3",
+    "routes.py": "a4adf4f231cd7a6c0a5004744125ecc0b7365d73b7c0fc7b6183d67263faa81e",
+    "routes_final.py": "b3d02d0eea7c404abb4c7e97a410d18957d8a5647d066ff70bccb7f1632a5b29",
+    "stop_and_verify.py": "2ca0ae7abe30947a413463442a32c4ce8820b06bb23c014fbd6ac25cddcb8e2c",
+    "verify_active.py": "7758df291fff37b27bf2be489f63b330dbe3ed93a98836869cc0ba91ab41abe5"
+  }
+}

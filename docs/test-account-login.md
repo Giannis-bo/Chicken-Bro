@@ -1,36 +1,44 @@
-# 测试账号快捷登录
+# 双游戏验收站访问
 
-测试 Web 地址：`https://www.chickenbro.cloud/test/`。Web 测试页面选择 A/B 并输入对应凭证，不同浏览器使用独立 Cookie，同一账号共享测试库中的真实 Chat/SimC 历史。
+炸鸡队长 Web 只保留一套验收环境。它同时覆盖魔兽世界、SimC 和 POE2。公网直接访问 `/poe2-candidate/` 返回 404。服务器只接受来自 IPv4 回环地址的验收请求，远程使用已有的 `wow-lighthouse` SSH 权限。
 
-## 首次设置
+## 在 Mac 上打开验收站
 
-在自己的终端进入仓库，执行 `python -X utf8 scripts/configure-test-login.py`。按提示为 A、B 各设置一个不同的 32–256 字符凭证，建议由密码管理器生成并保管。输入不回显，不放进聊天、源码或 Web 包；本地只在内存计算摘要，SSH 仅传送摘要。此操作只重启测试服务，并撤销旧测试会话。
+先在终端建立转发，保留这个窗口。端口只绑定本机。
 
-之后在 Web 输入一次。会话最多保留 24 小时；退出、到期或测试模式关闭后，需要重新输入。Web 的“退出”可切换 A/B，测试凭证不保存在客户端，会话使用独立的 HttpOnly Secure Cookie。
+```bash
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18443:127.0.0.1:443 wow-lighthouse
+```
 
-本地启动脚本依赖机器既有的 `wow-lighthouse` SSH 配置。没有此权限的测试者只需要由项目所有者告知自己的测试账号凭证，不需要服务器权限。
+另开终端，用独立 Chrome 配置打开验收站。浏览器仍使用原 HTTPS 域名和 443 端口，域名映射只对这个窗口所在的独立浏览器进程生效，证书、Origin 和安全 Cookie 校验保持开启。
 
-## 构建
+```bash
+open -na "Google Chrome" --args \
+  --user-data-dir="$HOME/Library/Application Support/Chickenbro-Validation" \
+  --no-proxy-server \
+  --host-resolver-rules="MAP www.chickenbro.cloud 127.0.0.1:18443" \
+  "https://www.chickenbro.cloud/poe2-candidate/"
+```
 
-测试构建设置：`WOW_APP_ENV=test`、`WOW_TEST_LOGIN_UI=1`、`WOW_API_V2_PREFIX=/test/api/v2`、`WOW_WEB_AUTH_API_PREFIX=/test/api/v2`、`WOW_WEB_CSRF_COOKIE_NAME=__Host-chickenbro-test-csrf`、`WOW_BACKEND_API_BASE_URL=https://api.chickenbro.cloud`。H5 额外设置 `WOW_H5_PUBLIC_PATH=/test/`。
+在页面选择测试账号 A 或 B，输入已有凭证。结束后退出测试账号，关闭验收浏览器，在转发窗口按 Ctrl+C。若本机 18443 已占用，换一个空闲端口并同步修改两条命令中的 18443。
 
-使用已有 `npm run build:h5`。测试 UI 在未明确选择 local/test/candidate 时拒绝构建。正式构建不设置上述测试变量，正式 QQ 登录保持有效。
+## 只读检查
+
+保持 SSH 转发，在另一个终端执行下列命令。
+
+```bash
+curl --noproxy '*' --fail --silent --show-error \
+  --connect-to www.chickenbro.cloud:443:127.0.0.1:18443 \
+  https://www.chickenbro.cloud/poe2-candidate/api/v2/health/readiness
+```
+
+验收站关闭 QQ 登录，`qq_connect` 为 `unconfigured`。数据库、Worker、Codex、SimC 与 POE2 应为 `ready`。未登录读取构筑列表应返回 401。正式站保留 QQ 登录。
 
 ## 运行边界
 
-- 测试数据库固定为 `chickenbro_test`，只从空库应用现有有序迁移，正式 `chickenbro_prod` 不写入测试数据。固定 A/B 测试用户没有 QQ provider 身份映射，客户端不能指定真实用户。
-- 测试源码位于 `/opt/chickenbro-test/releases/<commit>`，`current` 指向本次代码；服务为 `chickenbro-test-api.service`、`chickenbro-test-worker.service`，API 绑定 `127.0.0.1:8792`。
-- 启动器复用服务器已有 Python、数据库凭据、Codex 和云端 SimC；凭据只在进程内用于连接测试库，不复制明文到新的文件。强制独立 Cookie、心跳与 Chat 工作目录，避免继承生产配置。
-- 服务端 `WOW_TEST_LOGIN_ENABLED` 默认关闭，启用时必须在 local/test/candidate 且使用专用测试数据库；A/B 的 SHA256 摘要必须有效且不同。生产环境禁止启用。Web 登录和写操作仍检查 Origin/CSRF。
-- 关闭后的身份解析拒绝所有 A/B 会话，包括通过其他正式入口交换出的会话。服务端会话始终受正常过期和撤销检查。
-- 本功能不放宽 SimC 来源和 readiness 条件；无法生成完整输入时继续显示真实原因。UI fixture、内存测试与真实云端结果分别记证据。
+- 仅用 `chickenbro_poe2_candidate`、API 8796、Worker 工具端口 18794、独立 Cookie、心跳及任务目录。凭证摘要来自 `/etc/chickenbro-test-login.env`，两项验收服务启动仍依赖它。
+- 测试账号使用独立的 HttpOnly Secure 会话，最长 24 小时。测试数据不迁入正式库。应在隔离环境验证账号归属、CSRF、版本隔离和工具返回的业务内容。
+- 按[构建脚本](../artifacts/verification/2026-12-18-game-refresh/build_web.sh)生成两份 H5。验收版使用 `WOW_APP_ENV=candidate`，仅该版开启测试登录，网页前缀为 `/poe2-candidate/`，API 和认证前缀均为 `/poe2-candidate/api/v2`。
+- 历史 `/test/` 和 `/web-candidate/` 已[下线封存](../artifacts/verification/2026-12-18-test-retirement/README.md)。`scripts/configure-test-login.py` 和 `server/deploy_test_login.py` 仅适用于旧站。旧版 `server/deploy_poe2_candidate.py publish` 缺少回环限制，后续发布沿用当前受限路由。
 
-## 关闭与回滚
-
-执行 `python -X utf8 scripts/configure-test-login.py --disable` 关闭测试入口、撤销 A/B 的现有会话，并重启两个测试服务。正式服务不受影响。需要重新启用时再次运行首次设置命令。
-
-移除客户端测试开关后重新构建。代码回滚仅将 `/opt/chickenbro-test/current` 指回已验证的测试 release 并重启测试服务；不删除数据库。若需完全下线测试网址，移除两个 Nginx site 中精确的 `chickenbro-test-*.conf` include，通过 `nginx -t` 后 reload；停止两个测试 unit。该步骤不删除服务、代码或数据库。
-
-## 验收
-
-在两个浏览器分别登录 A；双向创建/续聊；提交同一 SimC 并对比状态/结果；换 B 确認历史隔离；一个浏览器退出后另一个仍保持登录；关闭测试模式确认新登录及旧会话均失败。真实用户验收单独记录，自动测试和测试环境 smoke 不代替手工验收。
+恢复或核对实际运行版本见[生产手册](chickenbro-simc-production-runbook.md)。

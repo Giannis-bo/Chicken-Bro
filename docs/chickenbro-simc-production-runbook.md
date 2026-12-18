@@ -8,7 +8,7 @@
 
 - QQ 服务端配置为 `WOW_QQ_APPID`、`WOW_QQ_APP_KEY`、`WOW_QQ_REDIRECT_URI`，部署记录使用 root/0600 `/etc/chickenbro-qq.env`；正式 callback 为 `https://www.chickenbro.cloud/api/v2/auth/qq/callback`。不打印秘密值、DSN 或 token。
 - 核对当前实际启用的 Codex、Chat 持久化、compiler、引擎与管理员配置；不从旧发布目录名推断当前版本。`WOW_ADMIN_USER_ID` 必须是经核验的内部 QQ owner，不能用昵称、QQ 数字或固定测试账号代替。
-- Candidate 使用独立数据库、Cookie、目录和端口；涉及真实 QQ 授权时使用已登记 callback。测试环境见[测试账号说明](test-account-login.md)。
+- Web 只保留一套[双游戏验收环境](test-account-login.md)，从服务器回环或 SSH 隧道访问。正式 QQ 登录回调保持原地址。旧站及其 API 已[下线封存](../artifacts/verification/2026-12-18-test-retirement/README.md)。
 
 ## 发布流程
 
@@ -53,6 +53,15 @@
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
 ## 双游戏运行环境（2026-12-18）
+
+旧验收服务下线后，现役模型进程为正式站、双游戏验收站、官方机器人各两个。下面的只读核验覆盖这三组、制品和两站回退目标。原 `v6` 的普通 `verify` 仍依赖已退役的两组服务，按当时版本归档。原 `check-recovery` 和针对单站的回退路径已独立核对。
+
+```bash
+set -eu
+checker=/var/lib/chickenbro-retire-web-20261218/verify_active.py
+echo "7758df291fff37b27bf2be489f63b330dbe3ed93a98836869cc0ba91ab41abe5  $checker" | sudo sha256sum -c -
+sudo /usr/bin/python3 -E -s -B "$checker"
+```
 
 当前 Web 与 POE2 隔离站共用后端 `review-20261218-baa9feeb576e7cf2` 和分开的 H5。直接恢复目标为 `review-20261218-92b6dfe7ebc712d4`，此前 `refresh-20261218-d9bf0ad1e1fe6fd8` 也保留。两个复审批次使用相同 H5，v6 只调整天赋树读取与引擎排队预算。参见[本轮清单](../artifacts/verification/2026-12-18-game-review/release.json)与[执行器](../artifacts/verification/2026-12-18-game-review/run_review.sh)。
 
