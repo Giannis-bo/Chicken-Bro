@@ -3,6 +3,8 @@
 import hashlib
 import json
 import math
+from concurrent.futures import Future
+from threading import Lock
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
@@ -67,6 +69,8 @@ class Poe2Application:
     def __init__(self, repository, engine):
         self.repository=repository
         self.engine=engine
+        self._tree_lock = Lock()
+        self._inflight_trees: dict[tuple, Future] = {}
 
     def import_build(self, principal: Principal, source: str, *, title: str = 'Imported build',
                      game_version: str = '', league: str = '') -> Poe2Build:
@@ -149,13 +153,41 @@ class Poe2Application:
                     or not job.result.get('outputSha256')):
                 raise Poe2Error('POE2_TREE_VERSION_MISMATCH', 409)
             source, expected_hash = job.result['exportCode'], job.result['outputSha256']
+        # Both ownership checks and the job/source verification above must run
+        # for each reader. Never retain finished trees or share across identities.
+        key = (principal.user_id, build_id, job_id, version, expected_hash,
+               hashlib.sha256(source.encode()).digest())
+        with self._tree_lock:
+            work = self._inflight_trees.get(key)
+            leader = work is None
+            if leader:
+                work = Future()
+                self._inflight_trees[key] = work
+        if not leader:
+            try:
+                return work.result(timeout=60)
+            except TimeoutError:
+                raise Poe2Error('POE2_ENGINE_TIMEOUT', 503) from None
+        try:
+            result = self._load_tree(source, version, expected_hash, build_id, job_id)
+        except BaseException as exc:
+            work.set_exception(exc)
+            raise
+        else:
+            work.set_result(result)
+            return result
+        finally:
+            with self._tree_lock:
+                del self._inflight_trees[key]
+
+    def _load_tree(self, source, version, expected_hash, build_id, job_id):
         try:
             tree = pinned_engine(self.engine, version).tree(source)
         except RuntimeError as exc:
             raise _engine_error(exc) from None
         if tree.get('engineVersion') != version or tree.get('inputSha256') != expected_hash:
             raise Poe2Error('POE2_TREE_VERSION_MISMATCH', 409)
-        return {**translate_tree(tree), 'buildId': str(build.id), 'jobId': str(job_id) if job_id else None}
+        return {**translate_tree(tree), 'buildId': str(build_id), 'jobId': str(job_id) if job_id else None}
 
     def read_job(self, principal: Principal, job_id: UUID) -> Poe2Job:
         job=self.repository.get_job(principal.user_id,job_id)

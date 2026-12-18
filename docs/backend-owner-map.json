@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-10-16",
+  "updatedAt": "2026-12-18",
   "status": "active",
   "activeMilestone": "chickenbro_web_only_qq",
   "owners": {
@@ -27,6 +27,8 @@
       "path": "server/app/chickenbro/application.py",
       "characterization": [
         "tests/app_chickenbro_application_test.py",
+        "tests/app_research_context_test.py",
+        "tests/app_chickenbro_codex_adapter_test.py",
         "tests/app_chat_cross_client_test.py",
         "tests/app_chat_feedback_postgres_test.py",
         "tests/app_chickenbro_raiderio_research_test.py",
@@ -96,6 +98,11 @@
     },
     "poe2": {
       "path": "server/app/poe2/application.py",
+      "relatedOwners": [
+        "server/app/poe2/engine.py",
+        "server/app/poe2/bridge.lua",
+        "server/app/poe2/worker.py"
+      ],
       "passiveTree": {
         "application": "server/app/poe2/application.py",
         "projection": "server/app/poe2/tree_view.lua",

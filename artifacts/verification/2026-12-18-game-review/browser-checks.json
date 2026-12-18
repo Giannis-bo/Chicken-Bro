@@ -1,0 +1,53 @@
+{
+  "browserSha256": "51e3155da65afc97ed181686ab3d17cf84a5cbdd50a15801abe7471fe1040436",
+  "touchSha256": "063b4b253a293dc7e3e0f24d8453e48b827ed58790d74c13ca112d55218b114b",
+  "candidateGateSha256": "129a8885e3a7340fe4d1ea65ad265b00f1afcd66f8eec0ee38db1dbdf8c1cfbf",
+  "sites": {
+    "candidate": {
+      "httpsPublicFiles": 21,
+      "routeFallbacks": 3,
+      "touch": [
+        {
+          "width": 390,
+          "height": 844,
+          "weapon": true,
+          "search": true,
+          "clear": true,
+          "focus": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "weapon": true,
+          "search": true,
+          "clear": true,
+          "focus": true
+        }
+      ]
+    },
+    "production": {
+      "httpsPublicFiles": 21,
+      "routeFallbacks": 3,
+      "touch": [
+        {
+          "width": 390,
+          "height": 844,
+          "weapon": true,
+          "search": true,
+          "clear": true,
+          "focus": true
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "weapon": true,
+          "search": true,
+          "clear": true,
+          "focus": true
+        }
+      ],
+      "qqLoginEntryTested": true,
+      "qqProviderLoginCompleted": false
+    }
+  }
+}

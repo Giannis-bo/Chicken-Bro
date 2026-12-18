@@ -1,0 +1,106 @@
+{
+  "upstream": [
+    {
+      "kind": "pob",
+      "root": "PathOfBuilding-PoE2-3d6df1a6600976d50131baa5698e606f31e51db5",
+      "sha256": "401f0895da3f179231afb3b1f0d5b7c028fcad3473a9d515ff2f2ced77e21a28",
+      "count": 1376
+    },
+    {
+      "kind": "simc",
+      "root": "simc-5f60698efee2d4fa245d35ddf6c5bb450e71667c",
+      "sha256": "3e17702b5b963b8eef6453db823409ec3222070ed2e02a85fa5b66f30e526fbf",
+      "count": 1243
+    }
+  ],
+  "catalogs": {
+    "build": "12.1.7.71535",
+    "commit": "5f60698efee2d4fa245d35ddf6c5bb450e71667c",
+    "rows": 3437,
+    "specs": 33,
+    "items": 19,
+    "upgrades": 34,
+    "localization": {
+      "spells": 324719,
+      "creatures": 21663,
+      "items": 175693
+    },
+    "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+    "files": {
+      "trait-labels-12.1.0.json": "3e9f6673943c7fb3dfe53ff6d6da8b4e84153034f4a2e06f80625b701892cba8",
+      "trait-paths-12.1.0.json": "7d2a90587d620038372aa03ed4fdfcd2c72239d20dde236b0093da65ffbf9e0f",
+      "item-variants-12.1.0.json": "52b30ed4302339ff9aae050ed69205b950d786ec5db225827cbcae5660b7862b",
+      "traits-12.1.0.json": "0380af7c7d9f937f40ffbdc966e4434cb983da50bba62d00ff44e43306a0db90"
+    }
+  },
+  "poe2Terms": {
+    "sources": {
+      "tree.lua": "95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135",
+      "Gems.lua": "d9c7d090de75bb19af9b77a2aaf2ad89e5de6c36653a6e8fac894710013b702b",
+      "poe-Character_class-us.html": "bf6912f021657b4021a91d112a91bc5152d4e3087fbb52b367525e83d184b0c5",
+      "poe-Character_class-cn.html": "a2a92d4f83a658ef27d1dda0b49dd4a81651ae325bddb0b88796699d11901e12",
+      "poe-Ascendancy_class-us.html": "931f27033a76998a59753676684a85786b2f2ca9ea68076cb07dc89d823a888e",
+      "poe-Ascendancy_class-cn.html": "2db6d54dc9c8669b12f95da2113107d041944c80a55246157c98757188339d55",
+      "poe-Skill_Gems-us.html": "bd0936f38523885c1a5acc62cc59fb444b287375c82ad34ee422f429310bafc0",
+      "poe-Skill_Gems-cn.html": "d9310871342506a66d5f70877a6621b09b9a6c04bcc598c408e33dd9ce8962da",
+      "poe-Support_Gems-us.html": "c1f2b777c4646488346b11fc26964c35d3b80cd860ea601c97b065dab656b239",
+      "poe-Support_Gems-cn.html": "3b5b035e81fe067034b2b0aa4e590eb29db900ce6a6efc391caa5d60f4ffda60"
+    },
+    "confirmed": {
+      "ascendancy": 27,
+      "class": 10,
+      "gem": 821
+    },
+    "total": 858,
+    "glossarySha256": "f79a880c2c61f5b9cad772a249fb7c3970e4d7a288f4c8b73aca2d2279e2739a"
+  },
+  "simcProfiles": [
+    {
+      "case": "enhancement",
+      "build": "12.1.7.71535",
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "dps": 564588.4789769271,
+      "profileSha256": "69b78d802d71537516ee759908d5147573731f0f9199409b6fb1079d609d6a63",
+      "reportSha256": "bc4f83e2971ee8f2c565102de0c78e84db195985c7f4f04140d52a99e51bbccd",
+      "localization": "partial"
+    },
+    {
+      "case": "protection",
+      "build": "12.1.7.71535",
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "dps": 243104.27313002708,
+      "profileSha256": "c9a4ad37ba28c5ad004eaef7e2fb9a7e45efc0070d33671d8842f7ab3e5508b6",
+      "reportSha256": "b9e4490fdc7695cf271651046cc6b24bd310d9696d72a44e158c2ed38391cac1",
+      "localization": "partial"
+    },
+    {
+      "case": "upstream-devourer",
+      "build": "12.1.7.71535",
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "dps": 346183.78242967994,
+      "profileSha256": "e74fe8186cdc7aa58cd5469cf583f16342decc7746f3346ad13e4156d71a7ec6",
+      "reportSha256": "1b3ba2d3e2c902db4a1f9d994163c4da1dd90709cb6759d6fd1d5d43f97349d4",
+      "localization": "partial",
+      "expectedRejection": "TALENT_PREREQUISITE_INVALID"
+    },
+    {
+      "case": "devourer",
+      "build": "12.1.7.71535",
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "dps": 316891.6484104194,
+      "profileSha256": "32457bca000eebde6d5f35e794f3ba2ea3b0c9201662d11b7b44029d5f4847dc",
+      "reportSha256": "7afaaf847cc7de3029897ceba0ed271c2436d5117b1bccdafbced5af73968ce9",
+      "localization": "partial",
+      "graphValidated": true
+    },
+    {
+      "case": "independent",
+      "build": "12.1.7.71535",
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "dps": 241485.18279325773,
+      "profileSha256": "8444833f12e77c4143b29add2c4103b62bc4a818f7b97c915d4ed507c3adcef9",
+      "reportSha256": "cac42a1d11aa74696f9058e0c400fda0137b88d6e835976079faf131a138c808",
+      "localization": "partial"
+    }
+  ]
+}

@@ -26,6 +26,94 @@ class TreeViewTests(unittest.TestCase):
         self.assertEqual(result['buildId'], str(self.build.id))
         self.assertNotIn('source', result)
 
+    def test_concurrent_identical_reads_share_only_in_flight_work_after_owner_check(self):
+        from concurrent.futures import Future, ThreadPoolExecutor
+        from threading import Event
+        from unittest.mock import patch
+        entered, joined, release = Event(), Event(), Event()
+
+        class Pending(Future):
+            def result(self, timeout=None):
+                joined.set()
+                return super().result(timeout=timeout)
+
+        def fetch(source):
+            entered.set()
+            self.assertTrue(release.wait(4))
+            return self.engine.tree.return_value
+
+        self.engine.tree.side_effect = fetch
+        with patch('server.app.poe2.application.Future',Pending), ThreadPoolExecutor(max_workers=2) as pool:
+            first = pool.submit(self.app.read_tree, self.owner, self.build.id)
+            self.assertTrue(entered.wait(2))
+            second = pool.submit(self.app.read_tree, self.owner, self.build.id)
+            self.assertTrue(joined.wait(2))
+            release.set()
+            self.assertEqual(first.result(timeout=2), second.result(timeout=2))
+        self.assertEqual(self.repo.get_build.call_count, 2)
+        self.assertEqual(self.engine.tree.call_count, 1)
+        self.app.read_tree(self.owner, self.build.id)
+        self.assertEqual(self.engine.tree.call_count, 2)
+
+    def test_failed_leader_wakes_followers_and_a_timed_out_waiter_does_not_cancel_it(self):
+        from concurrent.futures import Future, ThreadPoolExecutor
+        from threading import Event
+        from unittest.mock import patch
+        started, joined, release = Event(), Event(), Event()
+
+        class Pending(Future):
+            def result(self, timeout=None):
+                if not joined.is_set():
+                    joined.set()
+                    raise TimeoutError()
+                release.set()
+                return super().result(timeout=timeout)
+
+        def fail(source):
+            started.set()
+            self.assertTrue(release.wait(4))
+            raise RuntimeError('POE2_ENGINE_BUSY')
+
+        self.engine.tree.side_effect = fail
+        with patch('server.app.poe2.application.Future',Pending), ThreadPoolExecutor(max_workers=1) as pool:
+            leader = pool.submit(self.app.read_tree, self.owner, self.build.id)
+            self.assertTrue(started.wait(2))
+            with self.assertRaisesRegex(Poe2Error,'POE2_ENGINE_TIMEOUT'):
+                self.app.read_tree(self.owner,self.build.id)
+            self.assertFalse(leader.done())
+            with self.assertRaisesRegex(Poe2Error,'POE2_ENGINE_BUSY'):
+                self.app.read_tree(self.owner,self.build.id)
+            with self.assertRaisesRegex(Poe2Error,'POE2_ENGINE_BUSY'):
+                leader.result(timeout=2)
+        self.assertEqual(self.engine.tree.call_count,1)
+        self.engine.tree.side_effect = None
+        self.assertEqual(self.app.read_tree(self.owner,self.build.id)['treeVersion'],'0_5')
+
+    def test_different_owners_or_jobs_never_share_active_tree_reads(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+        sync = Barrier(3,timeout=3)
+
+        def fetch(source):
+            sync.wait()
+            return self.engine.tree.return_value
+
+        other = SimpleNamespace(user_id=uuid4())
+        self.engine.tree.side_effect = fetch
+        self.repo.get_job.return_value = SimpleNamespace(build_id=self.build.id, status=Poe2JobStatus.SUCCEEDED,
+            result={'exportCode':self.build.source_xml,'engineVersion':LEGACY_VERSION,'inputSha256':'a'*64,'outputSha256':'a'*64})
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            pending = [pool.submit(self.app.read_tree, user, self.build.id, job)
+                       for user,job in [(self.owner,None),(other,None),(self.owner,uuid4())]]
+            self.assertTrue(all(f.result(timeout=5)['buildId']==str(self.build.id) for f in pending))
+        self.assertEqual(self.engine.tree.call_count,3)
+
+    def test_tree_failures_are_not_kept_for_the_next_request(self):
+        self.engine.tree.side_effect = [RuntimeError('POE2_ENGINE_BUSY'), self.engine.tree.return_value]
+        with self.assertRaisesRegex(Poe2Error,'POE2_ENGINE_BUSY'):
+            self.app.read_tree(self.owner,self.build.id)
+        self.assertEqual(self.app.read_tree(self.owner,self.build.id)['treeVersion'],'0_5')
+
     def test_other_owner_never_runs_engine(self):
         self.repo.get_build.return_value = None
         with self.assertRaises(Poe2Error): self.app.read_tree(self.owner, self.build.id)

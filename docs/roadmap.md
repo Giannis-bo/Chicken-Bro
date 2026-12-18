@@ -1,6 +1,6 @@
 # Chickenbro 路线图
 
-更新日期：2026-10-16。对外保留炸鸡队长 Web 和官方炸鸡 QQBot（当前仅测试群）；旧版个人 QQ 已退役。生产提供 Web 对话与云端 SimulationCraft，使用 QQ 登录；双游戏与 POE2 构筑已于 2026-09-21 发布正式环境。
+更新于 2026-12-18。炸鸡队长 Web 使用 QQ 登录，提供魔兽世界问答、正式服模拟与 POE2 问答及构筑。官方炸鸡 QQBot 仅在授权群提供限定功能。旧版个人 QQ 已退役。
 
 ## 已完成
 
@@ -8,12 +8,13 @@
 | --- | --- |
 | 账号与历史 | QQ 网站登录，聊天、图片与模拟记录按账号隔离，跨浏览器读取自己的历史 |
 | 对话体验 | 流式回复、研究进展、截图提问、会话切换与回复状态恢复、回答反馈、七种插画主题 |
+| 魔兽世界问答 | 正式服、怀旧服、专家模式、赛季服、历史版本和测试服。按玩家指定版本回答，追问沿用上下文，玩家可随时更正。含版本名的角色链接不会自动切换版本 |
 | 研究与日志 | 实时搜索、WCL 战斗视图和窗口统计、跨轮研究范围管理、历史证据复用与按需研究流程；[修复同一玩家跨来源重复计额](../artifacts/verification/2026-09-17-research-player-identity/README.md) |
 | 云端模拟 | Raider.IO 角色导入，输出与坦克专精，装备与天赋场景、自定义施法、食物／属性实验及任务对照；[指定阶段初始资源、增益、冷却和短窗口统计](../artifacts/verification/2026-09-20-phase-state-release/README.md) |
 | 角色来源与绑定 | Raider.IO 链接或手动名称／服务器／地区（默认国服）；账号最多绑定 3 个角色并恢复当前选择，提交前更新资料；[正式发布与验证](../artifacts/verification/2026-10-16-simc-characters/README.md) |
 | 连续实验 | Chat 单轮与跨轮 SimC 任务不限次数，保留任务历史、幂等与账号隔离 |
-| 引擎与目录 | SimulationCraft 已升级游戏构建 `12.1.5.70391`，匹配天赋、装备和中文目录，并修复多线程动作采样缺失；[升级与验证](../artifacts/verification/2026-10-16-simc-update/repair/README.md) |
-| POE2 构筑与对话 | 独立游戏会话；PoB 字符串导入即展示角色、属性、技能搭配和中文天赋树；两步对比、构筑 ID 复制和列表删除；[正式发布证据](../artifacts/releases/2026-09-21-poe2/README.md) |
+| 引擎与模型 | GPT-6.3 Astra，推理强度 `xhigh`。正式服 SimulationCraft 对应 `12.1.7.71535`，匹配天赋、装备和中文目录。[升级与验证](../artifacts/verification/2026-12-18-game-refresh/README.md) |
+| POE2 构筑与对话 | 独立游戏会话，正式版支持第三武器组，旧构筑保留原引擎。导入 PoB 分享码查看角色、属性、技能与天赋树，在同一构筑内对比方案，分别导出原始构筑和候选方案，查看对应天赋树。[独立复审与验证](../artifacts/verification/2026-12-18-game-review/README.md) |
 | POE2 研究策略 | 复用已有基线与相同方案；Chat 每轮 12 次新计算、每研究 60 个方案／120 次执行，30 方案软提醒；读取、对比和复用不扣额度，Web 手动计算维持原策略 |
 | 官方炸鸡 QQBot | 原测试群内提供 WoW 角色／团本／大米最近三场查询、WCL 战斗摘要／打得好／菜鸡查询及无工具命令引导；[本轮集成与验证](../artifacts/verification/2026-10-16-qqbot-integration/README.md)，保持原单群范围 |
 | 旧版个人 QQ 退役 | NapCat／OneBot 旧版源码及云端专属服务、容器、数据库已清理，独立恢复核验通过；Web QQ 登录与官方 QQBot 保留。[退役记录](../artifacts/verification/2026-10-16-retire-legacy-qq/README.md) |

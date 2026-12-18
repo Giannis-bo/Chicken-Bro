@@ -39,6 +39,8 @@
 
 | 日期 | 已交付内容 | 批次证据 |
 | --- | --- | --- |
+| 2026-12-18 | Web 复审修复、构筑导出一致性和隔离站回退演练 | [复审记录](../artifacts/verification/2026-12-18-game-review/README.md) |
+| 2026-12-18 | 魔兽世界多版本问答、SimC 71535、POE2 双引擎、Codex 0.179.0、GPT-6.3 Astra xhigh 与 www 证书 | [版本与恢复记录](../artifacts/verification/2026-12-18-game-refresh/README.md) |
 | 2026-10-16 | SimC `12.1.5.70391`、绑定目录与多线程动作采样修复 | [升级与修复](../artifacts/verification/2026-10-16-simc-update/repair/README.md) |
 | 2026-10-09 | SimC 引擎与匹配目录更新，游戏构建 `12.1.0.69933` | [引擎与目录](../artifacts/verification/2026-10-09-simc-update/README.md) |
 | 2026-09-17 | 已采样玩家跨来源身份与额度复用 | [玩家身份修复](../artifacts/verification/2026-09-17-research-player-identity/README.md) |
@@ -50,7 +52,28 @@
 
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
-## POE2 正式运行（2026-09-21）
+## 双游戏运行环境（2026-12-18）
+
+当前 Web 与 POE2 隔离站共用后端 `review-20261218-baa9feeb576e7cf2` 和分开的 H5。直接恢复目标为 `review-20261218-92b6dfe7ebc712d4`，此前 `refresh-20261218-d9bf0ad1e1fe6fd8` 也保留。两个复审批次使用相同 H5，v6 只调整天赋树读取与引擎排队预算。参见[本轮清单](../artifacts/verification/2026-12-18-game-review/release.json)与[执行器](../artifacts/verification/2026-12-18-game-review/run_review.sh)。
+
+双锁范围内先核验目标版本、服务及环境文件、队列、数据库和运行身份，停止入口后再次排空工作。回退可处理已停服务。systemd 等待自动重启时仍要显式停止并核实主进程与控制进程均已退出。环境文件发生变化时先核对变更来源和目标库，禁止按未知绑定启动。回退仅恢复所选站点的 API、Worker 和 H5，保留新写入。其他站点、模拟引擎、模型、证书和 QQBot 保持原状。
+
+以下命令适用于本次 `v6`，默认只核验正式站。按目标环境改用 `candidate` 或 `production`。确认需要恢复时，在同一份已核验脚本上将 `check-recovery` 改为 `rollback`。恢复后核对 `v5` 运行目录、目标站 H5、就绪状态、历史构筑和已知正数模拟结果。
+
+```bash
+set -eu
+runner=/var/lib/chickenbro-refresh-20261218/review-tree-0902/operator-v6/run_review.sh
+echo "88dfa03aafe8b1ef1ef1ba3b91fe026428eb0af319c434123f6642920d95640a  $runner" | sudo sha256sum -c -
+sudo /bin/bash "$runner" check-recovery production
+```
+
+首轮升级批次为 `refresh-20261218-d9bf0ad1e1fe6fd8`。应用基底、工作区增量、两套 H5 和实际进程分别核对。云端私有清单位于 `/var/lib/chickenbro-refresh-20261218/v2`。首次切换已回退并验收，成功批次为 `web-release-r2`。先检查应用就绪、启动包装器已进入目标模块和数据库实际名称，再核对配置。恢复前持有应用和 SimC 双锁，核对清单与待处理任务。仅恢复本批指针和覆盖配置，保留新增构筑和任务数据。
+
+PoB 正式版使用 `3d6df1a6` 和独立编译的 LuaJIT，旧版使用原 `7d6f530c`。后续 H5 构建设置 `WOW_POE2_TREE_ART_ROOT` 指向两个版本的图集父目录，逐文件校验两个目录。服务的 `zzz-refresh-20261218.conf` 最后加载模型文件，生产 API 和 Worker 另加载 `/etc/chickenbro-poe2-20261218.env`。更新模型时检查所有服务的实际二进制、配置和回执。官方机器人有独立的 `chickenbro-official` 配置和固定 CLI 路径。
+
+仅 `www.chickenbro.cloud` 使用本轮签发的证书。Certbot 通过 webroot 校验域名，续期后先验证 Nginx 配置再重新加载。网站应用回退保持有效证书与续期路径不变。
+
+## POE2 首次发布（2026-09-21）
 
 发布源 `77cee1603`，详细身份和验收见[发布记录](../artifacts/releases/2026-09-21-poe2/README.md)。API/Worker 共用现有正式服务，PoB 使用 `/opt/chickenbro-poe2-runtime/7d6f530c`，仅通过两个服务的 `99-poe2-20260921.conf` 增加 `POE2_*` 配置；Lua 动态库环境仅传入 PoB 子进程。
 

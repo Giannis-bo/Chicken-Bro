@@ -41,10 +41,10 @@ ITEM_SLOTS = frozenset({'Weapon 1', 'Weapon 2', 'Helmet', 'Body Armour', 'Gloves
 
 
 @contextmanager
-def engine_slot():
+def engine_slot(wait_seconds: float = 10):
     path = os.environ.get('POE2_ENGINE_LOCK', '/tmp/chickenbro-poe2-engine.lock')
     with open(path, 'a') as handle:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + wait_seconds
         while True:
             try:
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -57,6 +57,18 @@ def engine_slot():
             yield
         finally:
             fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+@contextmanager
+def engine_time_budget(*, view_tree: bool):
+    # A tree read may borrow from its 45 s process allowance for queueing.
+    # Jobs keep the original 10 + 45 s ceiling inside their 60 s lease.
+    deadline = time.monotonic() + 55
+    with engine_slot(30 if view_tree else 10):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError('POE2_ENGINE_BUSY')
+        yield min(45, remaining)
 
 
 def decode_build(source: str, *, preserve_export_bytes: bool = False) -> str:
@@ -265,10 +277,10 @@ class PobEngine:
                        sys.executable, str(Path(__file__).with_name('engine_runner.py')),
                        self.lua, str(Path(__file__).with_name('bridge.lua'))]
             try:
-                with engine_slot():
+                with engine_time_budget(view_tree=view_tree) as timeout:
                     result = subprocess.run(command, cwd=self.root / 'src', env=env,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                                        timeout=45, check=False)
+                                        timeout=timeout, check=False)
             except subprocess.TimeoutExpired as exc:
                 raise RuntimeError('POE2_ENGINE_TIMEOUT') from exc
             if result.returncode != 0 or not output.is_file() or output.stat().st_size > 4_000_000:

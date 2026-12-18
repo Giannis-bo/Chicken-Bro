@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-10-16",
+  "updatedAt": "2026-12-18",
   "status": "active",
   "activeMilestone": "chickenbro_web_only_qq",
   "unownedCriticalDomains": [],
@@ -229,6 +229,9 @@
       ],
       "characterization": [
         "packages/domain/src/poe2.test.ts",
+        "packages/domain/src/poe2-terms.test.ts",
+        "packages/domain/src/poe2-tree.test.ts",
+        "apps/mini-taro/src/web/poe2-passive-tree.test.tsx",
         "packages/api-client/src/poe2.test.ts",
         "apps/mini-taro/src/web/web-poe2.test.tsx",
         "tests/app_poe2_jobs_postgres_test.py"
@@ -239,6 +242,8 @@
         "packages/domain/src/poe2*",
         "packages/api-client/src/poe2*",
         "apps/mini-taro/src/web/*Poe2*",
+        "apps/mini-taro/src/web/poe2-*",
+        "scripts/prepare-poe2-tree-art.py",
         "apps/mini-taro/src/web/*PassiveTree*"
       ]
     },

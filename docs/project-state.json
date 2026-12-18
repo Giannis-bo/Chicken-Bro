@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-10-16",
+  "updatedAt": "2026-12-18",
   "activeMilestone": "chickenbro_web_only_qq",
   "status": "delivered_with_followups",
   "qqGroupChannel": {
@@ -802,6 +802,34 @@
     "productionRollbackDrill": "not_run"
   },
   "currentDelivery": {
+    "asOf": "2026-12-18",
+    "scope": "web_dual_game_review_and_runtime_validation",
+    "status": "live_verified_for_recorded_release",
+    "plan": "docs/plans/2026-12-18-game-refresh.md",
+    "evidence": "artifacts/verification/2026-12-18-game-review/README.md",
+    "manualPostReleaseAcceptance": "not_claimed",
+    "sourceDelivery": "git_main_with_pinned_web_runtime",
+    "wow": {
+      "questions": "all_editions",
+      "simulation": "retail_only",
+      "editionContext": "explicit_player_selection_and_scoped_followups",
+      "reportReuse": "same_owner_conversation_and_research"
+    },
+    "codex": {
+      "version": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "xhigh",
+      "runtimeRevision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+      "verifiedProcesses": 10
+    },
+    "poe2": {
+      "verifyJobSource": true,
+      "exportOriginalAndCandidate": true,
+      "verifyBothEngines": true,
+      "shareInflightTreeReadsWithinOwner": true
+    }
+  },
+  "delivery20260911": {
     "asOf": "2026-09-11",
     "scope": "web_only_qq",
     "latestRecordedApplicationSourceCommit": "b406fc9155a03edba9e95912713606736fb2a1bd",
@@ -948,6 +976,23 @@
   },
   "simcRuntimeUpdate": {
     "status": "live_verified",
+    "updatedAt": "2026-12-18",
+    "engineSourceCommit": "5f60698efee2d4fa245d35ddf6c5bb450e71667c",
+    "previousEngineSourceCommit": "76f8118cf3f7f41dad20708e8328e1f4ab2deebc",
+    "gameBuild": "12.1.7.71535",
+    "binarySha256": "744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+    "compilerRevision": "chickenbro-simc-compiler-v6",
+    "evidence": "artifacts/verification/2026-12-18-game-refresh/README.md",
+    "productionDeployed": true,
+    "candidateJobs": 3,
+    "liveJobs": 3,
+    "localizationStatus": "partial",
+    "manualUserAcceptance": false,
+    "initialAttemptRollbackPerformed": true,
+    "initialAttemptRecoveryBusinessVerified": true
+  },
+  "simcRuntimeUpdate20261016": {
+    "status": "live_verified",
     "updatedAt": "2026-10-16",
     "engineSourceCommit": "76f8118cf3f7f41dad20708e8328e1f4ab2deebc",
     "previousEngineSourceCommit": "eed909156d8eccbfca0f284cc271c080949d6a20",
@@ -999,6 +1044,20 @@
   },
   "poe2": {
     "name": "poe2_dual_game",
+    "activeRuntime": {
+      "asOf": "2026-12-18",
+      "release": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+      "releaseTree": "1_0",
+      "releaseWeaponSets": 3,
+      "legacy": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+      "legacyTreeVerified": "0_5",
+      "legacyWeaponSets": 2,
+      "luaJitCommit": "2460b3ff93a1c955de3d62cfc825de7d68dc272e",
+      "legacyEnginePreserved": true,
+      "dictionary": "packages/domain/src/poe2-terms.1_0.zh-CN.json",
+      "evidence": "artifacts/verification/2026-12-18-game-refresh/README.md",
+      "verification": "artifacts/verification/2026-12-18-game-review/README.md"
+    },
     "researchBudget": {
       "status": "production_verified",
       "plan": "docs/plans/2026-09-21-poe2-research-budget.md",
@@ -1087,6 +1146,79 @@
     }
   },
   "currentProduction": {
+    "recordedAt": "2026-12-18",
+    "scope": "Web/API/Worker dual-game review",
+    "url": "https://www.chickenbro.cloud/",
+    "database": "chickenbro_prod",
+    "status": "production_verified",
+    "baseGit": "36a11c405d95d2854861ff78209b227d15822908",
+    "baseBackend": "review-20261218-92b6dfe7ebc712d4",
+    "releaseDirectory": "review-20261218-baa9feeb576e7cf2",
+    "receiptSha256": "93cae3d3ac5ae424eccb198b8fc4e42e2d092d31bf4e34bcf6953a5bb7e71e98",
+    "releaseManifests": {
+      "overlay": "overlay-v6.sha256",
+      "runtime": "web-runtime-v6.sha256",
+      "candidate": "web-candidate-v6.sha256",
+      "production": "web-production-v6.sha256"
+    },
+    "overlaySha256": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557",
+    "manifestSha256": "26d73c62702a208dcd9a9cbcb21355b0c6cbe352dcd41412749ab15a43f201cf",
+    "evidence": "artifacts/verification/2026-12-18-game-review/README.md",
+    "candidateDataMigrated": false,
+    "webProductionMigration": false,
+    "publicWebFilesMatched": 21,
+    "runtimeFilesMatched": 212,
+    "runtimeSha256": "a9db2934370143eb3021270c5d68a391fc71b5ecb5760c8632ea532ad1e2ff1d",
+    "runtimeBaseSources": {
+      "server/app/chickenbro/wcl_source.py": "6b11e9db6c6e10ba61bc28272507573dcc630a8c",
+      "server/app/chickenbro/worker.py": "6b11e9db6c6e10ba61bc28272507573dcc630a8c",
+      "server/app/platform/config.py": "45e0ffaee7c6effc684e6dddbe92ae304e2c88f7"
+    },
+    "readinessSamples": 11,
+    "observationSeconds": 61.117,
+    "maxReadinessSeconds": 0.1656,
+    "webRollbackAndReadback": "candidate_offline_rollback_verified_production_parent_retained",
+    "directParent": "production20261218Review"
+  },
+  "production20261218Review": {
+    "recordedAt": "2026-12-18",
+    "releaseDirectory": "review-20261218-92b6dfe7ebc712d4",
+    "manifestSha256": "e15f8c2df399edbfdf7b5450a52cd57d60ccd6a8007fda761f74f354dc41df22",
+    "receiptSha256": "238a5bb6d23b1feac3683ebba1dbb9219dd6a8eedb5885928501013f923d1de0",
+    "overlaySha256": "92b6dfe7ebc712d4cac3a889fbb58f7a380563c081443bf163fabfc315b376fc",
+    "baseBackend": "refresh-20261218-d9bf0ad1e1fe6fd8",
+    "evidence": "artifacts/verification/2026-12-18-game-review/v5/release.json",
+    "status": "superseded_after_concurrent_read_503",
+    "productionDataMigration": false
+  },
+  "production20261218Refresh": {
+    "recordedAt": "2026-12-18",
+    "scope": "Web/API/Worker dual-game release",
+    "url": "https://www.chickenbro.cloud/",
+    "database": "chickenbro_prod",
+    "status": "production_verified",
+    "baseGit": "36a11c405d95d2854861ff78209b227d15822908",
+    "baseBackend": "simc-characters-20261016-fc393359efea1d13",
+    "releaseDirectory": "refresh-20261218-d9bf0ad1e1fe6fd8",
+    "receiptSha256": "9329138d131643ebeb13976ade7adcee07dcebe455111704fb68052070713981",
+    "releaseManifests": {
+      "overlay": "overlay-v2.sha256",
+      "candidate": "web-candidate-v2.sha256",
+      "production": "web-production-v2.sha256"
+    },
+    "overlaySha256": "d9bf0ad1e1fe6fd8698630e88301603f6a200847027a576fa2f7e0f7d23ad050",
+    "manifestSha256": "2e20b0a8fc4eab90fcde3c0030babf9d7e52cf67161984426959efc98d005836",
+    "evidence": "artifacts/verification/2026-12-18-game-refresh/README.md",
+    "candidateDataMigrated": false,
+    "webProductionMigration": false,
+    "publicWebFilesMatched": 21,
+    "runtimeFilesMatched": 211,
+    "readinessSamples": 11,
+    "observationSeconds": 61.098,
+    "maxReadinessSeconds": 0.158,
+    "webRollbackAndReadback": "performed_on_first_attempt"
+  },
+  "production20260921": {
     "sourceCommit": "77cee1603",
     "url": "https://www.chickenbro.cloud/poe2",
     "database": "chickenbro_prod",
@@ -1134,15 +1266,18 @@
       "name": "炸鸡队长 Web",
       "status": "production_active",
       "url": "https://www.chickenbro.cloud/",
-      "releaseId": "fc393359efea1d13fc35ccd53a6b19fe2ace938a6d553e3788c7f4ce341a194f"
+      "releaseId": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557",
+      "previousReleaseId": "92b6dfe7ebc712d4cac3a889fbb58f7a380563c081443bf163fabfc315b376fc"
     },
     "officialQqBot": {
       "name": "炸鸡 QQBot",
       "status": "single_test_group_candidate_active",
       "sourceDelivery": "uncommitted_not_pushed_not_integrated",
       "sourceWorktree": "/Users/boyuan/.codex/worktrees/qq-official/wow_mini_program",
-      "cloudDirectory": "/opt/chickenbro-qq-official-candidate-20261014",
-      "evidence": "artifacts/verification/2026-10-16-retire-legacy-qq/cloud-final.json"
+      "cloudDirectory": "/opt/chickenbro-qq-official-releases/refresh-20261218",
+      "previousCloudDirectory": "/opt/chickenbro-qq-official-candidate-20261014",
+      "evidence": "artifacts/verification/2026-12-18-game-refresh/README.md",
+      "retirementEvidence": "artifacts/verification/2026-10-16-retire-legacy-qq/cloud-final.json"
     },
     "legacyQq": {
       "name": "炸鸡 QQ（旧版）",

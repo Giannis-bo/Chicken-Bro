@@ -1,0 +1,751 @@
+{
+  "baseGit": "36a11c405d95d2854861ff78209b227d15822908",
+  "priorApp": "/opt/chickenbro-releases/refresh-20261218-d9bf0ad1e1fe6fd8",
+  "priorH5": "/var/www/chickenbro-web/releases/refresh-20261218-d9bf0ad1e1fe6fd8-production",
+  "parentManifest": "2e20b0a8fc4eab90fcde3c0030babf9d7e52cf67161984426959efc98d005836",
+  "app": "/opt/chickenbro-releases/review-20261218-92b6dfe7ebc712d4",
+  "overlaySha256": "92b6dfe7ebc712d4cac3a889fbb58f7a380563c081443bf163fabfc315b376fc",
+  "overlayFiles": 38,
+  "runtimeFiles": 212,
+  "manifestSha256": "e15f8c2df399edbfdf7b5450a52cd57d60ccd6a8007fda761f74f354dc41df22",
+  "activatedByFileHash": true,
+  "pushed": false,
+  "productionDatabaseMigration": false,
+  "model": {
+    "slug": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "cli": "0.179.0",
+    "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+    "services": [
+      "chickenbro-test-api",
+      "chickenbro-test-worker",
+      "chickenbro-qq-candidate-api",
+      "chickenbro-qq-candidate-worker",
+      "chickenbro-api",
+      "chickenbro-worker",
+      "chickenbro-poe2-candidate-api",
+      "chickenbro-poe2-candidate-worker",
+      "chickenbro-qq-official",
+      "chickenbro-qq-official-worker"
+    ]
+  },
+  "tests": {
+    "backend-v5": [
+      {
+        "total": 903,
+        "skipped": 1
+      },
+      {
+        "total": 80,
+        "skipped": 0
+      }
+    ],
+    "native-v5": [
+      {
+        "total": 9,
+        "skipped": 0
+      },
+      {
+        "total": 7,
+        "skipped": 1
+      }
+    ],
+    "pg-v5": [
+      {
+        "total": 17,
+        "skipped": 0
+      },
+      {
+        "total": 23,
+        "skipped": 0
+      }
+    ],
+    "recovery-binding-final": [
+      {
+        "total": 10,
+        "skipped": 0
+      }
+    ],
+    "roundtrip-after": [
+      {
+        "total": 2,
+        "skipped": 0
+      }
+    ],
+    "frontend": {
+      "passed": 359,
+      "typecheck": true,
+      "lint": true
+    },
+    "h5": {
+      "builds": 2,
+      "sizeWarningsPerBuild": 2
+    }
+  },
+  "recovery": {
+    "candidateOfflineDrill": true,
+    "productionRollbackPerformed": false,
+    "oldReleaseRetained": true
+  },
+  "official": {
+    "manifestSha256": "9283743591adb0c36a190c10b3986bf2dce38893bca7e39fea9f081441eb1d07",
+    "groups": 2,
+    "tools": false,
+    "queryOnly": true,
+    "gatewayReady": true,
+    "changedFiles": [],
+    "groupSmokeSent": false
+  },
+  "executors": {
+    "activate_review.py": "eefe1c7c0c0cb395048580ee1d70f4b95d9e8b1a0d7aae09b8dd685869da6626",
+    "review_guard.py": "e44af0cdc4ba8587bd780201e05455298a952b3383483538ddee743e55bc76d2",
+    "stage_review.py": "9ab5d0b87bdb02216a32727862fc828b9cfa2724bb65bca1d8325d98ec0fa4ed",
+    "review_history.py": "b522a1546453932a803c9a3cf5efa555a2f9194100f88358a97f5666db5b8006",
+    "review_pob.py": "1a6636d8a5c5029e271ae05833889f4ece875285f9deb29297a173c30827f65a",
+    "review_chat.py": "a10541169b2e7fe8f819dd5431244e413b9477fa68c0732b9d60aa283018a275",
+    "run_review.sh": "06bc1a883e9a9db229014082a5390ea04d323235fe06dab91b7b35dc8465c199",
+    "record_review.py": "cb8a8ac8d40c049fdfde2b40226f5007cc951fb1107a4e6153e6f00699ded42d",
+    "review_browser.cjs": "48617af13fc5da091c89b603f60049d24805bb615d76e06a6c580ac4e326b71e"
+  },
+  "candidate": {
+    "files": 21,
+    "filesSha256": "197024b26b3ab8f681c7dcb0384f7e68bc63915cb0c40c1ae24fc5bda87835e6",
+    "h5": "/var/www/chickenbro-web/releases/review-20261218-92b6dfe7ebc712d4-candidate",
+    "chat": [
+      {
+        "case": "classic",
+        "event": "completed",
+        "count": 3,
+        "runHash": "45f3ff4016e4175b",
+        "researchHash": "4bf8c098acedb789",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "3c185192cf4afdcd",
+        "seconds": 11.163
+      },
+      {
+        "case": "follow",
+        "event": "completed",
+        "count": 3,
+        "runHash": "e0d3640498f414f5",
+        "researchHash": "4bf8c098acedb789",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "bfa06aee419d7cb1",
+        "seconds": 17.626
+      },
+      {
+        "case": "link",
+        "event": "completed",
+        "count": 3,
+        "runHash": "98e3bde8a70f9a66",
+        "researchHash": "4bf8c098acedb789",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "89418dc2bbecba81",
+        "seconds": 13.39
+      },
+      {
+        "case": "retail",
+        "event": "completed",
+        "count": 3,
+        "runHash": "290d1b22d308d7a2",
+        "researchHash": "4bf8c098acedb789",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "fa69c952db4fc936",
+        "seconds": 15.289
+      },
+      {
+        "case": "nonlive",
+        "event": "completed",
+        "count": 3,
+        "runHash": "b322ad0b4c063e83",
+        "researchHash": "05af371b6ad24e25",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "1e6355787d934967",
+        "seconds": 13.698
+      },
+      {
+        "case": "poe2",
+        "event": "completed",
+        "count": 3,
+        "runHash": "0791cb8d9e2262a8",
+        "researchHash": "0f346235bc5d2811",
+        "status": "succeeded",
+        "tools": [
+          [
+            "poe2.list",
+            "completed"
+          ],
+          [
+            "poe2.get",
+            "completed"
+          ],
+          [
+            "poe2.job_get",
+            "completed"
+          ]
+        ],
+        "answerHash": "8cc0c064c1686e20",
+        "seconds": 22.215
+      },
+      {
+        "case": "simc",
+        "event": "completed",
+        "count": 3,
+        "runHash": "95c6854b5c76cec9",
+        "researchHash": "8d62c26f58b41361",
+        "status": "succeeded",
+        "tools": [
+          [
+            "simc.get",
+            "completed"
+          ]
+        ],
+        "answerHash": "5ee32f62ce27b27e",
+        "seconds": 19.942
+      },
+      {
+        "case": "hardcore",
+        "event": "completed",
+        "count": 3,
+        "runHash": "cbfded0023d128bc",
+        "researchHash": "dec1fc5305cf36f7",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "b6a33b2c0b5ace37",
+        "seconds": 16.857
+      },
+      {
+        "case": "generic",
+        "event": "completed",
+        "count": 3,
+        "runHash": "9626a2b33d039ade",
+        "researchHash": "0c6df4096bcf60a6",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "7b229204645dc541",
+        "seconds": 11.325
+      }
+    ],
+    "pob": [
+      {
+        "tree": "0_5",
+        "weaponSets": 2,
+        "engine": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "nodes": 4544,
+        "jobHash": "a87cc03cbe03b0c7",
+        "dps": {
+          "baseline": 124.92202899364,
+          "candidate": 49.05,
+          "delta": -75.87202899364,
+          "percent": -60.73550806439654
+        },
+        "inputSha256": "590f4d7479ce2f9bb65711e500dc1376e0b8201adca7dfb7c48be5b40f2343d2"
+      },
+      {
+        "tree": "1_0",
+        "weaponSets": 3,
+        "engine": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+        "nodes": 4987,
+        "jobHash": "e97c29bcb45119e9",
+        "dps": {
+          "baseline": 149.23420746794,
+          "candidate": 49.05,
+          "delta": -100.18420746794,
+          "percent": -67.1322005643127
+        },
+        "inputSha256": "17bf7479a3d8b321a03db1bca37b1c35285fe5a3709e593e85b4310ed525c2a1"
+      }
+    ],
+    "simc": [
+      {
+        "case": "single",
+        "metric": 293439.9543742655,
+        "jobHash": "41a702920e5c3ea9",
+        "build": "12.1.7.71535",
+        "revision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+        "compiler": "chickenbro-simc-compiler-v6",
+        "config": "verified",
+        "localization": "partial",
+        "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+        "inputHash": "60c5cd587324509a"
+      },
+      {
+        "case": "multi",
+        "metric": 997807.2025535154,
+        "jobHash": "27bcb92213bb2873",
+        "build": "12.1.7.71535",
+        "revision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+        "compiler": "chickenbro-simc-compiler-v6",
+        "config": "verified",
+        "localization": "partial",
+        "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+        "inputHash": "60c5cd587324509a"
+      },
+      {
+        "case": "talent",
+        "metric": 282115.88595687516,
+        "jobHash": "b2ad5a657d79a66c",
+        "build": "12.1.7.71535",
+        "revision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+        "compiler": "chickenbro-simc-compiler-v6",
+        "config": "verified",
+        "localization": "partial",
+        "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+        "inputHash": "60c5cd587324509a"
+      }
+    ],
+    "browser": [
+      {
+        "width": 1440,
+        "height": 1000,
+        "tree": "1_0",
+        "sets": 3,
+        "nodes": 4987,
+        "canvas": [
+          832.046875,
+          432.21875
+        ],
+        "roundTrip": true
+      },
+      {
+        "width": 1440,
+        "height": 1000,
+        "tree": "0_5",
+        "sets": 2,
+        "nodes": 4544,
+        "canvas": [
+          832.046875,
+          432.21875
+        ],
+        "roundTrip": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "tree": "1_0",
+        "sets": 3,
+        "nodes": 4987,
+        "canvas": [
+          352.03125,
+          342.203125
+        ],
+        "roundTrip": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "tree": "0_5",
+        "sets": 2,
+        "nodes": 4544,
+        "canvas": [
+          352.03125,
+          342.203125
+        ],
+        "roundTrip": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "tree": "1_0",
+        "sets": 3,
+        "nodes": 4987,
+        "canvas": [
+          536.046875,
+          212.203125
+        ],
+        "roundTrip": true
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "tree": "0_5",
+        "sets": 2,
+        "nodes": 4544,
+        "canvas": [
+          536.046875,
+          212.203125
+        ],
+        "roundTrip": false
+      }
+    ],
+    "previous": {
+      "0_5": {
+        "priorJobHash": "830dfa742d333700",
+        "weaponSets": 2,
+        "treeMatchesExport": true,
+        "priorEndingRetained": true,
+        "secondOwnerDenied": true
+      },
+      "1_0": {
+        "priorJobHash": "9819c4ea3c916b09",
+        "weaponSets": 3,
+        "treeMatchesExport": true,
+        "priorEndingRetained": true,
+        "secondOwnerDenied": true
+      },
+      "simc": {
+        "priorJobHash": "28584c3bb8f4e720",
+        "samePositiveMetric": true,
+        "secondOwnerDenied": true
+      }
+    },
+    "unchangedOtherProcesses": 8,
+    "switchAndChecksSeconds": 11.018
+  },
+  "production": {
+    "files": 21,
+    "filesSha256": "1c3e7c8b7a6afcd9cdf39de139cf5ff29e6342db44335ec978aa5d0088e391a0",
+    "h5": "/var/www/chickenbro-web/releases/review-20261218-92b6dfe7ebc712d4-production",
+    "chat": [
+      {
+        "case": "classic",
+        "event": "completed",
+        "count": 3,
+        "runHash": "e53b346a0270bc56",
+        "researchHash": "bfd3cef2968e8138",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "e4b2db78839df8b2",
+        "seconds": 10.954
+      },
+      {
+        "case": "follow",
+        "event": "completed",
+        "count": 3,
+        "runHash": "63135602edb81d3e",
+        "researchHash": "bfd3cef2968e8138",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "bfa06aee419d7cb1",
+        "seconds": 7.959
+      },
+      {
+        "case": "link",
+        "event": "completed",
+        "count": 3,
+        "runHash": "41aba2d7162d35f9",
+        "researchHash": "bfd3cef2968e8138",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "182dca4f784eb814",
+        "seconds": 12.048
+      },
+      {
+        "case": "retail",
+        "event": "completed",
+        "count": 3,
+        "runHash": "a8863612ff47abf3",
+        "researchHash": "bfd3cef2968e8138",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "fa69c952db4fc936",
+        "seconds": 8.558
+      },
+      {
+        "case": "nonlive",
+        "event": "completed",
+        "count": 3,
+        "runHash": "7fee5d1701eafeae",
+        "researchHash": "ffc899097b50ef54",
+        "status": "succeeded",
+        "tools": [],
+        "answerHash": "11bbbf74a0e56686",
+        "seconds": 9.89
+      },
+      {
+        "case": "poe2",
+        "event": "completed",
+        "count": 3,
+        "runHash": "1105b9001b42fa92",
+        "researchHash": "fe91a3e901cefddb",
+        "status": "succeeded",
+        "tools": [
+          [
+            "poe2.list",
+            "completed"
+          ],
+          [
+            "poe2.get",
+            "completed"
+          ],
+          [
+            "poe2.job_get",
+            "completed"
+          ]
+        ],
+        "answerHash": "a8f9cbc5ba816611",
+        "seconds": 25.256
+      },
+      {
+        "case": "simc",
+        "event": "completed",
+        "count": 3,
+        "runHash": "5e65903f7e8d8264",
+        "researchHash": "2a5531dab970d6da",
+        "status": "succeeded",
+        "tools": [
+          [
+            "simc.get",
+            "completed"
+          ]
+        ],
+        "answerHash": "a52e8df356161aff",
+        "seconds": 15.721
+      }
+    ],
+    "pob": [
+      {
+        "tree": "0_5",
+        "weaponSets": 2,
+        "engine": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+        "nodes": 4544,
+        "jobHash": "3430f1ba62b87b6b",
+        "dps": {
+          "baseline": 124.92202899364,
+          "candidate": 49.05,
+          "delta": -75.87202899364,
+          "percent": -60.73550806439654
+        },
+        "inputSha256": "590f4d7479ce2f9bb65711e500dc1376e0b8201adca7dfb7c48be5b40f2343d2"
+      },
+      {
+        "tree": "1_0",
+        "weaponSets": 3,
+        "engine": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+        "nodes": 4987,
+        "jobHash": "4e4228ebca20cba6",
+        "dps": {
+          "baseline": 149.23420746794,
+          "candidate": 49.05,
+          "delta": -100.18420746794,
+          "percent": -67.1322005643127
+        },
+        "inputSha256": "17bf7479a3d8b321a03db1bca37b1c35285fe5a3709e593e85b4310ed525c2a1"
+      }
+    ],
+    "simc": [
+      {
+        "case": "single",
+        "metric": 299926.3636509573,
+        "jobHash": "7a2a6de712624a2b",
+        "build": "12.1.7.71535",
+        "revision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+        "compiler": "chickenbro-simc-compiler-v6",
+        "config": "verified",
+        "localization": "partial",
+        "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+        "inputHash": "60c5cd587324509a"
+      },
+      {
+        "case": "multi",
+        "metric": 995972.0499955049,
+        "jobHash": "2e5f34c413378f15",
+        "build": "12.1.7.71535",
+        "revision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+        "compiler": "chickenbro-simc-compiler-v6",
+        "config": "verified",
+        "localization": "partial",
+        "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+        "inputHash": "60c5cd587324509a"
+      },
+      {
+        "case": "talent",
+        "metric": 280503.8922655624,
+        "jobHash": "a1c12b60735851f3",
+        "build": "12.1.7.71535",
+        "revision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+        "compiler": "chickenbro-simc-compiler-v6",
+        "config": "verified",
+        "localization": "partial",
+        "catalog": "13b620feaad4e7895eca245942d65af2b5cef80d16daefc2a3a60e74c6aa1bce",
+        "inputHash": "60c5cd587324509a"
+      }
+    ],
+    "browser": [
+      {
+        "width": 1440,
+        "height": 1000,
+        "tree": "1_0",
+        "sets": 3,
+        "nodes": 4987,
+        "canvas": [
+          832.046875,
+          432.21875
+        ],
+        "roundTrip": true
+      },
+      {
+        "width": 1440,
+        "height": 1000,
+        "tree": "0_5",
+        "sets": 2,
+        "nodes": 4544,
+        "canvas": [
+          832.046875,
+          432.21875
+        ],
+        "roundTrip": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "tree": "1_0",
+        "sets": 3,
+        "nodes": 4987,
+        "canvas": [
+          352.03125,
+          342.203125
+        ],
+        "roundTrip": true
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "tree": "0_5",
+        "sets": 2,
+        "nodes": 4544,
+        "canvas": [
+          352.03125,
+          342.203125
+        ],
+        "roundTrip": false
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "tree": "1_0",
+        "sets": 3,
+        "nodes": 4987,
+        "canvas": [
+          536.046875,
+          212.203125
+        ],
+        "roundTrip": true
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "tree": "0_5",
+        "sets": 2,
+        "nodes": 4544,
+        "canvas": [
+          536.046875,
+          212.203125
+        ],
+        "roundTrip": false
+      }
+    ],
+    "previous": {
+      "0_5": {
+        "priorJobHash": "8b697e28ab132ec7",
+        "weaponSets": 2,
+        "treeMatchesExport": true,
+        "priorEndingRetained": true,
+        "secondOwnerDenied": true
+      },
+      "1_0": {
+        "priorJobHash": "68d7560c5dbeb8b9",
+        "weaponSets": 3,
+        "treeMatchesExport": true,
+        "priorEndingRetained": true,
+        "secondOwnerDenied": true
+      },
+      "simc": {
+        "priorJobHash": "765d53ab50d6d3e7",
+        "samePositiveMetric": true,
+        "secondOwnerDenied": true
+      }
+    },
+    "unchangedOtherProcesses": 8,
+    "switchAndChecksSeconds": 9.471
+  },
+  "candidateVerifiedUTC": "2026-12-18T08:56:15.903463+00:00",
+  "servingVerifiedUTC": "2026-12-18T08:56:54.144199+00:00",
+  "checkedUTC": "2026-12-18T09:05:07.526148+00:00",
+  "observation": {
+    "release": "92b6dfe7ebc712d4cac3a889fbb58f7a380563c081443bf163fabfc315b376fc",
+    "samples": [
+      {
+        "status": "ready",
+        "seconds": 0.1206,
+        "at": 1797584215.9169285,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.1671,
+        "at": 1797584222.0634785,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.1184,
+        "at": 1797584228.114976,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.1882,
+        "at": 1797584234.2854846,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.1108,
+        "at": 1797584240.3074603,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.171,
+        "at": 1797584246.4682875,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.2305,
+        "at": 1797584252.6276622,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.1025,
+        "at": 1797584258.598781,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.2551,
+        "at": 1797584264.8539152,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.2918,
+        "at": 1797584270.9900126,
+        "allReady": true
+      },
+      {
+        "status": "ready",
+        "seconds": 0.1869,
+        "at": 1797584276.983243,
+        "allReady": true
+      }
+    ],
+    "activation": 1797584214.1441994,
+    "duration": 61.187,
+    "maxSeconds": 0.2918,
+    "errors": 0,
+    "queuesEmpty": true,
+    "sameProcesses": true
+  },
+  "errorsAfterActivation": 1,
+  "preflightSha256": "9752289486fd5173431e86b7b0e697631e1f4fd6c6f5d4052625ce3eb7473c06",
+  "sessionsRevoked": true,
+  "status": "served_followup_needed",
+  "review": "One 503 on overlapping views after observation. Candidate replay returned POE2_ENGINE_BUSY twice in four reads. No data loss detected."
+}

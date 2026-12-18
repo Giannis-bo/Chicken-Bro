@@ -88,6 +88,24 @@ class Poe2InputTests(unittest.TestCase):
         from server.app.poe2.engine import decode_build
         return decode_build
 
+    def test_read_only_tree_can_queue_longer_without_extending_total_budget_or_worker_lease(self):
+        from unittest.mock import patch
+        from server.app.poe2.engine import engine_time_budget
+        for tree, waited, lock_limit, process_limit in ((False, 9, 10, 45), (True, 3, 30, 45), (True, 24, 30, 31)):
+            with patch('server.app.poe2.engine.time.monotonic',side_effect=[100,100+waited]), \
+                    patch('server.app.poe2.engine.engine_slot') as slot:
+                with engine_time_budget(view_tree=tree) as available:
+                    self.assertEqual(available,process_limit)
+                slot.assert_called_once_with(lock_limit)
+
+    def test_tree_does_not_start_when_the_budget_has_elapsed(self):
+        from unittest.mock import patch
+        from server.app.poe2.engine import engine_time_budget
+        with patch('server.app.poe2.engine.time.monotonic',side_effect=[0,55]), \
+                patch('server.app.poe2.engine.engine_slot'), self.assertRaisesRegex(RuntimeError,'POE2_ENGINE_BUSY'):
+            with engine_time_budget(view_tree=True):
+                self.fail('exhausted deadline must not start a process')
+
     def test_share_codes_and_pasted_xml_use_the_same_input_bytes(self):
         xml = '<PathOfBuilding2><Build/><Tree><Spec treeVersion="1_0"/></Tree></PathOfBuilding2>'
         for boundary in ('\n','\r\n',' \t'):
