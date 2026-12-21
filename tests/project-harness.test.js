@@ -14,6 +14,12 @@ function runHarness(args = [], options = {}) {
   })
 }
 
+function fixtureRoot(t, prefix) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), prefix))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  return root
+}
+
 function writeFile(filePath, source) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true })
   fs.writeFileSync(filePath, source)
@@ -350,8 +356,8 @@ test('project harness emits the current repo-native harness manifest as read-onl
   assert.ok(manifest.gates.releaseRollback.rollbackStrategies.includes('resync_repair'))
 })
 
-test('project harness writes a local release manifest only when --write is requested', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-'))
+test('project harness writes a local release manifest only when --write is requested', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-')
   writeFile(path.join(root, 'docs/harness.md'), [
     '# Repo-native Harness',
     '',
@@ -400,8 +406,8 @@ test('project harness writes a local release manifest only when --write is reque
   assert.equal(writtenManifest.repo.git.status, 'not_git_repository')
 })
 
-test('project harness sanitizes release path segments before writing artifacts', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-path-'))
+test('project harness sanitizes release path segments before writing artifacts', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-path-')
   writeFile(path.join(root, 'docs/harness.md'), [
     '# Repo-native Harness',
     '',
@@ -440,8 +446,8 @@ test('project harness sanitizes release path segments before writing artifacts',
   assert.ok(fs.existsSync(path.join(root, manifest.write.path)))
 })
 
-test('project harness loads a local evidence packet without executing it', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-evidence-'))
+test('project harness loads a local evidence packet without executing it', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-evidence-')
   writeFile(path.join(root, 'docs/harness.md'), [
     '# Repo-native Harness',
     '',
@@ -494,8 +500,8 @@ test('project harness loads a local evidence packet without executing it', () =>
   assert.deepEqual(manifest.evidencePacket.missingFields, [])
 })
 
-test('project harness refuses evidence packets outside the repository root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-evidence-boundary-'))
+test('project harness refuses evidence packets outside the repository root', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-evidence-boundary-')
   const result = runHarness([
     '--root',
     root,
@@ -508,8 +514,8 @@ test('project harness refuses evidence packets outside the repository root', () 
   assert.match(result.stderr, /Refusing evidence file outside repository root/)
 })
 
-test('project harness check accepts a valid requirement and evidence packet', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-check-valid-'))
+test('project harness check accepts a valid requirement and evidence packet', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-check-valid-')
   writeHarnessFixture(root)
   const expected = initializeGitFixture(root)
 
@@ -523,8 +529,8 @@ test('project harness check accepts a valid requirement and evidence packet', ()
   assert.equal(check.identities.verification.commit, expected)
 })
 
-test('project harness rejects a stale manifest from another task packet', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-stale-manifest-'))
+test('project harness rejects a stale manifest from another task packet', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-stale-manifest-')
   writeHarnessFixture(root, baseRequirement(), baseEvidence(), baseManifest({
     release: {
       date: '2099-01-02',
@@ -538,8 +544,8 @@ test('project harness rejects a stale manifest from another task packet', () => 
   assert.ok(parseJsonOutput(result).reasonCodes.includes('manifest_packet_mismatch'))
 })
 
-test('project harness binds the manifest to the checked evidence path', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-manifest-evidence-'))
+test('project harness binds the manifest to the checked evidence path', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-manifest-evidence-')
   writeHarnessFixture(root, baseRequirement(), baseEvidence(), baseManifest({
     evidencePacket: {
       status: 'ready',
@@ -553,7 +559,7 @@ test('project harness binds the manifest to the checked evidence path', () => {
   assert.ok(parseJsonOutput(result).reasonCodes.includes('manifest_evidence_mismatch'))
 })
 
-test('project harness requires separate runtime verification and closure identities', () => {
+test('project harness requires separate runtime verification and closure identities', t => {
   const cases = [
     {
       name: 'missing identities',
@@ -585,7 +591,7 @@ test('project harness requires separate runtime verification and closure identit
   ]
 
   for (const testCase of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), `wow-project-harness-identity-${testCase.name.replace(/[^a-z0-9]+/gi, '-')}-`))
+    const root = fixtureRoot(t, `wow-project-harness-identity-${testCase.name.replace(/[^a-z0-9]+/gi, '-')}-`)
     const evidence = baseEvidence()
     testCase.mutate(evidence)
     writeHarnessFixture(root, baseRequirement(), evidence)
@@ -598,8 +604,8 @@ test('project harness requires separate runtime verification and closure identit
   }
 })
 
-test('project harness rejects branch-only or mismatched runtime identity binding', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-runtime-identity-'))
+test('project harness rejects branch-only or mismatched runtime identity binding', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-runtime-identity-')
   const requirement = baseRequirement({ releaseTrigger: 'backend_api' })
   const evidence = baseEvidence({
     status: 'live_verified',
@@ -632,8 +638,8 @@ test('project harness rejects branch-only or mismatched runtime identity binding
   assert.ok(check.reasonCodes.includes('runtime_candidate_deployment_missing'))
 })
 
-test('project harness resolves the verification identity to the exact checked Git HEAD', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-verification-head-'))
+test('project harness resolves the verification identity to the exact checked Git HEAD', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-verification-head-')
   writeHarnessFixture(root)
   const expected = initializeGitFixture(root)
 
@@ -646,8 +652,8 @@ test('project harness resolves the verification identity to the exact checked Gi
   assert.equal(check.identities.verification.ref, 'HEAD')
 })
 
-test('project harness rejects bound verification when checked bytes differ from HEAD', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-verification-dirty-'))
+test('project harness rejects bound verification when checked bytes differ from HEAD', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-verification-dirty-')
   writeHarnessFixture(root)
   initializeGitFixture(root)
   writeFile(path.join(root, 'uncommitted-change.txt'), 'dirty\n')
@@ -660,8 +666,8 @@ test('project harness rejects bound verification when checked bytes differ from 
   assert.equal(check.identities.verification.status, 'dirty')
 })
 
-test('project harness rejects manual acceptance rollups that do not match their items', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-manual-rollup-'))
+test('project harness rejects manual acceptance rollups that do not match their items', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-manual-rollup-')
   const evidence = baseEvidence({
     manualAcceptance: {
       required: true,
@@ -691,8 +697,8 @@ test('project harness rejects manual acceptance rollups that do not match their 
   assert.ok(parseJsonOutput(result).reasonCodes.includes('manual_acceptance_rollup_mismatch'))
 })
 
-test('project harness accepts a truthful manual acceptance matrix with explicit user waiver', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-manual-waiver-'))
+test('project harness accepts a truthful manual acceptance matrix with explicit user waiver', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-manual-waiver-')
   const evidence = baseEvidence({
     manualAcceptance: {
       required: true,
@@ -723,7 +729,7 @@ test('project harness accepts a truthful manual acceptance matrix with explicit 
   assert.deepEqual(parseJsonOutput(result).reasonCodes, [])
 })
 
-test('project harness rejects an unproven manual acceptance or user waiver', () => {
+test('project harness rejects an unproven manual acceptance or user waiver', t => {
   const cases = [
     {
       name: 'accepted item without evidence',
@@ -738,7 +744,7 @@ test('project harness rejects an unproven manual acceptance or user waiver', () 
   ]
 
   for (const testCase of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), `wow-project-harness-manual-proof-${testCase.name.replace(/[^a-z0-9]+/gi, '-')}-`))
+    const root = fixtureRoot(t, `wow-project-harness-manual-proof-${testCase.name.replace(/[^a-z0-9]+/gi, '-')}-`)
     const status = testCase.item.status === 'accepted' ? 'complete' : 'complete_with_user_waiver'
     const evidence = baseEvidence({
       manualAcceptance: {
@@ -767,8 +773,8 @@ test('project harness rejects an unproven manual acceptance or user waiver', () 
   }
 })
 
-test('project harness rejects a manual acceptance matrix that omits required items', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-manual-set-'))
+test('project harness rejects a manual acceptance matrix that omits required items', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-manual-set-')
   const requirement = baseRequirement({
     manualAcceptanceContract: {
       required: true,
@@ -798,7 +804,7 @@ test('project harness rejects a manual acceptance matrix that omits required ite
   assert.ok(parseJsonOutput(result).reasonCodes.includes('manual_acceptance_set_mismatch'))
 })
 
-test('project harness check returns stable reason codes for invalid packets', () => {
+test('project harness check returns stable reason codes for invalid packets', t => {
   const cases = [
     {
       name: 'invalid requirement enum',
@@ -884,7 +890,7 @@ test('project harness check returns stable reason codes for invalid packets', ()
   ]
 
   for (const testCase of cases) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), `wow-project-harness-${testCase.name.replace(/[^a-z0-9]+/gi, '-')}-`))
+    const root = fixtureRoot(t, `wow-project-harness-${testCase.name.replace(/[^a-z0-9]+/gi, '-')}-`)
     const requirement = baseRequirement()
     const evidence = baseEvidence()
     if (testCase.mutateRequirement) testCase.mutateRequirement(requirement)
@@ -899,8 +905,8 @@ test('project harness check returns stable reason codes for invalid packets', ()
   }
 })
 
-test('project harness check reports invalid JSON with a stable reason code', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-invalid-json-'))
+test('project harness check reports invalid JSON with a stable reason code', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-invalid-json-')
   writeHarnessFixture(root)
   writeFile(path.join(root, 'artifacts/releases/fixture/requirement.json'), '{ invalid json')
 
@@ -911,8 +917,8 @@ test('project harness check reports invalid JSON with a stable reason code', () 
   assert.ok(check.reasonCodes.includes('requirement_invalid_json'))
 })
 
-test('project harness check refuses requirement packets outside the repository root', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-requirement-boundary-'))
+test('project harness check refuses requirement packets outside the repository root', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-requirement-boundary-')
 
   const result = runHarness([
     '--root',
@@ -929,8 +935,8 @@ test('project harness check refuses requirement packets outside the repository r
   assert.match(result.stderr, /Refusing requirement file outside repository root/)
 })
 
-test('project harness check never executes commands listed in packets', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-command-boundary-'))
+test('project harness check never executes commands listed in packets', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-command-boundary-')
   const markerPath = path.join(root, 'command-was-executed')
   writeHarnessFixture(root, baseRequirement(), baseEvidence({
     verification: [
@@ -948,8 +954,8 @@ test('project harness check never executes commands listed in packets', () => {
   assert.ok(!fs.existsSync(markerPath), 'validator must not execute verification commands from packets')
 })
 
-test('project harness check fails when a critical changed file has no owner map hit', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-owner-gap-'))
+test('project harness check fails when a critical changed file has no owner map hit', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-owner-gap-')
   writeHarnessFixture(root)
   writeFile(path.join(root, 'server/app/main.py'), 'before = True\n')
   spawnSync('git', ['init'], { cwd: root, encoding: 'utf8' })
@@ -966,8 +972,8 @@ test('project harness check fails when a critical changed file has no owner map 
   assert.ok(check.reasonCodes.includes('critical_changed_file_unowned'))
 })
 
-test('project harness check fails when a changed project owner domain has no valid fact owner', () => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wow-project-harness-project-owner-gap-'))
+test('project harness check fails when a changed project owner domain has no valid fact owner', t => {
+  const root = fixtureRoot(t, 'wow-project-harness-project-owner-gap-')
   writeHarnessFixture(root)
   writeFile(path.join(root, 'apps/mini-taro/src/app.tsx'), 'before = true\n')
   writeJson(path.join(root, 'docs/project-owner-map.json'), {

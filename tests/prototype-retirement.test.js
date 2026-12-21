@@ -35,9 +35,9 @@ test('formal typed clients export only real identity, Chat, and SimC contracts',
 
 test('Chickenbro service definitions contain no prototype bypass configuration', () => {
   for (const relativePath of [
-    'server/chickenbro-api-candidate.service',
+    'server/chickenbro-poe2-candidate-api.service',
     'server/chickenbro-api.service',
-    'server/chickenbro-worker-candidate.service',
+    'server/chickenbro-poe2-candidate-worker.service',
     'server/chickenbro-worker.service',
   ]) {
     assert.doesNotMatch(source(relativePath), /WOW_WEB_PROTOTYPE|prototype_enabled/i, relativePath)

@@ -23,7 +23,7 @@ ORIGIN = 'https://www.chickenbro.cloud'
 
 def settings(**overrides):
     env = {
-        'WOW_APP_ENV': 'test', 'WOW_DATABASE_URL': 'postgresql://localhost/chickenbro_test',
+        'WOW_APP_ENV': 'test', 'WOW_DATABASE_URL': 'postgresql://localhost/chickenbro_poe2_candidate',
         'WOW_WORKER_V2_HEARTBEAT_PATH': str(Path(__file__).resolve().parent / 'heartbeat.json'),
         'WOW_TEST_LOGIN_ENABLED': '1',
         'WOW_TEST_LOGIN_A_SHA256': digest(KEY_A), 'WOW_TEST_LOGIN_B_SHA256': digest(KEY_B),
@@ -128,7 +128,7 @@ class TestLoginConfigurationTest(unittest.TestCase):
     def test_production_and_non_test_databases_are_rejected(self):
         for overrides in ({'WOW_APP_ENV': 'production'},
                           {'WOW_DATABASE_URL': 'postgresql://localhost/chickenbro_prod'},
-                          {'WOW_DATABASE_URL': 'postgresql://localhost/chickenbro_test?dbname=chickenbro_prod'},
+                          {'WOW_DATABASE_URL': 'postgresql://localhost/chickenbro_poe2_candidate?dbname=chickenbro_prod'},
                           {'WOW_TEST_LOGIN_A_SHA256': ''},
                           {'WOW_TEST_LOGIN_A_SHA256': digest(KEY_B)},
                           {'WOW_TEST_LOGIN_ENABLED': 'yes'}):

@@ -7,7 +7,8 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/opt
+WorkingDirectory=/opt/chickenbro
+Environment=PYTHONPATH=/opt/chickenbro
 EnvironmentFile=-/etc/chickenbro-worker.env
 Environment=WOW_DATABASE_RUNTIME=postgres_only
 Environment=WOW_SIMC_SUPPORTED_SPECS=all

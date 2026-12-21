@@ -1,25 +1,42 @@
 """Start the isolated POE2 Candidate with host credentials kept in memory."""
 
+import csv
 import os
 from pathlib import Path
 import sys
 from urllib.parse import urlparse
 
 from server.app.poe2.engine import RELEASE_VERSION
-from server.test_login_runtime import prepare_environment as prepare_test_environment
 
 
 _ENGINE_ROOT = "/opt/chickenbro-poe2-runtime/3d6df1a6"
 
 
+def _candidate_database(source, read_text):
+    """Read the existing pgpass entry without ever selecting a retired database."""
+    database = urlparse(source.get("WOW_DATABASE_URL", ""))
+    if database.password is not None:
+        raise ValueError("POE2 Candidate database password must come from PGPASSFILE")
+    if (database.scheme not in {"postgresql", "postgres"} or database.path != "/chickenbro_prod"
+            or database.query or database.fragment or database.params or not database.username
+            or not database.hostname or not source.get("PGPASSFILE")):
+        raise ValueError("unexpected source database configuration")
+    expected = (database.hostname, str(database.port or 5432), "chickenbro_prod", database.username)
+    for line in read_text(source["PGPASSFILE"]).splitlines():
+        if not line or line.startswith("#"):
+            continue
+        fields = next(csv.reader([line], delimiter=":", escapechar="\\", quoting=csv.QUOTE_NONE))
+        if len(fields) == 5 and all(a == "*" or a == b for a, b in zip(fields[:4], expected)):
+            if fields[4]:
+                return database._replace(path="/chickenbro_poe2_candidate").geturl(), fields[4]
+            break
+    raise ValueError("existing runtime database credential is unavailable")
+
+
 def prepare_environment(source, read_text=lambda path: Path(path).read_text()):
     """Validate the production source credential, then force every Candidate boundary."""
-    source_database = urlparse(source.get("WOW_DATABASE_URL", ""))
-    if source_database.password is not None:
-        raise ValueError("POE2 Candidate database password must come from PGPASSFILE")
-    env = prepare_test_environment(source, read_text=read_text)
-    database = urlparse(env["WOW_DATABASE_URL"])
-    env["WOW_DATABASE_URL"] = database._replace(path="/chickenbro_poe2_candidate").geturl()
+    env = dict(source)
+    env["WOW_DATABASE_URL"], env["PGPASSWORD"] = _candidate_database(source, read_text)
     runtime_root = _ENGINE_ROOT + "/root"
     pob_root = _ENGINE_ROOT + "/pob"
     env.update({

@@ -11,6 +11,7 @@
         "artifacts/verification/2026-12-21-p1-reliability/",
         "artifacts/verification/2026-12-21-architecture/",
         "artifacts/verification/2026-12-21-guidance-localization/",
+        "artifacts/verification/2026-12-21-maintenance/",
         "artifacts/verification/cloud-suites/"
       ],
       "paths": [
@@ -1365,14 +1366,14 @@
       "disposition": "keep",
       "category": "target-deployment-code",
       "owner": "Chickenbro and SimC runtime",
-      "reason": "The isolated Chickenbro services, Nginx owner, candidate acceptance, deploy, provision, and cutover tooling are the current runtime authority.",
+      "reason": "Keep current Web service templates and route guards alongside historical migration checks. Use the production runbook for deployment.",
       "paths": [
         "server/accept_chickenbro_candidate.py",
         "server/accept_chickenbro_dual_client.py",
-        "server/chickenbro-api-candidate.service",
+        "server/chickenbro-poe2-candidate-api.service",
         "server/chickenbro-api.service",
         "server/chickenbro-web.nginx",
-        "server/chickenbro-worker-candidate.service",
+        "server/chickenbro-poe2-candidate-worker.service",
         "server/chickenbro-worker.service",
         "server/chickenbro_native_mcp.py",
         "server/chickenbro_public_web_research.py",

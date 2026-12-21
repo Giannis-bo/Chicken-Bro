@@ -1,43 +1,41 @@
-# This file contains additive candidate locations only. The deploy script
-# installs the WWW section into the existing www.chickenbro.cloud server and
-# the API section into the existing api.chickenbro.cloud server. It never
-# replaces the production / or /api/v2/ owners during candidate verification.
+# Retired public test-site locations in the www TLS server.
+# Do not duplicate these blocks on a configured host. The loopback-only
+# /poe2-candidate/ site is maintained separately by the release runbook.
+location = /test {
+    access_log off;
+    error_log /dev/null;
+    add_header Cache-Control "no-store" always;
+    return 410;
+}
+location ^~ /test/ {
+    access_log off;
+    error_log /dev/null;
+    add_header Cache-Control "no-store" always;
+    return 410;
+}
 
-# BEGIN CHICKENBRO CANDIDATE WWW
 location = /web-candidate {
-    return 302 /web-candidate/;
+    access_log off;
+    error_log /dev/null;
+    add_header Cache-Control "no-store" always;
+    return 410;
 }
-
 location ^~ /web-candidate/ {
-    alias /var/www/chickenbro-candidate/current/;
-    index index.html;
-    rewrite ^/web-candidate/simc/?$ /web-candidate/index.html last;
-    expires -1;
+    access_log off;
+    error_log /dev/null;
+    add_header Cache-Control "no-store" always;
+    return 410;
 }
 
-location ^~ /api/v2-candidate/ {
-    proxy_pass http://127.0.0.1:8791/api/v2/;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-Host $host;
-    proxy_buffering off;
-    proxy_read_timeout 540s;
+location = /api/v2-candidate {
+    access_log off;
+    error_log /dev/null;
+    add_header Cache-Control "no-store" always;
+    return 410;
 }
-# END CHICKENBRO CANDIDATE WWW
-
-# BEGIN CHICKENBRO CANDIDATE API
 location ^~ /api/v2-candidate/ {
-    proxy_pass http://127.0.0.1:8791/api/v2/;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Real-IP $remote_addr;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto $scheme;
-    proxy_set_header X-Forwarded-Host $host;
-    proxy_buffering off;
-    proxy_read_timeout 540s;
+    access_log off;
+    error_log /dev/null;
+    add_header Cache-Control "no-store" always;
+    return 410;
 }
-# END CHICKENBRO CANDIDATE API

@@ -1,0 +1,25 @@
+# Template only. Substitute the verified Web release name for @RELEASE@.
+# Preserve the host credential files and active deployment drop-ins.
+[Unit]
+Description=Chickenbro isolated POE2 Candidate worker
+After=network-online.target mihomo.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/chickenbro-releases/@RELEASE@
+Environment=PYTHONPATH=/opt/chickenbro-releases/@RELEASE@
+Environment=WOW_CODEX_PROFILE=chickenbro-candidate
+EnvironmentFile=/etc/chickenbro-source.env
+EnvironmentFile=/etc/chickenbro-api.env
+EnvironmentFile=/etc/chickenbro-test-login.env
+UMask=0077
+ExecStart=/opt/chickenbro-runtime/bin/python -m server.poe2_candidate_runtime worker
+Restart=always
+RestartSec=5
+TimeoutStopSec=540
+
+[Install]
+WantedBy=multi-user.target

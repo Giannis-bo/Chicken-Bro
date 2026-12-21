@@ -16,10 +16,11 @@ class CloudReceiptsTest(unittest.TestCase):
         self.assertEqual(receipts.touched(["server/app/integrations/wcl_graphql.py"]), {"poe2", "qqbot"})
         self.assertEqual(receipts.touched([receipts.RECEIPTS + "/qqbot.json"]), {"qqbot"})
 
-    def test_research_compatibility_uses_isolated_poe2_suite(self):
+    def test_research_and_candidate_runtime_use_isolated_poe2_suite(self):
         from unittest.mock import patch
         inputs = ['tests/app_poe2_jobs_postgres_test.py', 'tests/app_research_lifecycle_postgres_test.py',
-                  'tests/app_research_budget_test.py']
+                  'tests/app_research_budget_test.py', 'tests/poe2_candidate_runtime_test.py',
+                  'tests/test_login_runtime_test.py']
         tree = b''.join(b'100644 blob abc\t' + name.encode() + b'\0' for name in inputs)
         with patch.object(receipts, 'git', return_value=tree):
             source = receipts.source('poe2', 'HEAD')

@@ -16,9 +16,15 @@ COMMON = ("server/app/integrations/", "server/app/platform/", "server/app/chicke
           "server/codex_worker.py", "server/requirements.txt", "scripts/chickenbro-native-agent/",
           "scripts/cloud_receipts.py", ".github/workflows/project-harness.yml", "package.json", "package-lock.json")
 QQ = ("server/app/channels/", "server/qq-official/", "tests/app_qq_")
-RESEARCH_TESTS = ("tests/app_research_lifecycle_postgres_test.py", "tests/app_research_budget_test.py")
-POE = RESEARCH_TESTS + ("tests/app_chickenbro_codex_adapter_test.py", "server/app/poe2/", "server/app/api/", "server/app/main.py", "server/poe2", "server/chickenbro_native_mcp",
-       "tests/app_poe2_", "tests/app_architecture_test.py", "tests/app_worker_lanes")
+POE_EXTRA_TESTS = ("tests/app_research_lifecycle_postgres_test.py", "tests/app_research_budget_test.py",
+                   "tests/poe2_candidate_runtime_test.py", "tests/test_login_runtime_test.py")
+POE = POE_EXTRA_TESTS + (
+    "tests/app_chickenbro_codex_adapter_test.py", "server/app/poe2/", "server/app/api/", "server/app/main.py",
+    "server/poe2", "server/chickenbro_native_mcp", "tests/app_poe2_", "tests/app_architecture_test.py",
+    "tests/app_worker_lanes", "server/test_login_runtime.py", "server/deploy_test_login.py",
+    "server/deploy_poe2_candidate.py", "server/chickenbro-poe2-candidate-", "server/chickenbro-web.nginx",
+    "scripts/configure-test-login.py",
+)
 HEX = re.compile("[0-9a-f]{64}")
 
 
@@ -62,7 +68,7 @@ def source(suite, head):
     modules = sorted(p for p in rows if p.startswith(f"tests/app_{'qq' if suite == 'qqbot' else 'poe2'}_")
                      and p.endswith("_test.py"))
     if suite == "poe2":
-        modules.extend(p for p in RESEARCH_TESTS if p in rows)
+        modules.extend(p for p in POE_EXTRA_TESTS if p in rows)
     check(modules, "missing test modules")
     return {"sourceSha256": digest, "files": len(rows), "modules": modules,
             "command": ["npm", "run", "test:qqbot"] if suite == "qqbot" else
@@ -130,7 +136,7 @@ def record(suite, log_path):
     report = log.decode("utf-8", "replace")
     summary = re.search(r"\nRan (\d+) tests? in [\d.]+s\s+OK\s*\Z", report)
     check(result.returncode == 0 and summary, "suite failed or skipped cases, inspect restricted log")
-    observed = set(re.findall(r"\(tests\.(app_\w+_test)\.", report))
+    observed = set(re.findall(r"\(tests\.(\w+_test)\.", report))
     check(observed == {Path(m).stem for m in data["modules"]}, "not all tracked test modules ran")
     check(rev("HEAD") == head, "source moved during run")
     ensure_clean()

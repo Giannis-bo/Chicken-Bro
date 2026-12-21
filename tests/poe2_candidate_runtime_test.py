@@ -41,6 +41,27 @@ class Poe2CandidateRuntimeTest(unittest.TestCase):
         self.assertEqual(source["WOW_DATABASE_URL"],
                          "postgresql://wow_app@127.0.0.1:5432/chickenbro_prod")
 
+    def test_rejects_wrong_source_and_empty_or_unmatched_pgpass(self):
+        for suffix in ("/chickenbro_test", "/chickenbro_prod?dbname=chickenbro_test",
+                       "/chickenbro_prod#override", "/chickenbro_poe2_candidate", ""):
+            with self.subTest(suffix=suffix), self.assertRaises(ValueError):
+                source = {**self.source(), "WOW_DATABASE_URL": "postgresql://wow_app@localhost" + suffix}
+                poe2_candidate_runtime.prepare_environment(source, read_text=lambda _: "*:*:*:*:unused")
+        for contents in ("", "# ignored\n", "other:5432:chickenbro_prod:wow_app:unused",
+                         "*:*:chickenbro_prod:wow_app:", "*:*:chickenbro_test:*:unused"):
+            with self.subTest(contents=contents), self.assertRaises(ValueError):
+                poe2_candidate_runtime.prepare_environment(self.source(), read_text=lambda _: contents)
+
+    def test_candidate_initialization_has_no_public_test_site_dependency(self):
+        import sys
+        with patch.dict(sys.modules, {"server.test_login_runtime": None}):
+            import runpy
+            candidate = runpy.run_path(poe2_candidate_runtime.__file__)
+            env = candidate["prepare_environment"](self.source(), read_text=lambda _: "*:*:*:*:example")
+        self.assertEqual(env["WOW_QQ_REDIRECT_URI"], "")
+        self.assertEqual(env["WOW_API_V2_PORT"], "8796")
+        self.assertEqual(env["WOW_SIMC_COMPILER_REVISION"], "chickenbro-simc-compiler-v6")
+
     def test_rejects_password_in_source_url_instead_of_bypassing_pgpass(self):
         source = self.source()
         source["WOW_DATABASE_URL"] = "postgresql://wow_app:embedded@127.0.0.1/chickenbro_prod"

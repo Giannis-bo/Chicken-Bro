@@ -194,7 +194,7 @@ class FormalChickenbroNativeMcpTest(unittest.TestCase):
             self.assertTrue((ROOT / relative_path).is_file(), relative_path)
 
     def test_candidate_and_production_services_use_isolated_profiles(self):
-        candidate = (ROOT / "server/chickenbro-api-candidate.service").read_text(
+        candidate = (ROOT / "server/chickenbro-poe2-candidate-api.service").read_text(
             encoding="utf-8"
         )
         production = (ROOT / "server/chickenbro-api.service").read_text(

@@ -24,7 +24,8 @@ class AppConfigTest(unittest.TestCase):
             **base, "WOW_DATABASE_URL": "postgresql://wow_app@localhost/chickenbro_poe2_candidate",
         })
         self.assertTrue(settings.test_login_enabled)
-        for database in ("chickenbro_poe2", "chickenbro_poe2_candidate_copy"):
+        for database in ("chickenbro_poe2", "chickenbro_poe2_candidate_copy", "chickenbro_test",
+                         "chickenbro_candidate", "chickenbro_dev", "chickenbro_qq_candidate_20260909"):
             with self.subTest(database=database), self.assertRaisesRegex(ValueError, "dedicated test database"):
                 AppSettings.from_env({
                     **base, "WOW_DATABASE_URL": f"postgresql://wow_app@localhost/{database}",

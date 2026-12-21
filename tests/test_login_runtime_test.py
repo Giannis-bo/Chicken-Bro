@@ -1,46 +1,41 @@
+"""The former public test sites must stay retired even on old operator commands."""
+
+import ast
+import re
+import runpy
 import unittest
+from pathlib import Path
 
-from server.test_login_runtime import prepare_environment
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
-class TestLoginRuntimeTest(unittest.TestCase):
-    def test_reuses_existing_auth_in_memory_and_always_targets_test_database(self):
-        source = {'WOW_DATABASE_URL': 'postgresql://wow_app@127.0.0.1:5432/chickenbro_prod',
-                  'PGPASSFILE': '/existing/credentials', 'WOW_APP_ENV': 'production'}
-        result = prepare_environment(source, lambda _: '127.0.0.1:5432:chickenbro_prod:wow_app:existing\\:password\n')
-        self.assertEqual(result['WOW_DATABASE_URL'], 'postgresql://wow_app@127.0.0.1:5432/chickenbro_test')
-        self.assertEqual(result['PGPASSWORD'], 'existing:password')
-        self.assertEqual(result['WOW_APP_ENV'], 'test')
-        self.assertEqual(source['WOW_APP_ENV'], 'production')
+class RetiredLoginTest(unittest.TestCase):
+    def test_obsolete_commands_can_only_exit(self):
+        for name in ("scripts/configure-test-login.py", "server/deploy_test_login.py",
+                     "server/deploy_poe2_candidate.py", "server/test_login_runtime.py"):
+            with self.subTest(name=name):
+                path = ROOT / name
+                # Check the shape before executing. Never run old provisioning code in a test.
+                body = ast.parse(path.read_text()).body
+                self.assertEqual(len(body), 1)
+                self.assertIsInstance(body[0], ast.If)
+                self.assertIsInstance(body[0].body[0], ast.Raise)
+                self.assertFalse(any(isinstance(node, (ast.Import, ast.ImportFrom))
+                                     for node in ast.walk(body[0])))
+                with self.assertRaisesRegex(SystemExit, "retired.*production-runbook"):
+                    runpy.run_path(str(path), run_name="__main__")
 
-    def test_runtime_isolation_overrides_all_inherited_production_values(self):
-        source = {'WOW_DATABASE_URL': 'postgresql://wow_app@localhost/chickenbro_prod', 'PGPASSFILE': '/existing',
-                  'WOW_WEB_COOKIE_NAME': '__Host-production-session', 'WOW_WEB_CSRF_COOKIE_NAME': '__Host-production-csrf',
-                  'WOW_WORKER_V2_HEARTBEAT_PATH': '/var/lib/chickenbro/production-worker-heartbeat.json',
-                  'WOW_CODEX_JOBS_DIR': '/var/lib/chickenbro/codex-jobs', 'WOW_API_V2_PORT': '8790'}
-        result = prepare_environment(source, lambda _: '*:*:chickenbro_prod:wow_app:fixture-password')
-        self.assertEqual(result['WOW_WEB_COOKIE_NAME'], '__Host-chickenbro-test-session')
-        self.assertEqual(result['WOW_WEB_CSRF_COOKIE_NAME'], '__Host-chickenbro-test-csrf')
-        self.assertEqual(result['WOW_WORKER_V2_HEARTBEAT_PATH'], '/var/lib/chickenbro/test-worker-heartbeat.json')
-        self.assertEqual(result['WOW_CODEX_JOBS_DIR'], '/var/lib/chickenbro/test-codex-jobs')
-        self.assertEqual(result['WOW_API_V2_PORT'], '8792')
-
-    def test_unexpected_source_and_missing_credentials_fail_closed(self):
-        for url in ('postgresql://wow_app@localhost/other',
-                    'postgresql://wow_app@localhost/chickenbro_prod?dbname=other'):
-            with self.assertRaises(ValueError):
-                prepare_environment({'WOW_DATABASE_URL': url}, lambda _: '')
-        with self.assertRaises(ValueError):
-            prepare_environment({'WOW_DATABASE_URL': 'postgresql://wow_app@localhost/chickenbro_prod',
-                                 'PGPASSFILE': '/existing'}, lambda _: '')
-
-    def test_qq_callback_is_fixed_to_test_without_fabricating_credentials(self):
-        source = {'WOW_DATABASE_URL':'postgresql://wow_app:fixture@localhost/chickenbro_prod',
-                  'WOW_QQ_APPID':'1905584243', 'WOW_QQ_APP_KEY':'fixture-key',
-                  'WOW_QQ_REDIRECT_URI':'https://www.chickenbro.cloud/api/v2/auth/qq/callback'}
-        env = prepare_environment(source)
-        self.assertEqual(env['WOW_QQ_REDIRECT_URI'], 'https://www.chickenbro.cloud/test/api/v2/auth/qq/callback')
-        self.assertEqual(env['WOW_QQ_APP_KEY'], 'fixture-key')
-        del source['WOW_QQ_APP_KEY']
-        self.assertNotIn('WOW_QQ_APP_KEY', prepare_environment(source))
-        self.assertNotIn('WOW_QQ_REDIRECT_URI', prepare_environment({'WOW_DATABASE_URL':source['WOW_DATABASE_URL']}))
+    def test_templates_keep_public_routes_retired_and_use_current_launcher(self):
+        routing = (ROOT / "server/chickenbro-web.nginx").read_text()
+        for prefix in ("/test", "/web-candidate", "/api/v2-candidate"):
+            for match in ("= " + prefix, "^~ " + prefix + "/"):
+                self.assertRegex(routing, r"location " + re.escape(match) + r" \{[^}]*return 410;")
+        self.assertNotIn("8791", routing)
+        self.assertNotIn("proxy_pass", routing)
+        for role in ("api", "worker"):
+            service = (ROOT / f"server/chickenbro-poe2-candidate-{role}.service").read_text()
+            self.assertIn(f" -m server.poe2_candidate_runtime {role}\n", service)
+            self.assertIn("EnvironmentFile=/etc/chickenbro-test-login.env\n", service)
+            self.assertNotIn("8791", service)
+            self.assertNotIn("WECHAT", service)
