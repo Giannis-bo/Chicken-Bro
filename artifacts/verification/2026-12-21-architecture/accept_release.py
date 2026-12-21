@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from accept_web import HOST, ORIGIN, LoopbackTLS, Web, now, safe_json, short
 from deploy import (PORT, PRIVATE, REVISION, TOOLS, WEB_PIN, Release, database, locks, old,
-                    pinned, process, ready_official, require, show)
+                    pinned, process, ready_official, require, service, show)
 
 
 class SessionMemory:
@@ -36,7 +36,7 @@ class Checks(Web):
         self.storage.mkdir(mode=0o700, exist_ok=True)
         self.m = (pinned(PRIVATE / 'v6/manifest.json', WEB_PIN) if previous else
                   {self.target + 'Files': release.record['delivery'][self.target]})
-        self.tag = release.record['delivery']['sourceCommit'][:8]
+        self.tag = short(release.pin + '/' + release.state.name)
         cwd, env = process(release.units[0])
         require(cwd == (release.previous if previous else release.backend) and database(env) == self.db
                 and env['WOW_CODEX_RUNTIME_REVISION'] == REVISION, 'wrong active release')
@@ -157,6 +157,64 @@ class Checks(Web):
         safe_json(self.storage/'browser.json', rows)
         print(self.target, 'verified 3 viewports and 2 trees, no submitted jobs', flush=True)
 
+    def outage(self, release):
+        from review_pob import source
+        require(self.target == 'candidate' and release.state.name == 'candidate-drill',
+                'fault injection is Candidate drill only')
+        origin = json.loads((release.state / 'retry.json').read_bytes())
+        bid = origin['buildId']
+        release.material(True)
+        release.check_recoverable()
+        job_key, import_key = str(uuid4()), str(uuid4())
+        try:
+            service('stop', release.units[1])
+            require(show(release.units[1], 'ActiveState') == 'inactive', 'consumer not stopped')
+            job = self.api('/poe2/jobs', {'buildId':bid, 'changes':{'level':84}, 'idempotencyKey':job_key})
+            task = self.api('/poe2/build-imports', {'source':source('1_0')[0],
+                'title':'接续验收 ' + self.tag, 'idempotencyKey':import_key})
+            require(job['status'] == task['status'] == 'queued', 'expected both jobs queued')
+            safe_json(release.state/'outage.json', {'job':job['id'], 'task':task['id'],
+                      'jobKey':job_key, 'importKey':import_key})
+            print('candidate consumer offline, one calculation and one import queued', flush=True)
+        finally:
+            release.run('rollback')
+
+    def verify_outage(self):
+        from review_pob import source
+        record = json.loads((self.storage.parent/'outage.json').read_bytes())
+        for _ in range(180):
+            job = self.api('/poe2/jobs/' + record['job'])
+            task = self.api('/poe2/build-imports/' + record['task'])
+            if all(row['status'] not in ('queued','running') for row in (job, task)):
+                break
+            time.sleep(1)
+        require(job['status'] == task['status'] == 'succeeded' and job['result']['summary']['level'] == 84
+                and task['build']['id'] != job['buildId'], 'failed to continue queued work')
+        before = self.counts()
+        replay = self.api('/poe2/jobs', {'buildId':job['buildId'], 'changes':{'level':84},
+                          'idempotencyKey':record['jobKey']})
+        same = self.api('/poe2/build-imports', {'source':source('1_0')[0],
+                    'title':'接续验收 ' + self.tag, 'idempotencyKey':record['importKey']})
+        require((replay['id'],same['id']) == (record['job'],record['task']), 'queued identity changed')
+        self.check_overview(job['buildId'])
+        with self.connect() as c:
+            attempts = c.execute("""SELECT j.attempt_count,r.attempt_count FROM poe2.jobs j
+                JOIN poe2.build_import_requests r ON j.user_id=r.user_id
+                WHERE j.user_id=%s AND j.id=%s AND r.id=%s""",
+                (self.owner,record['job'],record['task'])).fetchall()
+        require(attempts == [(1,1)] and before == self.counts(), 'duplicate recovery work')
+        print('candidate resumed calculation and import once each, two idempotent replays', flush=True)
+
+    def check_overview(self, bid):
+        first = self.api('/poe2/jobs?buildId=' + bid + '&limit=1')
+        baseline = first['baseline']['id']
+        before = self.counts()
+        for _ in range(2):
+            overview = self.api('/poe2/jobs', {'buildId':bid, 'changes':{},
+                                'idempotencyKey':'overview:' + bid})
+            require(overview['id'] == baseline and overview['status'] == 'succeeded', 'old H5 lost baseline')
+        require(before == self.counts(), 'old H5 submitted duplicate work')
+
     def retry_across_rollback(self, seed):
         from concurrent.futures import ThreadPoolExecutor
         from review_pob import source
@@ -209,6 +267,8 @@ class Checks(Web):
         else:
             require(all(receipt[k] == v for k,v in fingerprints.items()) and self.counts() == before,
                     'rollback replay changed outcomes or budget')
+        if seed:
+            self.check_overview(bid)
         print(self.target, 'compatibility', 'seed' if seed else 'replay', 'import=1 jobs=2 alias=1', flush=True)
 
     def roundtrip(self):
@@ -408,7 +468,7 @@ def check(action, *args):
         elif action == 'guidance':
             guidance(release)
         else:
-            require(action in ('previous','seed','static','browser','simc','poe2','roundtrip','chat-wow','chat-poe2'), 'invalid action')
+            require(action in ('previous','seed','outage-drill','static','browser','simc','poe2','roundtrip','chat-wow','chat-poe2'), 'invalid action')
             w = Checks(release, previous=prev)
             if action in ('static','previous'):
                 w.static()
@@ -419,10 +479,14 @@ def check(action, *args):
                         for path in ('/chat/conversations', '/simc/jobs?view=workbench', '/poe2/builds'):
                             require(isinstance(w.api(path)['items'], list), 'compatibility check failed')
                         if release.state.name == 'candidate-drill':
+                            w.verify_outage()
                             w.retry_across_rollback(False)
                         print(w.target, 'previous app history and authentication verified')
                     elif action == 'browser':
                         w.browser()
+                    elif action == 'outage-drill':
+                        w.outage(release)
+                        prev = True
                     elif action == 'seed':
                         w.retry_across_rollback(True)
                     elif action == 'roundtrip':

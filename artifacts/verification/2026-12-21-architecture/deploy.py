@@ -12,9 +12,9 @@ from stage_official import (NEXT as OLD_QQ, UNITS as QQ_UNITS, CHANNEL, check_ch
                             ready_official)
 from stage_review import environment
 from release_common import (PRIVATE, CLI, CLI_HASH, CODEX_HOME, REVISION, SIMC_HASH, HTTP,
-                            atomic, database, digest, dropin, empty, inventory, pid, process,
+                            atomic, database, digest, drain, dropin, empty, inventory, pid, process,
                             query, ready, require, service, show)
-from review_guard import locks, pause, stopped, transition
+from review_guard import fence, locks, pause, stopped
 from recover_databases import DB, migrate, recovery
 
 TOOLS = Path(__file__).resolve().parent
@@ -93,6 +93,42 @@ def idle(db):
                  status IN ('queued','running') OR (status='reserved' AND lease_expires_at>now())""") == '0'
 
 
+def handoff_safe(db):
+    """A stopped consumer can hand known work to the bridge after its leases expire."""
+    if db == DB['qqbot']:
+        # The official runtime marks interrupted sends uncertain on startup.
+        # Do not replay them or mutate a provider receipt during recovery.
+        return query(db, """SELECT count(*) FROM qq_channel.official_queries
+            WHERE completed_at IS NULL AND (lease_expires_at>clock_timestamp()
+              OR coalesce(request->>'kind','') NOT IN ('character','mplus','raid','guidance',
+                                  'battle_summary','battle_good','battle_review'))""") == '0'
+    require(db in (DB['candidate'], DB['production']), 'unexpected database')
+    blocked = [
+        """SELECT 1 FROM ops.job_queue q WHERE q.status IN ('queued','running')
+            AND (q.domain!='simc' OR q.command_type!='run_simulation' OR q.aggregate_id IS DISTINCT FROM q.id
+              OR (q.status='running' AND q.lease_expires_at>clock_timestamp())
+              OR NOT EXISTS (SELECT 1 FROM simc.simulation_jobs j WHERE j.id=q.id
+                  AND jsonb_typeof(q.payload_json->'scenario')='object'
+                  AND q.payload_json=jsonb_build_object('snapshotId',j.snapshot_id::text,
+                      'scenario',q.payload_json->'scenario','scenarioHash',j.scenario_hash,
+                      'compilerRevision',j.compiler_revision,'runtimeRevision',j.runtime_revision)))""",
+        """SELECT 1 FROM chat.executions WHERE stage='running'
+            AND lease_expires_at>clock_timestamp()""",
+        """SELECT 1 FROM poe2.jobs WHERE status IN ('queued','running') AND
+            (jsonb_typeof(changes_json) IS DISTINCT FROM 'object' OR
+             (status='running' AND (lease_expires_at IS NULL OR lease_expires_at>clock_timestamp())))""",
+        """SELECT 1 FROM poe2.character_imports WHERE status IN ('fetching','mapping','validating')
+            AND (lease_expires_at IS NULL OR lease_expires_at>clock_timestamp())""",
+    ]
+    if query(db, "SELECT to_regclass('poe2.build_import_requests') IS NOT NULL") == 't':
+        blocked.append("""SELECT 1 FROM poe2.build_import_requests WHERE
+            (status IN ('reserved','running') AND lease_expires_at>clock_timestamp()) OR
+            (status IN ('queued','running') AND
+             (jsonb_typeof(payload->'xml') IS DISTINCT FROM 'string' OR
+              NOT payload ?& ARRAY['title','game_version','league']))""")
+    return query(db, 'SELECT count(*) FROM (' + ' UNION ALL '.join(blocked) + ') blocked') == '0'
+
+
 def check_pair(target, backend, static=None, *, since=None, fresh=False):
     profile = PROFILES[target]
     roles = (b'server.app.channels.qq_official.runtime' if target == 'qqbot' else b'server.app.main:app',
@@ -132,32 +168,74 @@ def check_pair(target, backend, static=None, *, since=None, fresh=False):
                 for lane in ('chat','simc','poe2','poe2_import')), 'worker lane unavailable')
 
 
-def probe(delivery=None):
-    initial = {}
+LABEL = r'arch-20261221-[0-9a-f]{16}(?:-[a-z0-9]{1,3})?'
+
+
+def ancestry(record):
+    # A retained site may be several verified releases behind another one.
+    seen = set()
+    while record is not None:
+        label = record['label']
+        require(re.fullmatch(LABEL, label) and label not in seen, 'invalid staging lineage')
+        seen.add(label)
+        yield destinations(label), record['delivery']
+        previous = record.get('parentLabel')
+        if not previous:
+            return
+        require(re.fullmatch(LABEL, previous), 'invalid predecessor label')
+        record = pinned(ROOT / previous / 'pinned.json', record['parentPin'])
+        require(record['label'] == previous, 'predecessor binding changed')
+
+
+def probe(delivery=None, parent=None, scope='all'):
+    require(scope == 'all' or scope in UNITS, 'unknown staging scope')
+    initial, bound = {}, {}
+    parents = list(ancestry(parent))
     for target in UNITS:
         check_old(target)
         previous, _ = process(UNITS[target][0])
-        if previous != old(target):
+        selected = scope in ('all', target)
+        static = OLD_STATIC.get(target)
+        key = 'web' if target in PORT else 'qqbot'
+        retained = next(((paths, prior) for paths, prior in parents if previous == paths[key]), None)
+        if not selected and retained:
+            paths, prior = retained
+            require(previous.resolve() == previous and inventory(previous) == prior[key], 'retained runtime drift')
+            if target in PORT:
+                static = paths[target]
+                require(static.resolve() == static and inventory(static) == prior[target], 'retained H5 drift')
+        elif previous != old(target):
             require(target in PORT and delivery and previous.parent == OLD_WEB.parent
-                    and re.fullmatch(r'arch-20261221-[a-f0-9]{16}(?:-[a-z0-9]{1,3})?-compat', previous.name)
-                    and inventory(previous) == delivery['compat'], 'unexpected serving release')
-        initial[target] = str(previous)
-        check_pair(target, previous, OLD_STATIC.get(target))
+                    and re.fullmatch(LABEL + '-compat', previous.name) and previous.resolve() == previous,
+                    'unexpected serving release')
+            expected = next((prior['compat'] for paths, prior in parents if previous == paths['compat']),
+                            delivery['compat'])
+            require(inventory(previous) == expected, 'serving bridge changed')
+            if selected:
+                bound[target] = expected
+        if selected:
+            initial[target] = str(previous)
+        check_pair(target, previous, static)
         require(config(target), 'no config binding')
         print(target, 'verified serving source, process, environment and release', 'idle', idle(DB[target]))
     require(show('chickenbro-simc-runtime-update', 'ActiveState') == 'inactive', 'engine updater active')
-    return initial
+    return initial, bound
 
 
-def prepare(source, delivery_pin, attempt=''):
+def prepare(source, delivery_pin, attempt='', parent_label=None, parent_pin=None, scope='all'):
     require(re.fullmatch(r'[a-z0-9]{0,3}', attempt), 'invalid staging attempt')
+    parent = None
+    if parent_label is not None:
+        require(re.fullmatch(LABEL, parent_label) and parent_pin, 'invalid parent')
+        parent = pinned(ROOT / parent_label / 'pinned.json', parent_pin)
+        require(parent['label'] == parent_label, 'wrong parent')
     delivery = pinned(source / 'delivery.json', delivery_pin)
     commit = delivery['sourceCommit']
     require(re.fullmatch('[0-9a-f]{40}', commit), 'invalid source commit')
     label = 'arch-20261221-' + delivery_pin[:16] + ('-' + attempt if attempt else '')
     folders = destinations(label)
     state = ROOT / label
-    initial = probe(delivery)
+    initial, bound = probe(delivery, parent, scope)
     ROOT.mkdir(mode=0o700, exist_ok=True)
     require(ROOT.resolve() == ROOT and ROOT.stat().st_uid == 0 and ROOT.stat().st_mode & 0o077 == 0,
             'invalid private storage')
@@ -183,6 +261,8 @@ def prepare(source, delivery_pin, attempt=''):
     before = {target: config(target) for target in UNITS}
     overrides = {}
     for target in ('candidate', 'qqbot'):
+        if target not in initial:
+            continue
         for unit in UNITS[target]:
             raw = dropin(unit).read_text()
             count = 2 if target == 'candidate' else 1
@@ -192,7 +272,8 @@ def prepare(source, delivery_pin, attempt=''):
             atomic(state / (unit + '.before'), raw.encode())
     backups = recovery(state / 'recovery', folders['web'], label)
     record = {'label':label, 'delivery':delivery, 'deliveryPin':delivery_pin, 'bindings':before, 'overrides':overrides,
-              'tools':inventory(TOOLS), 'backups':backups, 'initial':initial}
+              'tools':inventory(TOOLS), 'backups':backups, 'initial':initial, 'initialFiles':bound,
+              'parentLabel':parent_label, 'parentPin':parent_pin}
     require(before == {t: config(t) for t in UNITS}, 'configuration changed while preparing')
     path = state / 'pinned.json'
     atomic(path, json.dumps(record, sort_keys=True).encode())
@@ -201,12 +282,14 @@ def prepare(source, delivery_pin, attempt=''):
 
 class Release:
     def __init__(self, label, pin, target, mode='release'):
-        require(mode == 'release' or (mode == 'drill' and target == 'candidate'), 'drill is Candidate-only')
-        require(re.fullmatch(r'arch-20261221-[0-9a-f]{16}(?:-[a-z0-9]{1,3})?', label) and target in DB, 'wrong release or target')
+        retry = re.fullmatch(r'retry([1-9][0-9]{0,2})', mode)
+        require(mode == 'release' or retry or (mode == 'drill' and target == 'candidate'), 'invalid release mode')
+        require(re.fullmatch(LABEL, label) and target in DB, 'wrong release or target')
         self.root = ROOT / label
         self.record = pinned(self.root / 'pinned.json', pin)
         self.pin = pin
         require(self.record['label'] == label and self.record['tools'] == inventory(TOOLS), 'launcher changed')
+        require(target in self.record['initial'], 'target outside staged scope')
         self.target = target
         self.db = DB[target]
         self.units = UNITS[target]
@@ -214,22 +297,33 @@ class Release:
         self.key = 'qqbot' if target == 'qqbot' else 'web'
         self.backend = self.paths[self.key]
         self.static = self.paths.get(target) if target in PORT else None
-        self.state = self.root / (target if mode == 'release' else target + '-drill')
-        if mode == 'drill':
-            require(not (self.root / target / 'started.json').exists(), 'cannot drill after release')
-        self.state.mkdir(mode=0o700, exist_ok=True)
+        self.state = self.root / (target if mode == 'release' else target + '-' + mode)
         self.pairs = {self.db: self.units}
         self.initial = Path(self.record['initial'][target])
         self.previous = self.initial
-        records = [self.state / 'recovered.json']
-        if target == 'candidate' and mode == 'release':
-            records.insert(0, self.root / 'candidate-drill' / 'recovered.json')
-        for path in records:
-            if path.exists():
-                prior = json.loads(path.read_bytes())
-                require(prior['pin'] == pin and Path(prior['backend']) in self.allowed_previous(),
-                        'previous recovery not bound')
-                self.previous = Path(prior['backend'])
+        predecessor = None
+        if mode == 'drill':
+            require(not (self.root / target / 'started.json').exists(), 'cannot drill after release')
+        elif retry:
+            index = int(retry[1])
+            predecessor = self.root / (target if index == 1 else f'{target}-retry{index-1}')
+        elif target == 'candidate' and (self.root / 'candidate-drill/started.json').exists():
+            predecessor = self.root / 'candidate-drill'
+        if predecessor:
+            require((predecessor/'started.json').is_file() and (predecessor/'recovered.json').is_file(),
+                    'previous attempt has no verified recovery')
+            start = json.loads((predecessor/'started.json').read_bytes())
+            require(start['pin'] == pin and start['target'] == target, 'different previous attempt')
+            self.load_recovery(predecessor)
+        self.state.mkdir(mode=0o700, exist_ok=True)
+        if (self.state/'recovered.json').exists():
+            self.load_recovery(self.state)
+
+    def load_recovery(self, folder):
+        prior = json.loads((folder / 'recovered.json').read_bytes())
+        require(prior['pin'] == self.pin and prior['target'] == self.target
+                and Path(prior['backend']) in self.allowed_previous(), 'previous recovery not bound')
+        self.previous = Path(prior['backend'])
 
     def allowed_previous(self):
         return {self.initial, self.paths['compat']} if self.target in PORT else {self.initial}
@@ -272,7 +366,9 @@ class Release:
         check_old(self.target)
         if self.target in PORT:
             for folder in self.allowed_previous() - {OLD_WEB}:
-                require(folder.resolve() == folder and inventory(folder) == self.record['delivery']['compat'],
+                expected = (self.record['initialFiles'][self.target] if folder == self.initial else
+                            self.record['delivery']['compat'])
+                require(folder.resolve() == folder and inventory(folder) == expected,
                         'rollback package changed')
         if not rollback:
             for k in {self.key, self.target}:
@@ -335,10 +431,22 @@ class Release:
             allowed = self.allowed_previous() if path == APP else {OLD_STATIC[self.target]}
             require(path.is_symlink() and Path(os.readlink(path)) in allowed | {expected}, 'unrelated pointer')
 
+    def recover(self):
+        # Never wait for an unavailable consumer to empty its own queue.
+        # Stop all writers first, then wait for any leases they held to expire.
+        # Interrupted recovery remains restartable from started.json.
+        self.material(True)
+        self.check_recoverable()
+        service('stop', self.units[0])
+        service('stop', *self.units[1:])
+        require(stopped(self.pairs, lambda _: True), 'service still running during recovery')
+        drain(self.db, handoff_safe, timeout=640)
+        self.restore()
+
     def restore(self):
         self.material(True)
         self.check_recoverable()
-        require(stopped(self.pairs, idle), 'recovery requires stopped, drained consumers')
+        require(stopped(self.pairs, handoff_safe), 'recovery requires stopped consumers and safe leases')
         if self.target in PORT:
             migrated = query(self.db, """SELECT EXISTS (SELECT 1 FROM ops.schema_migrations
                        WHERE id='0022_poe2_worker_reliability')""")
@@ -362,7 +470,7 @@ class Release:
         self.check_paths(False)
         self.start(False)
         self.verify(False)
-        atomic(self.state/'recovered.json', json.dumps({'pin':self.pin, 'at':time.time(),
+        atomic(self.state/'recovered.json', json.dumps({'pin':self.pin, 'target':self.target, 'at':time.time(),
                                                       'backend':str(self.previous)}).encode())
         print(self.target, 'application recovery verified, additive migrations retained', flush=True)
 
@@ -398,8 +506,7 @@ class Release:
         if rolling:
             self.check_recoverable()
             if action == 'check-recovery':
-                self.verify(True)
-                print(self.target, 'recovery paths, tools, database and configuration bound')
+                print(self.target, 'recovery paths, tools and configuration bound')
                 return
         else:
             self.verify(False)
@@ -414,7 +521,15 @@ class Release:
             prior = json.loads(gate.read_bytes())
             require(prior['pin'] == self.pin and 0 <= time.time()-prior['time'] <= 900
                     and [pid(u) for u in self.units] == prior['pids'], 'preflight stale')
-        other = {u: pid(u) for target in UNITS if target != self.target for u in UNITS[target]}
+        def peers():
+            # A simultaneous outage on another site must not prevent this site's
+            # recovery. Still detect changes to unrelated units across the switch.
+            other = [u for target in UNITS if target != self.target for u in UNITS[target]]
+            if rolling:
+                return {u: tuple(show(u, field) for field in ('ActiveState','MainPID','ControlPID')) for u in other}
+            return {u: pid(u) for u in other}
+
+        other = peers()
 
         def stop():
             self.check_recoverable()
@@ -425,16 +540,19 @@ class Release:
             return stopped(self.pairs, idle)
 
         if rolling:
-            from review_guard import fence
-            fence(stop, safe)
-            self.restore()
+            self.recover()
         else:
             # Persist the attempt before ingress can stop. Even an interrupted
             # first pause now has a pinned recovery path.
             atomic(self.state/'started.json', json.dumps({'pin':self.pin, 'target':self.target,
                                                         'at':time.time()}).encode())
-            transition(stop, safe, self.forward, self.restore)
-        require(other == {u: pid(u) for u in other}, 'unrelated service changed')
+            fence(stop, safe)
+            try:
+                self.forward()
+            except BaseException:
+                self.recover()
+                raise
+        require(other == peers(), 'unrelated service changed')
 
 
 def main(action, *args):

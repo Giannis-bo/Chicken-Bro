@@ -48,6 +48,123 @@ class Safety(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             deploy.Release(self.label, self.pin, 'candidate', 'drill')
 
+    def test_retry_is_independent_and_requires_verified_recovery_of_previous_attempt(self):
+        p = deploy.Release(self.label, self.pin, 'production')
+        self.started(p)
+        c = deploy.Release(self.label, self.pin, 'candidate')
+        self.started(c)
+        (c.state/'activated.json').write_text('retained')
+        with self.assertRaises(RuntimeError):
+            deploy.Release(self.label, self.pin, 'production', 'retry1')
+        for previous in ('/invalid', str(p.paths['compat'])):
+            (p.state/'recovered.json').write_text(json.dumps(
+                {'pin':self.pin, 'target':'production', 'backend':previous}))
+            if previous == '/invalid':
+                with self.assertRaises(RuntimeError):
+                    deploy.Release(self.label, self.pin, 'production', 'retry1')
+        retry = deploy.Release(self.label, self.pin, 'production', 'retry1')
+        self.assertNotEqual(retry.state, p.state)
+        self.assertEqual(retry.previous, p.paths['compat'])
+        self.assertFalse((retry.state/'started.json').exists())
+        self.assertEqual((c.state/'activated.json').read_text(), 'retained')
+        with self.assertRaises(RuntimeError):
+            deploy.Release(self.label, self.pin, 'production', 'retry2')
+        with self.assertRaises(RuntimeError):
+            deploy.Release(self.label, self.pin, 'production', 'retry0')
+
+    def test_new_delivery_binds_previous_compat_separately_and_leaves_active_candidate(self):
+        old = {'web':{'app':'old'}, 'candidate':{'js':'old'}, 'compat':{'app':'bridge1'}}
+        new = {'web':{'app':'new'}, 'candidate':{'js':'new'}, 'compat':{'app':'bridge2'}}
+        parent = {'label':self.label, 'delivery':old}
+        paths = deploy.destinations(self.label)
+        active = {'production':paths['compat'], 'candidate':paths['web'], 'qqbot':deploy.old('qqbot')}
+        files = {paths['compat']:old['compat'],paths['web']:old['web'],paths['candidate']:old['candidate']}
+        lookup = {units[0]:active[t] for t,units in deploy.UNITS.items()}
+        with patch.object(deploy,'check_old'), patch.object(deploy,'check_pair') as pair, \
+                patch.object(deploy,'process',side_effect=lambda u:(lookup[u],{})), \
+                patch.object(deploy,'inventory',side_effect=lambda p:files[p]), \
+                patch.object(deploy,'config',return_value={'cfg':True}), \
+                patch.object(deploy,'show',return_value='inactive'), patch.object(deploy,'idle',return_value=True):
+            initial, bound = deploy.probe(new, parent, 'production')
+            self.assertEqual(initial, {'production':str(paths['compat'])})
+            self.assertEqual(bound, {'production':old['compat']})
+            self.assertIn(('candidate',paths['web'],paths['candidate']), [call.args for call in pair.call_args_list])
+            with self.assertRaises(RuntimeError):
+                deploy.probe(new, None, 'production')
+            # A retained Candidate on A must not obstruct a second production
+            # repair on C after B introduced a different rollback bridge.
+            mid = {'label':self.label+'-b', 'parentLabel':self.label,
+                   'parentPin':'b'*64, 'delivery': {**new, 'compat':{'app':'bridge-mid'}}}
+            bridge = deploy.destinations(mid['label'])['compat']
+            files[bridge] = mid['delivery']['compat']
+            lookup[deploy.UNITS['production'][0]] = bridge
+            with patch.object(deploy,'pinned',return_value=parent) as read:
+                previous, bindings = deploy.probe(new, mid, 'production')
+                read.assert_called_once_with(self.root/self.label/'pinned.json', 'b'*64)
+                self.assertEqual(previous['production'],str(bridge))
+                self.assertEqual(bindings['production'], files[bridge])
+            lookup[deploy.UNITS['production'][0]] = paths['compat']
+            files[paths['candidate']] = {'js':'unexpected'}
+            with self.assertRaises(RuntimeError):
+                deploy.probe(new, parent, 'production')
+
+    def test_recovery_accepts_known_pending_jobs_only_after_leases_end(self):
+        with patch.object(deploy,'query') as query:
+            query.side_effect = ['t','1','t','0']
+            self.assertFalse(deploy.handoff_safe(deploy.DB['candidate']))
+            self.assertTrue(deploy.handoff_safe(deploy.DB['candidate']))
+            sql = query.call_args.args[1]
+            for term in ("run_simulation", "chat.executions", "character_imports",
+                         "build_import_requests", "lease_expires_at", "clock_timestamp()"):
+                self.assertIn(term, sql)
+            query.side_effect = ['0']
+            self.assertTrue(deploy.handoff_safe(deploy.DB['qqbot']))
+            self.assertIn('official_queries', query.call_args.args[1])
+            self.assertNotIn('build_import_requests', query.call_args.args[1])
+
+    def test_two_offline_workers_do_not_block_independent_recovery(self):
+        def status(unit, field):
+            offline = unit in {deploy.UNITS[t][1] for t in deploy.PORT}
+            return {'ActiveState':'failed' if offline else 'active', 'MainPID':'0' if offline else '11',
+                    'ControlPID':'0'}[field]
+        for target in deploy.PORT:
+            c = deploy.Release(self.label,self.pin,target)
+            c.material = c.check_recoverable = Mock()
+            c.recover = Mock()
+            with patch.object(deploy, 'pid', side_effect=RuntimeError('offline')), \
+                    patch.object(deploy,'show',side_effect=status) as read:
+                c.run('rollback')
+                c.recover.assert_called_once_with()
+                self.assertEqual({call.args[0] for call in read.call_args_list},
+                                 {u for t in deploy.UNITS if t != target for u in deploy.UNITS[t]})
+                calls = 0
+                def changed(unit, field):
+                    nonlocal calls
+                    if field == 'MainPID' and unit == deploy.UNITS['qqbot'][0]:
+                        calls += 1
+                        return str(12+calls)
+                    return status(unit,field)
+                read.side_effect = changed
+                with self.assertRaisesRegex(RuntimeError, 'unrelated service changed'):
+                    c.run('rollback')
+
+    def test_auto_recovery_stops_ingress_then_consumer_with_nonempty_queue(self):
+        c = deploy.Release(self.label, self.pin, 'production')
+        c.material = c.verify = c.check_recoverable = c.check_bindings = Mock()
+        c.forward = Mock(side_effect=RuntimeError('consumer crashed'))
+        c.restore = Mock()
+        with patch.object(deploy,'pid',return_value=8), patch.object(deploy,'service') as service, \
+                patch.object(deploy,'stopped',return_value=True), patch.object(deploy,'idle',return_value=True) as idle, \
+                patch.object(deploy,'pause',return_value=None), patch.object(deploy,'drain',create=True) as drain:
+            c.run('preflight')
+            idle.return_value = False
+            with self.assertRaisesRegex(RuntimeError, 'consumer crashed'):
+                c.run('apply')
+            self.assertEqual([call.args for call in service.call_args_list],
+                             [('stop',c.units[0]), ('stop',c.units[1])])
+            self.assertEqual(drain.call_args.args[:2], (c.db, deploy.handoff_safe))
+            c.restore.assert_called_once_with()
+
     def test_qq_cannot_be_a_migration_target(self):
         with patch.object(recovery, 'postgres') as execute:
             for db, socket in [('qqbot','/var/run/postgresql'), ('candidate','/tmp')]:
@@ -105,7 +222,8 @@ class Safety(unittest.TestCase):
     def test_recover_a_half_switched_backend_without_reverting_data(self):
         c = deploy.Release(self.label, self.pin, 'production')
         self.started(c)
-        c.material = c.check_bindings = c.verify = Mock()
+        c.material = c.check_bindings = Mock()
+        c.verify = Mock()
         c.start = Mock()
         app = self.root / 'app'
         html = self.root / 'web'
@@ -117,7 +235,11 @@ class Safety(unittest.TestCase):
         html.symlink_to(deploy.OLD_STATIC['production'])
         with patch.object(deploy, 'APP', app), patch.dict(deploy.STATIC, {'production':html}), \
                 patch.object(deploy, 'query', return_value='t'), patch.object(deploy, 'pid', return_value=5), \
-                patch.object(deploy, 'stopped', return_value=True), patch.object(deploy, 'pause'):
+                patch.object(deploy, 'stopped', return_value=True), patch.object(deploy, 'service'), \
+                patch.object(deploy, 'drain', create=True), patch.object(deploy, 'pause'), \
+                patch.object(deploy, 'show', return_value='0'):
+            c.run('check-recovery')
+            c.verify.assert_not_called()
             c.run('rollback')
             self.assertEqual(app.resolve(), c.paths['compat'])
             self.assertEqual(html.resolve(), deploy.OLD_STATIC['production'])
