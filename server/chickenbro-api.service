@@ -26,7 +26,9 @@ Environment=WOW_CODEX_JOBS_DIR=/var/lib/chickenbro/codex-jobs
 Environment=WOW_CODEX_SANDBOX=read-only
 Environment=WOW_CODEX_PROFILE=chickenbro-production
 Environment=WOW_CHICKENBRO_CODEX_ENABLED=1
+Environment=WOW_TEST_LOGIN_ENABLED=0
 Environment=WOW_SIMC_SUPPORTED_SPECS=all
+Environment=WOW_SIMC_COMPILER_REVISION=chickenbro-simc-compiler-v6
 Environment=HTTPS_PROXY=http://127.0.0.1:7890
 Environment=HTTP_PROXY=http://127.0.0.1:7890
 Environment=ALL_PROXY=http://127.0.0.1:7890
@@ -35,6 +37,7 @@ Environment=PATH=/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/opt/chickenbro-runtime/bin/python -m uvicorn server.app.main:app --host 127.0.0.1 --port 8790
 Restart=always
 RestartSec=5
+TimeoutStopSec=540
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true

@@ -11,12 +11,15 @@ WorkingDirectory=/opt/chickenbro
 Environment=PYTHONPATH=/opt/chickenbro
 EnvironmentFile=-/etc/chickenbro-worker.env
 Environment=WOW_DATABASE_RUNTIME=postgres_only
+Environment=WOW_TEST_LOGIN_ENABLED=0
 Environment=WOW_SIMC_SUPPORTED_SPECS=all
+Environment=WOW_SIMC_COMPILER_REVISION=chickenbro-simc-compiler-v6
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 ExecStartPre=/usr/bin/rm -f -- /var/lib/chickenbro/production-worker-heartbeat.json
 ExecStart=/opt/chickenbro-runtime/bin/python -m server.app.worker.main --worker-id chickenbro-simc-worker
 Restart=always
 RestartSec=5
+TimeoutStopSec=540
 UMask=0077
 NoNewPrivileges=true
 PrivateTmp=true
