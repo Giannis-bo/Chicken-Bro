@@ -72,7 +72,11 @@ async function check() {
         assert.deepEqual(buffs, job.buffs)
         await noOverflow()
         results.push({width, height, case:job.name, abilities:abilities.length, buffs:buffs.length})
-        await page.getByRole('button', {name:'返回模拟任务', exact:true}).click()
+        stage = 'back-' + width + '-' + index
+        // The visible label has a CSS ::before arrow in the accessible name.
+        await page.locator('article[data-job-status="succeeded"]')
+          .getByRole('button', {name:/^(?:←\s*)?返回模拟任务$/u}).click()
+        await page.locator('button[data-job-id="' + job.id + '"]').waitFor()
       }
       assert.equal(writes, 0)
       assert.deepEqual(failures, [])
