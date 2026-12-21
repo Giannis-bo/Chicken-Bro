@@ -24,7 +24,8 @@ class Safety(unittest.TestCase):
         self.addCleanup(root.stop)
         parent = self.root / self.label
         parent.mkdir()
-        data = json.dumps({'label': self.label, 'tools': deploy.inventory(deploy.TOOLS)}).encode()
+        data = json.dumps({'label': self.label, 'tools': deploy.inventory(deploy.TOOLS),
+            'initial': {t: str(deploy.old(t)) for t in deploy.UNITS}}).encode()
         (parent/'pinned.json').write_bytes(data)
         self.pin = hashlib.sha256(data).hexdigest()
 
@@ -98,13 +99,67 @@ class Safety(unittest.TestCase):
             finally:
                 service.assert_not_called()
 
+    def started(self, release):
+        (release.state/'started.json').write_text(json.dumps({'pin':self.pin, 'target':release.target}))
+
+    def test_recover_a_half_switched_backend_without_reverting_data(self):
+        c = deploy.Release(self.label, self.pin, 'production')
+        self.started(c)
+        c.material = c.check_bindings = c.verify = Mock()
+        c.start = Mock()
+        app = self.root / 'app'
+        html = self.root / 'web'
+        c.backend = self.root / 'next'
+        c.backend.mkdir()
+        c.paths['compat'] = self.root / 'compat'
+        c.paths['compat'].mkdir()
+        app.symlink_to(c.backend)
+        html.symlink_to(deploy.OLD_STATIC['production'])
+        with patch.object(deploy, 'APP', app), patch.dict(deploy.STATIC, {'production':html}), \
+                patch.object(deploy, 'query', return_value='t'), patch.object(deploy, 'pid', return_value=5), \
+                patch.object(deploy, 'stopped', return_value=True), patch.object(deploy, 'pause'):
+            c.run('rollback')
+            self.assertEqual(app.resolve(), c.paths['compat'])
+            self.assertEqual(html.resolve(), deploy.OLD_STATIC['production'])
+            c.start.assert_called_once_with(False)
+            self.assertTrue((c.state/'recovered.json').exists())
+
+    def test_one_changed_override_is_recoverable_but_a_third_value_is_not(self):
+        c = deploy.Release(self.label, self.pin, 'candidate')
+        self.started(c)
+        c.material = c.check_bindings = Mock()
+        c.record['overrides'] = {u:[str(c.initial),str(c.backend)] for u in c.units}
+        drop = lambda unit: self.root / unit
+        for index,u in enumerate(c.units):
+            drop(u).write_bytes(c.override_for(u,c.backend if index else c.initial))
+        html = self.root/'web'
+        html.symlink_to(deploy.OLD_STATIC['candidate'])
+        with patch.object(deploy, 'dropin', drop), patch.dict(deploy.STATIC, {'candidate':html}):
+            c.check_recoverable()
+            drop(c.units[0]).write_text('unrelated')
+            with self.assertRaises(RuntimeError):
+                c.check_recoverable()
+            self.assertEqual(drop(c.units[1]).read_text(), str(c.backend))
+
+    def test_recovery_requires_this_pin_before_stop(self):
+        c = deploy.Release(self.label, self.pin, 'production')
+        c.material = c.check_bindings = c.check_paths = Mock()
+        (c.state/'started.json').write_text(json.dumps({'target':c.target,'pin':'x'*64}))
+        with patch.object(deploy, 'pause') as stop, self.assertRaises(RuntimeError):
+            try:
+                c.run('rollback')
+            finally:
+                stop.assert_not_called()
+
     def test_rollback_never_overwrites_unrelated_change(self):
         c = deploy.Release(self.label, self.pin, 'candidate')
         path = self.root/'override.conf'
         path.write_bytes(b'unrelated')
-        c.material = Mock()
+        self.started(c)
+        c.material = c.check_bindings = Mock()
+        c.record['overrides'] = {u:['old','new'] for u in c.units}
         c.overrides = lambda new: {path: b'new' if new else b'old'}
-        with patch.object(deploy, 'stopped',return_value=True), self.assertRaises(RuntimeError):
+        with patch.object(deploy, 'dropin', return_value=path), patch.object(deploy, 'stopped',return_value=True), self.assertRaises(RuntimeError):
             c.restore()
         self.assertEqual(path.read_bytes(), b'unrelated')
 
@@ -122,11 +177,13 @@ class Safety(unittest.TestCase):
     def test_broken_backend_does_not_block_rollback_material(self):
         c = deploy.Release(self.label, self.pin, 'production')
         c.check_bindings = Mock()
+        c.record['delivery'] = {'compat': {'base': 'valid'}}
         with patch.object(deploy, 'check_old') as previous, patch.object(
                 deploy, 'digest', return_value=deploy.CLI_HASH), patch.object(
-                deploy, 'inventory', side_effect=AssertionError('damaged release consulted')):
+                deploy, 'inventory', return_value={'base': 'valid'}) as scan:
             c.material(True)
             previous.assert_called_once_with('production')
+            scan.assert_called_once_with(c.paths['compat'])
 
 
 if __name__ == '__main__':

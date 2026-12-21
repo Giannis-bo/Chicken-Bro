@@ -38,7 +38,7 @@ class Checks(Web):
                   {self.target + 'Files': release.record['delivery'][self.target]})
         self.tag = release.record['delivery']['sourceCommit'][:8]
         cwd, env = process(release.units[0])
-        require(cwd == (old(self.target) if previous else release.backend) and database(env) == self.db
+        require(cwd == (release.previous if previous else release.backend) and database(env) == self.db
                 and env['WOW_CODEX_RUNTIME_REVISION'] == REVISION, 'wrong active release')
         sys.path.insert(0, str(cwd))
         from server.app.identity.domain import digest, new_opaque_token
@@ -133,6 +133,83 @@ class Checks(Web):
             self.api(second, who='B', expected=(404,))
         require(self.counts() == before, 'PoE2 reads changed jobs or budgets')
         print(self.target, 'both engines, async replay, two pages, owner and budgets verified', flush=True)
+
+    def browser(self):
+        data = self.fixture.data
+        fixture = {**data['sessions']['A'], 'tag':self.tag, 'prefix':self.prefix,
+                   'cookie':data['cookie'], 'csrfCookie':data['csrfCookie'],
+                   'builds':json.loads((self.storage/'builds.json').read_bytes()),
+                   'simc':json.loads((self.storage/'simc.json').read_bytes())}
+        fixture.pop('owner')
+        before = self.counts()
+        node = '/opt/chickenbro-candidates/poe2-20260918/runtime/node-v22.19.0-linux-x64/bin/node'
+        # The guest process receives only the reserved A session via a pipe.
+        script = (TOOLS/'browser_release.cjs').read_text()
+        result = subprocess.run(['/usr/sbin/runuser','-u','ubuntu','--',node,'-e',script],
+                cwd='/tmp', env={'PATH':'/usr/bin:/bin','HOME':'/home/ubuntu','LANG':'C.UTF-8'},
+                input=json.dumps(fixture).encode(), capture_output=True, timeout=720)
+        if result.returncode:
+            report = re.search(r'browser check failed ([a-zA-Z0-9_\. \-\u4e00-\u9fff]{1,120})',
+                               result.stderr.decode('utf-8','replace'))
+            raise RuntimeError(report[0] if report else 'browser startup failed')
+        rows = json.loads(result.stdout)
+        require(len(rows)==6 and self.counts() == before, 'browser changed work or quota')
+        safe_json(self.storage/'browser.json', rows)
+        print(self.target, 'verified 3 viewports and 2 trees, no submitted jobs', flush=True)
+
+    def retry_across_rollback(self, seed):
+        from concurrent.futures import ThreadPoolExecutor
+        from review_pob import source
+        require(self.target == 'candidate' and self.storage.parent.name == 'candidate-drill',
+                'compatibility exercise is only for Candidate')
+        path = self.storage.parent / 'retry.json'
+        if seed and not path.exists():
+            safe_json(path, {'import': str(uuid4()), 'keys': [str(uuid4()), str(uuid4())]})
+        receipt = json.loads(path.read_bytes())
+        before = self.counts()
+        payload = {'source':source('1_0')[0], 'title':'回退兼容 ' + self.tag, 'idempotencyKey':receipt['import']}
+        request = self.api('/poe2/build-imports', payload)
+        self.api('/poe2/build-imports/' + request['id'], who='B', expected=(404,))
+        if not seed:
+            require(request['id'] == receipt['requestId'] and request['status'] == 'succeeded',
+                    'import not replayed immediately')
+        for _ in range(120):
+            task = self.api('/poe2/build-imports/' + request['id'])
+            if task['status'] not in ('queued','running'):
+                break
+            time.sleep(1)
+        require(task['status'] == 'succeeded', 'compatibility build unavailable')
+        bid = task['build']['id']
+        baseline = self.api('/poe2/builds/' + bid)['baselineJobId']
+        require(baseline, 'missing compatibility baseline')
+
+        def submit(key):
+            return self.api('/poe2/jobs', {'buildId':bid, 'changes':{'level':85}, 'idempotencyKey':key})
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            pair = list(pool.map(submit, receipt['keys']))
+        jid = pair[0]['id']
+        require(pair[1]['id'] == jid, 'replay created a duplicate job')
+        for _ in range(140):
+            job = self.api('/poe2/jobs/' + jid)
+            if job['status'] not in ('queued','running'):
+                break
+            time.sleep(1)
+        require(job['status'] == 'succeeded' and job['result']['summary']['level'] == 85,
+                'compatibility calculation failed')
+        with self.connect() as c:
+            aliases = c.execute("""SELECT count(*) FROM poe2.job_replays WHERE user_id=%s
+                                 AND request_key=ANY(%s) AND job_id=%s""",
+                                (self.owner, receipt['keys'], jid)).fetchone()[0]
+        require(aliases == 1, 'expected one primary and one alias')
+        fingerprints = {'requestId':task['id'], 'buildId':bid, 'baseline':baseline, 'job':jid,
+                        'output':job['result']['outputSha256']}
+        if seed:
+            safe_json(path, {**receipt, **fingerprints})
+        else:
+            require(all(receipt[k] == v for k,v in fingerprints.items()) and self.counts() == before,
+                    'rollback replay changed outcomes or budget')
+        print(self.target, 'compatibility', 'seed' if seed else 'replay', 'import=1 jobs=2 alias=1', flush=True)
 
     def roundtrip(self):
         from concurrent.futures import ThreadPoolExecutor
@@ -313,7 +390,7 @@ def observe(release):
                     r'Traceback \(most recent call last\)|ERROR:|HTTP/[0-9.]+[" ]+5\d\d\b', msg):
                 failures += 1
     record = {'target': release.target, 'samples': len(delays), 'durationSeconds': round(elapsed, 2),
-              'maxLatencyMs': max(delays), 'errorsSinceStart': failures, 'observedAt': now().isoformat()}
+              'maxLatencyMs': max(delays), 'latencyMs':delays, 'errorsSinceStart': failures, 'observedAt': now().isoformat()}
     safe_json(release.state/'observation.json', record)
     print(json.dumps(record), flush=True)
     require(failures == 0, 'service errors need review')
@@ -331,7 +408,7 @@ def check(action, *args):
         elif action == 'guidance':
             guidance(release)
         else:
-            require(action in ('previous','static','simc','poe2','roundtrip','chat-wow','chat-poe2'), 'invalid action')
+            require(action in ('previous','seed','static','browser','simc','poe2','roundtrip','chat-wow','chat-poe2'), 'invalid action')
             w = Checks(release, previous=prev)
             if action in ('static','previous'):
                 w.static()
@@ -341,7 +418,13 @@ def check(action, *args):
                     if action == 'previous':
                         for path in ('/chat/conversations', '/simc/jobs?view=workbench', '/poe2/builds'):
                             require(isinstance(w.api(path)['items'], list), 'compatibility check failed')
+                        if release.state.name == 'candidate-drill':
+                            w.retry_across_rollback(False)
                         print(w.target, 'previous app history and authentication verified')
+                    elif action == 'browser':
+                        w.browser()
+                    elif action == 'seed':
+                        w.retry_across_rollback(True)
                     elif action == 'roundtrip':
                         w.roundtrip()
                     elif action == 'simc':

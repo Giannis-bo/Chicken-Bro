@@ -43,6 +43,7 @@ def old(target):
 
 def destinations(label):
     return {'web': Path('/opt/chickenbro-releases') / label,
+            'compat': Path('/opt/chickenbro-releases') / (label + '-compat'),
             'qqbot': Path('/opt/chickenbro-qq-official-releases') / label,
             **{key: Path('/var/www/chickenbro-web/releases') / (label + '-' + key) for key in PORT}}
 
@@ -131,13 +132,21 @@ def check_pair(target, backend, static=None, *, since=None, fresh=False):
                 for lane in ('chat','simc','poe2','poe2_import')), 'worker lane unavailable')
 
 
-def probe():
+def probe(delivery=None):
+    initial = {}
     for target in UNITS:
         check_old(target)
-        check_pair(target, old(target), OLD_STATIC.get(target))
+        previous, _ = process(UNITS[target][0])
+        if previous != old(target):
+            require(target in PORT and delivery and previous.parent == OLD_WEB.parent
+                    and re.fullmatch(r'arch-20261221-[a-f0-9]{16}(?:-[a-z0-9]{1,3})?-compat', previous.name)
+                    and inventory(previous) == delivery['compat'], 'unexpected serving release')
+        initial[target] = str(previous)
+        check_pair(target, previous, OLD_STATIC.get(target))
         require(config(target), 'no config binding')
         print(target, 'verified serving source, process, environment and release', 'idle', idle(DB[target]))
     require(show('chickenbro-simc-runtime-update', 'ActiveState') == 'inactive', 'engine updater active')
+    return initial
 
 
 def prepare(source, delivery_pin, attempt=''):
@@ -148,7 +157,7 @@ def prepare(source, delivery_pin, attempt=''):
     label = 'arch-20261221-' + delivery_pin[:16] + ('-' + attempt if attempt else '')
     folders = destinations(label)
     state = ROOT / label
-    probe()
+    initial = probe(delivery)
     ROOT.mkdir(mode=0o700, exist_ok=True)
     require(ROOT.resolve() == ROOT and ROOT.stat().st_uid == 0 and ROOT.stat().st_mode & 0o077 == 0,
             'invalid private storage')
@@ -170,20 +179,20 @@ def prepare(source, delivery_pin, attempt=''):
             if path.is_dir():
                 path.chmod(0o755)
         require(inventory(dst) == expected, 'copy mismatch')
-    print('staged four verified directories', label, flush=True)
+    print('staged five verified directories', label, flush=True)
     before = {target: config(target) for target in UNITS}
     overrides = {}
     for target in ('candidate', 'qqbot'):
         for unit in UNITS[target]:
             raw = dropin(unit).read_text()
             count = 2 if target == 'candidate' else 1
-            require(raw.count(str(old(target))) == count and 'WorkingDirectory=' + str(old(target)) in raw,
+            require(raw.count(initial[target]) == count and 'WorkingDirectory=' + initial[target] in raw,
                     'unexpected override')
-            overrides[unit] = [raw, raw.replace(str(old(target)), str(folders['web' if target == 'candidate' else 'qqbot']))]
+            overrides[unit] = [raw, raw.replace(initial[target], str(folders['web' if target == 'candidate' else 'qqbot']))]
             atomic(state / (unit + '.before'), raw.encode())
     backups = recovery(state / 'recovery', folders['web'], label)
     record = {'label':label, 'delivery':delivery, 'deliveryPin':delivery_pin, 'bindings':before, 'overrides':overrides,
-              'tools':inventory(TOOLS), 'backups':backups}
+              'tools':inventory(TOOLS), 'backups':backups, 'initial':initial}
     require(before == {t: config(t) for t in UNITS}, 'configuration changed while preparing')
     path = state / 'pinned.json'
     atomic(path, json.dumps(record, sort_keys=True).encode())
@@ -210,6 +219,27 @@ class Release:
             require(not (self.root / target / 'started.json').exists(), 'cannot drill after release')
         self.state.mkdir(mode=0o700, exist_ok=True)
         self.pairs = {self.db: self.units}
+        self.initial = Path(self.record['initial'][target])
+        self.previous = self.initial
+        records = [self.state / 'recovered.json']
+        if target == 'candidate' and mode == 'release':
+            records.insert(0, self.root / 'candidate-drill' / 'recovered.json')
+        for path in records:
+            if path.exists():
+                prior = json.loads(path.read_bytes())
+                require(prior['pin'] == pin and Path(prior['backend']) in self.allowed_previous(),
+                        'previous recovery not bound')
+                self.previous = Path(prior['backend'])
+
+    def allowed_previous(self):
+        return {self.initial, self.paths['compat']} if self.target in PORT else {self.initial}
+
+    def override_for(self, unit, backend):
+        prior, after = self.record['overrides'][unit]
+        if backend == self.backend:
+            return after.encode()
+        require(backend in self.allowed_previous(), 'unknown override destination')
+        return prior.replace(str(self.initial), str(backend)).encode()
 
     def check_bindings(self):
         require(self.record['bindings'][self.target] == config(self.target), 'runtime binding drift')
@@ -218,12 +248,13 @@ class Release:
     def overrides(self, new):
         if self.target == 'production':
             return {}
-        return {dropin(unit): self.record['overrides'][unit][int(new)].encode() for unit in self.units}
+        backend = self.backend if new else self.previous
+        return {dropin(unit): self.override_for(unit, backend) for unit in self.units}
 
     def links(self, new):
         result = {}
         if self.target == 'production':
-            result[APP] = self.backend if new else OLD_WEB
+            result[APP] = self.backend if new else self.previous
         if self.target in PORT:
             result[STATIC[self.target]] = self.static if new else OLD_STATIC[self.target]
         return result
@@ -239,6 +270,10 @@ class Release:
         self.check_bindings()
         require(digest(CLI / 'bin/codex') == CLI_HASH, 'model runtime drift')
         check_old(self.target)
+        if self.target in PORT:
+            for folder in self.allowed_previous() - {OLD_WEB}:
+                require(folder.resolve() == folder and inventory(folder) == self.record['delivery']['compat'],
+                        'rollback package changed')
         if not rollback:
             for k in {self.key, self.target}:
                 require(self.paths[k].resolve() == self.paths[k] and
@@ -256,7 +291,7 @@ class Release:
             mark = json.loads((self.state/'activated.json').read_bytes())
             require(mark['pin'] == self.pin and mark['pids'] == [pid(u) for u in self.units],
                     'active identity changed since cutover')
-        check_pair(self.target, self.backend if new else old(self.target),
+        check_pair(self.target, self.backend if new else self.previous,
                    self.static if new else OLD_STATIC.get(self.target),
                    since=mark['since'] if new else None, fresh=new)
 
@@ -266,7 +301,7 @@ class Release:
             for path, body in self.overrides(new).items():
                 require(not path.is_symlink() and path.read_bytes() == body, 'unexpected unit before start')
             if self.target == 'production':
-                require(APP.resolve() == (self.backend if new else OLD_WEB), 'unexpected backend before start')
+                require(APP.resolve() == (self.backend if new else self.previous), 'unexpected backend before start')
             if self.target == 'qqbot':
                 check_channel()
         validate()
@@ -281,27 +316,59 @@ class Release:
             ready_official(started)
         return started
 
+    def check_recoverable(self):
+        self.check_bindings()
+        mark = self.state / 'started.json'
+        require(mark.is_file() and not mark.is_symlink(), 'missing release attempt')
+        bind = json.loads(mark.read_bytes())
+        require(bind.get('pin') == self.pin and bind.get('target') == self.target,
+                'different release or target')
+        require(not (self.state / 'recovered.json').exists(), 'rollback already completed')
+        # Validate *every* destination before stopping services or rewriting the
+        # first file. A crash may leave any subset pointing at this release.
+        if self.target != 'production':
+            for unit in self.units:
+                path = dropin(unit)
+                valid = [self.override_for(unit, p) for p in self.allowed_previous() | {self.backend}]
+                require(not path.is_symlink() and path.read_bytes() in valid, 'unrelated override')
+        for path, expected in self.links(True).items():
+            allowed = self.allowed_previous() if path == APP else {OLD_STATIC[self.target]}
+            require(path.is_symlink() and Path(os.readlink(path)) in allowed | {expected}, 'unrelated pointer')
+
     def restore(self):
         self.material(True)
+        self.check_recoverable()
         require(stopped(self.pairs, idle), 'recovery requires stopped, drained consumers')
-        for path, previous in self.overrides(False).items():
+        if self.target in PORT:
+            migrated = query(self.db, """SELECT EXISTS (SELECT 1 FROM ops.schema_migrations
+                       WHERE id='0022_poe2_worker_reliability')""")
+            require(migrated in ('t','f'), 'unknown schema state')
+            if migrated == 't':
+                self.previous = self.paths['compat']
+        for unit in self.units if self.target != 'production' else ():
+            path = dropin(unit)
+            previous = self.override_for(unit, self.previous)
             current = path.read_bytes()
-            require(not path.is_symlink() and current in (previous, self.overrides(True)[path]), 'override replaced')
+            valid = [self.override_for(unit, p) for p in self.allowed_previous() | {self.backend}]
+            require(not path.is_symlink() and current in valid, 'override replaced')
             if current != previous:
                 atomic(path, previous, 0o644)
         for path, previous in self.links(False).items():
-            if Path(os.readlink(path)) != previous:
-                point(path, self.links(True)[path], previous)
+            current = Path(os.readlink(path))
+            if current != previous:
+                require(current == self.links(True)[path] or
+                        (path == APP and current in self.allowed_previous()), 'unexpected live pointer')
+                point(path, current, previous)
         self.check_paths(False)
         self.start(False)
         self.verify(False)
-        atomic(self.state/'recovered.json', json.dumps({'pin':self.pin,'at':time.time()}).encode())
-        print(self.target, 'previous applications restored, additive migrations retained', flush=True)
+        atomic(self.state/'recovered.json', json.dumps({'pin':self.pin, 'at':time.time(),
+                                                      'backend':str(self.previous)}).encode())
+        print(self.target, 'application recovery verified, additive migrations retained', flush=True)
 
     def forward(self):
         self.check_paths(False)
         require(stopped(self.pairs, idle), 'unexpected work before mutation')
-        atomic(self.state/'started.json', json.dumps({'pin':self.pin,'at':time.time()}).encode())
         self.material(False)
         if self.target != 'qqbot':
             applied = migrate(self.target, self.backend)
@@ -311,7 +378,7 @@ class Release:
             require(path.read_bytes() == self.overrides(False)[path], 'unexpected unit change')
             atomic(path, body, 0o644)
         if self.target == 'production':
-            point(APP, OLD_WEB, self.backend)
+            point(APP, self.previous, self.backend)
         started = self.start(True)
         if self.target in PORT:
             point(STATIC[self.target], OLD_STATIC[self.target], self.static)
@@ -328,9 +395,8 @@ class Release:
         require(action in ('preflight', 'apply', 'rollback', 'check-recovery'), 'invalid action')
         rolling = action in ('rollback','check-recovery')
         self.material(rolling)
-        self.check_paths(rolling)
         if rolling:
-            require((self.state/'started.json').is_file(), 'not activated by this release')
+            self.check_recoverable()
             if action == 'check-recovery':
                 self.verify(True)
                 print(self.target, 'recovery paths, tools, database and configuration bound')
@@ -351,7 +417,7 @@ class Release:
         other = {u: pid(u) for target in UNITS if target != self.target for u in UNITS[target]}
 
         def stop():
-            self.check_bindings()
+            self.check_recoverable()
             return pause(self.pairs, idle, before_start=self.check_bindings)
 
         def safe():
@@ -363,6 +429,10 @@ class Release:
             fence(stop, safe)
             self.restore()
         else:
+            # Persist the attempt before ingress can stop. Even an interrupted
+            # first pause now has a pinned recovery path.
+            atomic(self.state/'started.json', json.dumps({'pin':self.pin, 'target':self.target,
+                                                        'at':time.time()}).encode())
             transition(stop, safe, self.forward, self.restore)
         require(other == {u: pid(u) for u in other}, 'unrelated service changed')
 

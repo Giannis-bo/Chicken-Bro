@@ -79,6 +79,39 @@ def smoke(folder, suite):
                    cwd="/", check=True)
 
 
+def compatibility(target, web):
+    # Keep the last verified Web implementation and old H5, but never hand a
+    # migrated DB back to code unaware of asynchronous requests and replay keys.
+    original = Path('/opt/chickenbro-releases/review-20261218-baa9feeb576e7cf2')
+    manifest = BASE / 'artifacts/verification/2026-12-18-game-review/web-runtime-v6.sha256'
+    require(sha(manifest) == 'a9db2934370143eb3021270c5d68a391fc71b5ecb5760c8632ea532ad1e2ff1d',
+            'previous runtime manifest changed')
+    old = {line[66:]: line[:64] for line in manifest.read_text().splitlines()}
+    current = ('server/app/poe2/', 'server/migrations/product/', 'server/app/api/routes/poe2.py',
+               'server/app/api/dependencies.py', 'server/app/main.py', 'server/app/platform/config.py',
+               'server/app/integrations/source_http.py', 'server/chickenbro_native_mcp.py')
+    folder = target / 'compat'
+    wanted = {}
+    for relative, sha256 in web.items():
+        if relative in ('server/app/worker/monitor.py', 'server/app/integrations/wcl_graphql.py'):
+            continue
+        src = target / 'web' / relative
+        if not relative.startswith(current) and relative in old:
+            src = original / relative
+            sha256 = old[relative]
+        dst = folder / relative
+        require(src.resolve() == src and sha(src) == sha256, 'unexpected rollback input: '+relative)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
+        wanted[relative] = sha256
+    require(wanted['server/app/worker/main.py'] == old['server/app/worker/main.py']
+            and wanted['server/app/poe2/repository.py'] == web['server/app/poe2/repository.py'],
+            'rollback boundaries changed')
+    smoke(folder, 'web')
+    require(inventory(folder) == wanted, 'rollback copy mismatch')
+    return wanted
+
+
 def main(name, build):
     require(re.fullmatch(r"[a-z0-9-]+", name) and re.fullmatch(r"[a-z0-9-]+", build), "invalid label")
     require(not git("status", "--porcelain", "--untracked-files=all"), "dirty source")
@@ -100,6 +133,7 @@ def main(name, build):
         smoke(folder, suite)
         require(inventory(folder) == wanted, "runtime differs from clean checkout")
         meta[suite] = wanted
+    meta['compat'] = compatibility(target, meta['web'])
     for suite in ("candidate", "production"):
         source = BASE / "apps/mini-taro/dist" / f"{suite}-{build}"
         manifest = BASE.parent / "evidence" / f"web-{suite}-{build}.sha256"

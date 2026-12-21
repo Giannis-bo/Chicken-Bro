@@ -36,7 +36,19 @@ with psycopg.connect(dbname=db, host=host, port=port) as con:
         row = con.execute(f"SELECT count(*),md5(coalesce(string_agg(h,'' ORDER BY h),'')) "
                           f"FROM (SELECT md5(to_jsonb(t)::text) AS h FROM {name} t) s").fetchone()
         state.append((name, *row))
-    print(json.dumps([len(names),hashlib.sha256(json.dumps(state).encode()).hexdigest()]), flush=True)
+    # Verify the application role's effective grants too. A data-only match
+    # would miss an unusable restore after a retry on an already migrated DB.
+    access = list(con.execute('''SELECT schemaname, tablename,
+        has_schema_privilege('wow_app', schemaname, 'USAGE'),
+        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'SELECT'),
+        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'INSERT'),
+        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'UPDATE'),
+        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'DELETE')
+        FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY 1,2'''))
+    installed = con.execute("SELECT EXISTS(SELECT 1 FROM ops.schema_migrations WHERE id=%s)",
+                            ('0022_poe2_worker_reliability',)).fetchone()[0]
+    print(json.dumps([len(names),hashlib.sha256(json.dumps([state,access]).encode()).hexdigest(),
+                      installed]), flush=True)
     if mode == 'dump':
         anchor = con.execute('SELECT pg_export_snapshot()').fetchone()[0]
         subprocess.run(['/usr/lib/postgresql/16/bin/pg_dump','-h',host,'-p',port,'-d',db,
@@ -68,9 +80,18 @@ with psycopg.connect(dbname=db,host=host,port=port,autocommit=True) as con, con.
     applied = apply_product_migrations(con,directory)
     assert applied == (() if migration in done else (migration,))
     assert apply_product_migrations(con,directory) == ()
-    assert con.execute("SELECT has_table_privilege('wow_app','poe2.job_replays','INSERT') AND "
+    assert con.execute("SELECT has_schema_privilege('wow_app','poe2','USAGE') AND "
+        "has_table_privilege('wow_app','poe2.job_replays','SELECT') AND "
+        "has_table_privilege('wow_app','poe2.job_replays','INSERT') AND "
+        "has_table_privilege('wow_app','poe2.build_import_requests','SELECT') AND "
+        "has_table_privilege('wow_app','poe2.build_import_requests','INSERT') AND "
         "has_table_privilege('wow_app','poe2.build_import_requests','UPDATE')").fetchone()[0]
+    con.execute("SET LOCAL ROLE wow_app")
     con.execute("SELECT retry_at FROM poe2.jobs LIMIT 0")
+    con.execute("SELECT user_id,request_key,request_hash,job_id FROM poe2.job_replays LIMIT 0")
+    con.execute("SELECT id,user_id,request_key,request_hash,build_id,status,payload,attempt_count,claim_id,"
+                "lease_expires_at,retry_at,public_error_code,created_at "
+                "FROM poe2.build_import_requests LIMIT 0")
     print(len(applied))
 """
 
@@ -120,17 +141,20 @@ def recovery(folder, backend, label):
             atomic(path, dump)
             require(digest(path) == hashlib.sha256(dump).hexdigest(), 'backup changed')
             postgres(BIN / 'createdb', *endpoint, database)
-            postgres(BIN / 'pg_restore', *endpoint, '-d', database, '--no-owner', '--no-acl',
+            postgres(BIN / 'pg_restore', *endpoint, '-d', database, '--no-owner',
                      '--single-transaction', data=path.read_bytes())
             after = postgres(RUNTIME, '-I', '-B', '-c', SNAPSHOT, database, pgroot, PORT, 'restored')
             require(json.loads(after) == json.loads(before), 'logical recovery mismatch for ' + target)
-            tables, fingerprint = json.loads(after)
+            tables, fingerprint, installed = json.loads(after)
             applied = 0
             if target != 'qqbot':
                 applied = migrate(target, backend, socket=pgroot, port=PORT)
-                require(applied == 1, 'expected exactly one new Web migration in restored DB')
+                require(applied == (0 if installed else 1), 'restored migration state mismatch')
+                require(migrate(target, backend, socket=pgroot, port=PORT) == 0, 'migration not idempotent')
+            else:
+                require(not installed, 'unexpected product migration in official database')
             record[target] = {'tables': tables, 'contentDigest': fingerprint, 'sha256': digest(path),
-                              'verified': True, 'migrations': applied}
+                              'verified': True, 'installedBefore': installed, 'migrations': applied}
             print(target, 'verified tables', tables, 'migration count', applied, flush=True)
     finally:
         postgres(BIN / 'pg_ctl', '-D', pgroot, '-m', 'fast', '-w', 'stop')

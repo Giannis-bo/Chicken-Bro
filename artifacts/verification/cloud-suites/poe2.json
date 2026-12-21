@@ -24,12 +24,12 @@
     "tests/app_poe2_wegame_source_test.py",
     "tests/app_poe2_worker_live_test.py"
   ],
-  "completedAt": "2026-12-21T04:36:28.156380+00:00",
+  "completedAt": "2026-12-21T05:10:54.886389+00:00",
   "environment": "cloud-isolated-poe2",
   "errors": 0,
   "failures": 0,
   "files": 191,
-  "logSha256": "95f8fb89a4d4842509d9321974d65dab1beaf6dccbf9bc7c7773403485e83eda",
+  "logSha256": "ab4aae1a3c5b0a174881f7132e0b6ced9669ddbbc341a65db6e24c390eaaa4fe",
   "modules": [
     "tests/app_poe2_application_test.py",
     "tests/app_poe2_character_bridge_live_test.py",
@@ -51,11 +51,11 @@
     "tests/app_poe2_wegame_source_test.py",
     "tests/app_poe2_worker_live_test.py"
   ],
-  "passed": 134,
+  "passed": 141,
   "skipped": [],
-  "sourceSha256": "96cd745bdef6c1a22970342d90c9609ce793a3e958134b11bd08021755c2e39a",
+  "sourceSha256": "bfd90796c5f78c07af49acabf959168b5ae1972ab03182fdc9f4363b96c8f33a",
   "status": "passed",
   "suite": "poe2",
-  "testedCommit": "bd67cea9d7f585ea7e75e580c6c920d28a15133a",
+  "testedCommit": "f28b510fda63b38803adbd185b7388567cc94958",
   "version": 1
 }
