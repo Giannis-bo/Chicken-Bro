@@ -407,11 +407,28 @@ class PostgresSimulationRepository:
     @contextmanager
     def _leased_cursor(connection, job_id, worker_id, attempt_number):
         with connection.cursor() as cursor:
-            require_current_lease(cursor, job_id, worker_id, attempt_number)
+            deadline = require_current_lease(cursor, job_id, worker_id, attempt_number)
             yield cursor
-            # The job, attempt or result write can block after acquiring the queue lock.
-            # Expiry during that wait must roll back all domain writes.
-            require_current_lease(cursor, job_id, worker_id, attempt_number)
+            # The queue row remains locked. A normal terminal result, including a
+            # domain failure, must be visible in the same commit as its command.
+            # Non-terminal attempts still use the Worker's retry policy.
+            cursor.execute("""
+                UPDATE ops.job_queue q SET
+                    status = CASE WHEN j.status = 'succeeded' THEN 'succeeded' ELSE 'failed' END,
+                    public_error_code = CASE WHEN j.status = 'cancelled' THEN 'SIMC_CANCELLED'
+                                             ELSE j.public_error_code END,
+                    lease_owner = '', lease_expires_at = NULL, heartbeat_at = NULL,
+                    updated_at = clock_timestamp()
+                FROM simc.simulation_jobs j
+                WHERE q.id = %s AND j.id = q.id AND j.status IN ('succeeded','failed','cancelled')
+                  AND q.domain = 'simc' AND q.command_type = 'run_simulation'
+                  AND (q.aggregate_id IS NULL OR q.aggregate_id = j.id)
+            """, (job_id,))
+            # Expiry during a later lock wait must roll back every write, even
+            # after the conditional UPDATE has cleared the old deadline.
+            cursor.execute("SELECT clock_timestamp() < %s AS valid", (deadline,))
+            if not _row_value(cursor.fetchone(), 'valid', 0):
+                raise LostLeaseError("simulation lease expired during persistence")
 
     def begin_job_attempt(
         self,

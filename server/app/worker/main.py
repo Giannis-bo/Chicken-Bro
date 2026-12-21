@@ -80,6 +80,9 @@ class Worker:
             return True
 
         handler_error, heartbeat_error = self._run_handler_with_heartbeat(handler, lease)
+        if handler_error is None and self.handlers.settles_lease(lease.domain, lease.command_type):
+            # A heartbeat racing the successful transaction can already see a closed claim.
+            return True
         if heartbeat_error is not None:
             LOGGER.warning(
                 "v2 worker lost or could not renew its lease",
@@ -195,7 +198,7 @@ def build_worker(*, worker_id: str, lease_seconds: int, settings: AppSettings | 
         result_parser=SimulationResultParser(),
     )
     handlers = HandlerRegistry()
-    handlers.register("simc", "run_simulation", simulation_worker.handle)
+    handlers.register("simc", "run_simulation", simulation_worker.handle, settles_lease=True)
     heartbeat_writer = WorkerHeartbeatWriter(
         path=settings.worker_heartbeat_path,
         environment=settings.environment,

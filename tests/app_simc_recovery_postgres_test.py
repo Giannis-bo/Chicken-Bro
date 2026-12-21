@@ -63,7 +63,7 @@ class SimcRecoveryPostgresTest(unittest.TestCase):
             compiler=SimcProfileCompiler(capabilities=caps), readiness_validator=SimcReadinessValidator(),
             runtime_capabilities=caps, result_parser=SimulationResultParser())
         self.worker.handlers = HandlerRegistry()
-        self.worker.handlers.register("simc", "run_simulation", self.simc.handle)
+        self.worker.handlers.register("simc", "run_simulation", self.simc.handle, settles_lease=True)
 
     def close_fixture(self):
         self.mark_queue_failed()
@@ -187,12 +187,30 @@ class SimcRecoveryPostgresTest(unittest.TestCase):
                                             now=datetime.now(timezone.utc))
         self.assertEqual(self.state(), ("running", "queued", "", 0, 0))
 
+    def test_handler_terminal_commit_needs_no_second_ack(self):
+        with patch.object(self.queue, "succeed", side_effect=AssertionError("second ACK")):
+            self.assertTrue(self.worker.run_once())
+        self.assertEqual(self.state(), ("succeeded", "succeeded", "", 0, 1))
+
+    def test_terminal_business_failure_settles_queue_before_handler_returns(self):
+        claim = self.claim()
+        job, attempt_id = self.repo.begin_job_attempt(claim.id, worker_id="same-worker",
+            attempt_number=claim.attempt, now=datetime.now(timezone.utc))
+        self.repo.complete_job_failure(job, attempt_id, worker_id="same-worker", attempt_number=claim.attempt,
+            status=SimulationJobStatus.FAILED, error_code="SIMC_INVALID_RESULT", return_code=1,
+            finished_at=datetime.now(timezone.utc))
+        self.assertEqual(self.state(), ("failed", "failed", "SIMC_INVALID_RESULT", 0, 0))
+        with self.assertRaises(LostLeaseError):
+            self.queue.succeed(claim.id, worker_id="same-worker", attempt=claim.attempt)
+
     def test_terminal_failure_after_committed_result_does_not_downgrade_it(self):
         claim = self.claim()
         self.assertEqual(self.simc.handle(claim), SimulationJobStatus.SUCCEEDED)
-        self.queue.fail(claim.id, worker_id="same-worker", attempt=claim.attempt,
-                        error_code="ACK_FAILED", retryable=False)
-        self.assertEqual(self.state()[1:], ("succeeded", "", 0, 1))
+        self.assertEqual(self.state(), ("succeeded", "succeeded", "", 0, 1))
+        with self.assertRaises(LostLeaseError):
+            self.queue.fail(claim.id, worker_id="same-worker", attempt=claim.attempt,
+                            error_code="ACK_FAILED", retryable=False)
+        self.assertEqual(self.state(), ("succeeded", "succeeded", "", 0, 1))
         self.assertEqual(self.repo.reconcile_failed_jobs(), 0)
 
     def test_superseded_same_name_domain_attempt_cannot_downgrade_new_result(self):
@@ -206,7 +224,8 @@ class SimcRecoveryPostgresTest(unittest.TestCase):
             self.repo.complete_job_failure(job, attempt_id, worker_id="same-worker", attempt_number=first.attempt,
                 status=SimulationJobStatus.FAILED, error_code="LATE", return_code=1,
                 finished_at=datetime.now(timezone.utc))
-        self.queue.succeed(job.id, worker_id="same-worker", attempt=replacement.attempt)
+        with self.assertRaises(LostLeaseError):
+            self.queue.succeed(job.id, worker_id="same-worker", attempt=replacement.attempt)
         self.assertEqual(self.state(), ("succeeded", "succeeded", "", 0, 1))
         self.assertEqual(self.repo.get_job(job.user_id, job.id).status, SimulationJobStatus.SUCCEEDED)
 

@@ -2,6 +2,7 @@ import json
 import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -60,10 +61,13 @@ _LOCK_CLAIM = """
 _LIVE_CLAIM = "SELECT id FROM locked_claim WHERE lease_expires_at > clock_timestamp()"
 
 
-def require_current_lease(cursor: Any, job_id: UUID, worker_id: str, attempt: int) -> None:
-    cursor.execute(_LOCK_CLAIM + _LIVE_CLAIM, (job_id, worker_id, attempt))
-    if cursor.fetchone() is None:
+def require_current_lease(cursor: Any, job_id: UUID, worker_id: str, attempt: int) -> datetime:
+    cursor.execute(_LOCK_CLAIM + "SELECT lease_expires_at FROM locked_claim WHERE lease_expires_at > clock_timestamp()",
+                   (job_id, worker_id, attempt))
+    claim = cursor.fetchone()
+    if claim is None:
         raise LostLeaseError("job lease is no longer owned by this worker")
+    return _row_value(claim, "lease_expires_at", 0)
 
 
 _CLAIM_SQL = """

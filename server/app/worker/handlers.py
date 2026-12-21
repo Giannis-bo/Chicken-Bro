@@ -4,7 +4,7 @@ from collections.abc import Callable
 from server.app.worker.leases import JobLease
 
 
-JobHandler = Callable[[JobLease], None]
+JobHandler = Callable[[JobLease], object]
 
 
 class UnknownJobHandler(LookupError):
@@ -23,12 +23,18 @@ class RetryableJobError(RuntimeError):
 class HandlerRegistry:
     def __init__(self):
         self._handlers: dict[tuple[str, str], JobHandler] = {}
+        self._settled_by_handler: set[tuple[str, str]] = set()
 
-    def register(self, domain: str, command_type: str, handler: JobHandler) -> None:
+    def register(self, domain: str, command_type: str, handler: JobHandler, *, settles_lease: bool = False) -> None:
         key = (domain, command_type)
         if key in self._handlers:
             raise ValueError(f"duplicate job handler: {domain}/{command_type}")
         self._handlers[key] = handler
+        if settles_lease:
+            self._settled_by_handler.add(key)
+
+    def settles_lease(self, domain: str, command_type: str) -> bool:
+        return (domain, command_type) in self._settled_by_handler
 
     def resolve(self, domain: str, command_type: str) -> JobHandler:
         try:
