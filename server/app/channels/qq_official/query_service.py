@@ -64,13 +64,17 @@ class QueryService:
                     text = '数据查询失败，请稍后重新发送查询命令。'; failed=True; packet=None
             self.repository.finish_query(job,text,failed=failed,packet=packet)
             del self.active[future]
-        while len(self.active) < QUERY_WORKERS:
-            job = self.repository.claim_query()
+        while True:
+            # A late model holds a real worker after its DB job is done. Only
+            # take guidance for immediate local delivery when no slot is free.
+            saturated = len(self.active) >= QUERY_WORKERS
+            job = self.repository.claim_query(guidance_only=saturated)
             if not job: break
             if job['request']['kind'] == 'guidance':
                 remaining = REPLY_SECONDS - job.get('queued_seconds', 0)
-                if remaining <= 0:
-                    packet = fallback_packet('queue_deadline', job['request']['message'])
+                if saturated or remaining <= 0:
+                    reason = 'queue_deadline' if remaining <= 0 else 'busy'
+                    packet = fallback_packet(reason, job['request']['message'])
                     self.repository.finish_query(job, packet['text'], packet=packet)
                     continue
                 job['reply_by'] = self._clock() + remaining

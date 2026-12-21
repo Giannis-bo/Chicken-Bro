@@ -11,6 +11,7 @@ from package_delivery import git, inventory, require, runtime_paths, sha, smoke
 BASE_DIGEST = 'b98c825f666801c570c0b851477d1653e4dd629b2d447cb9712f295095bc7cff'
 WEB_DELTA = {
     'server/app/simulation/localization.py', 'server/app/simulation/report.py',
+    'server/app/simulation/phase_evidence.py',
     'server/app/simulation/data/localization/README.md',
     *(f'server/app/simulation/data/localization/{build}/{name}.json'
       for build in ('12.1.0.69299', '12.1.0.69814', '12.1.0.69933', '12.1.5.70391', '12.1.7.71535')

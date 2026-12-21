@@ -278,6 +278,45 @@ class DynamicGuidancePostgresTest(unittest.TestCase):
             self.assertEqual((row[0], row[2]), ('done', None))
             self.assertIn('/角色团本查询', row[1])
 
+    def test_late_model_and_long_query_cannot_hold_a_new_guidance_or_steal_regular_work(self):
+        from concurrent.futures import Future
+        from unittest.mock import Mock
+        from server.app.channels.qq_official.query_service import QueryService
+        writer = Mock()
+        service = QueryService(self.repo, None, guidance_writer=writer)
+        # The first invocation already delivered its fallback, but still holds a
+        # worker. A long-running query holds the other. Only one DB job is active.
+        self.admit(self.event(text='/角色查询 Alice 服', sender='member_A'))
+        long_job = self.repo.claim_query()
+        running, late = Future(), Future()
+        service.active.update({running: long_job, late: None})
+        event = self.event(text='我想看看朋友打钥匙的表现，有什么办法？', sender='member_B')
+        ordinary = self.event(text='/角色查询 Bob 服', sender='member_C')
+        try:
+            self.assertTrue(self.admit(event))
+            self.assertTrue(self.admit(ordinary))
+            with self.connect() as c:
+                c.execute("""UPDATE qq_channel.inbox SET received_at=now()-interval '30 seconds'
+                             WHERE bot_id=%s AND message_id=%s""", (self.bot, ordinary.message_id))
+            service.advance()
+            service.advance()
+            with self.connect() as c:
+                rows = c.execute("""SELECT i.state,q.result_packet->>'errorCode',o.content
+                    FROM qq_channel.inbox i JOIN qq_channel.official_queries q ON q.inbox_id=i.id
+                    LEFT JOIN qq_channel.outbox o ON o.inbox_id=i.id
+                    WHERE i.bot_id=%s AND i.message_id=%s""", (self.bot, event.message_id)).fetchall()
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0][:2], ('done', 'busy'))
+                self.assertIn('/角色大米查询', rows[0][2])
+                self.assertEqual(c.execute("""SELECT i.state,q.attempts FROM qq_channel.inbox i
+                    JOIN qq_channel.official_queries q ON q.inbox_id=i.id
+                    WHERE i.bot_id=%s AND i.message_id=%s""",
+                    (self.bot, ordinary.message_id)).fetchone(), ('pending', 0))
+            self.assertEqual(set(service.active), {running, late})
+            writer.reply.assert_not_called()
+        finally:
+            service.close()
+
     def test_old_queued_guidance_skips_the_model_and_keeps_user_context(self):
         from server.app.channels.qq_official.query_service import QueryService
         from unittest.mock import Mock

@@ -219,6 +219,43 @@ class SimulationLocalizationTest(unittest.TestCase):
         self.assertNotIn('reportIdentity', localized)
         self.assertEqual(stored, before)
 
+    def test_aggregate_report_and_sidecar_roundtrip_public_localization_after_sort_and_limit(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tests.app_simulation_report_test import report_fixture
+        from server.app.simulation.application import public_simulation_report, SimulationApplicationError
+        from server.app.simulation.phase_evidence import aggregate_reports, aggregate_identity
+        from server.app.simulation.report import normalize_simc_report
+        for amounts in ([1e16, 1, 1], [5] * 258):
+            with self.subTest(rows=len(amounts)):
+                reports, identities = [], []
+                for part in (0, 1):
+                    raw = report_fixture()
+                    actor = raw['sim']['players'][0]
+                    actor['stats'] = [{'name': f'fire_blast_{index}', 'id': 2136, 'type': 'damage',
+                                       'compound_amount': amount} for index, amount in enumerate(amounts)
+                                      if index % 2 == part]
+                    actor['buffs'][0]['spell'] = 2825
+                    identity = {}
+                    reports.append(normalize_simc_report(json.dumps(raw), expected_actor='Stormsample',
+                                                         identity_sink=identity))
+                    identities.append(identity)
+                phase = {'dps': {'mean': 5000, 'error95': 12}, 'iterations': 2, 'durationSeconds': 20}
+                report = aggregate_reports(reports, phase)
+                identity = aggregate_identity(identities, report)
+                stored = {'report': report, 'reportIdentity': identity}
+                view = SimpleNamespace(result=SimpleNamespace(result=stored, primary_metric_name='dps',
+                                                            primary_metric_value=5000, runtime_revision='r'))
+                with patch('server.app.simulation.localization.catalog_for_build', return_value=sample_catalog()):
+                    localized = public_simulation_report(view, localized=True)
+                self.assertEqual(localized['localization']['status'], 'complete')
+                self.assertEqual(len(localized['abilities']), min(256, len(amounts)))
+                self.assertEqual(localized['abilities'], report['abilities'])
+                self.assertAlmostEqual(sum(row['portion'] for row in localized['abilities']), 100)
+                view.result.primary_metric_value = 5001
+                with self.assertRaises(SimulationApplicationError):
+                    public_simulation_report(view, localized=True)
+
     def test_parser_keeps_private_identifiers_without_expanding_the_v1_report(self):
         from tests.app_simulation_report_test import report_fixture
         from server.app.simulation.worker import RawSimulationExecution, SimulationResultParser

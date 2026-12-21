@@ -135,6 +135,7 @@ def aggregate_phase(members, scenario, profile_sha256):
 
 def aggregate_reports(reports, phase):
     """Average measured rows; leave non-composable crit percentages unknown."""
+    from server.app.simulation.report import canonicalize_simc_report
     result=deepcopy(reports[0]);n=len(reports)
     result['metric'].update(value=phase['dps']['mean'],error=phase['dps']['error95'])
     result['statistics'].update(iterations=phase['iterations'],fightLengthSeconds=phase['durationSeconds'],elapsedSeconds=phase.get('elapsedSeconds'))
@@ -149,10 +150,11 @@ def aggregate_reports(reports, phase):
             if section=='abilities':template['critPercent']=None
             rows.append(template)
         if section=='abilities':
-            rows.sort(key=lambda r:r['amount'],reverse=True);total=sum(r['amount'] for r in rows)
-            for row in rows:row['portion']=row['amount']/total*100 if total else None
+            rows.sort(key=lambda r:r['amount'],reverse=True)
         result[section]=rows[:256]
-    return result
+    # Bind the identity to the same displayed siblings, precision and bounded
+    # percentages that public reads use, including when the union was truncated.
+    return canonicalize_simc_report(result)
 
 
 def aggregate_identity(identities, report):

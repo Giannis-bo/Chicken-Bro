@@ -93,7 +93,7 @@ class QueryRepository(OfficialRepository):
             ORDER BY i.received_at DESC,i.id DESC LIMIT 3''',(uid,)).fetchall()
         return format_status(rows)
 
-    def claim_query(self):
+    def claim_query(self, *, guidance_only=False):
         with self.connect() as c:
             cur = c.cursor()
             self._close_ineligible_queries(cur)
@@ -123,8 +123,9 @@ class QueryRepository(OfficialRepository):
                 JOIN qq_channel.official_messages m ON m.inbox_id=i.id
                 JOIN qq_channel.principals p ON p.user_id=i.user_id JOIN identity.users u ON u.id=i.user_id
                 WHERE i.bot_id=%s AND i.group_id=ANY(%s) AND p.enabled AND u.status='active'
-                AND i.state='pending' AND q.attempts<2
-                ORDER BY i.received_at,i.id LIMIT 1 FOR UPDATE OF i,q SKIP LOCKED''',(self.bot,list(self.allowed_groups))).fetchone()
+                AND i.state='pending' AND q.attempts<2 AND (NOT %s OR q.request->>'kind'='guidance')
+                ORDER BY i.received_at,i.id LIMIT 1 FOR UPDATE OF i,q SKIP LOCKED''',
+                (self.bot, list(self.allowed_groups), guidance_only)).fetchone()
             if not row: return None
             token = uuid4()
             cur.execute("UPDATE qq_channel.inbox SET state='running' WHERE id=%s",(row[0],))
