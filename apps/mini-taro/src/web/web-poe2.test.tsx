@@ -19,7 +19,7 @@ beforeEach(() => {
   sessionStorage.clear()
   api.listBuilds.mockResolvedValue(success({items: []}))
   api.getTree.mockResolvedValue({fromFallback: true, problemCode: 'POE2_TREE_UNAVAILABLE'})
-  api.listJobs.mockResolvedValue(success({items: [savedBaseline]}))
+  api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: savedBaseline.id, items: [savedBaseline]}))
   api.importBuild.mockResolvedValue(success(imported))
   container = document.createElement('div'); document.body.append(container); root = createRoot(container)
 })
@@ -182,7 +182,7 @@ it('ignores an old account import response after account change', async () => {
 it('keeps comparison focused and retains character and tree on the import step', async () => {
   api.listBuilds.mockResolvedValue(success({items: [build]}))
   const result = {stats: {Life: 100, CombinedDPS: 10}, unsupported: [], skills: [], allocatedNodes: [], effectiveConfig: {}, engineVersion: build.engineVersion, inputSha256: build.inputSha256, exportCode: 'test-code'}
-  api.listJobs.mockResolvedValue(success({items: [
+  api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: savedBaseline.id, items: [
     {id: 'candidate', buildId: build.id, status: 'succeeded', changes: {level: 91}, result},
     {id: 'baseline', buildId: build.id, status: 'succeeded', changes: {}, result},
   ]}))
@@ -204,7 +204,7 @@ it('keeps comparison focused and retains character and tree on the import step',
 it('skips quarantined jobs and mismatched results when selecting a comparison or export', async () => {
   const valid = {...savedBaseline, id: 'valid', changes: {level: 91}, result: {...baselineResult, exportCode: 'valid-only'}}
   api.listBuilds.mockResolvedValue(success({items: [build]}))
-  api.listJobs.mockResolvedValue(success({items: [
+  api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: savedBaseline.id, items: [
     {...valid, id: 'rejected', status: 'failed', errorCode: 'POE2_RESULT_BASELINE_MISMATCH', result: null},
     {...valid, id: 'foreign', result: {...baselineResult, inputSha256: 'b'.repeat(64)}},
     {...savedBaseline, id: 'different-engine', result: {...baselineResult, engineVersion: 'v0.26.0'}},
@@ -222,7 +222,7 @@ it('exports the successful candidate and requests its tree only on demand', asyn
   const changed = {id: 'changed', buildId: build.id, status: 'succeeded', changes: {level: 91},
     result: {...baselineResult, exportCode: 'changed-only', unsupported: ['Your unreserved Spirit is negative']}}
   api.listBuilds.mockResolvedValue(success({items: [build]}))
-  api.listJobs.mockResolvedValue(success({items: [changed, {...savedBaseline, result: {
+  api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: savedBaseline.id, items: [changed, {...savedBaseline, result: {
     ...baselineResult, unsupported: ['Passive points exceed level budget (all quest rewards assumed)']}}]}))
   api.compare.mockResolvedValue(success({baselineChanges: {}, candidateChanges: changed.changes, metrics: {}}))
   api.exportBuild.mockResolvedValue(success({exportCode: 'baseline-only'}))
@@ -249,7 +249,7 @@ it('recovers individual job reads without recalculating or discarding other comp
   try {
     const queued = {id: 'queued', buildId: build.id, status: 'queued', changes: {level: 90}, result: null}
     api.listBuilds.mockResolvedValue(success({items: [build]}))
-    api.listJobs.mockResolvedValue(success({items: [queued, {...savedBaseline, status: 'running', result: null}]}))
+    api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: null, items: [queued, {...savedBaseline, status: 'running', result: null}]}))
     api.getJob.mockRejectedValueOnce(new Error('network')).mockResolvedValueOnce(success(savedBaseline))
       .mockResolvedValueOnce(success({...queued, status: 'succeeded', result: baselineResult}))
     api.compare.mockResolvedValue(success({baselineChanges: {}, candidateChanges: queued.changes, metrics: {}}))
@@ -267,7 +267,7 @@ it('bounds repeated polling failures and lets the player resume the existing tas
   vi.useFakeTimers()
   try {
     api.listBuilds.mockResolvedValue(success({items: [build]}))
-    api.listJobs.mockResolvedValue(success({items: [{...savedBaseline, status: 'queued', result: null}]}))
+    api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: null, items: [{...savedBaseline, status: 'queued', result: null}]}))
     api.getJob.mockResolvedValue({fromFallback: true, problemCode: 'NETWORK'})
     await render()
     for (const delay of [2000, 4000, 8000, 60000]) await act(async () => {await vi.advanceTimersByTimeAsync(delay)})
@@ -279,19 +279,48 @@ it('bounds repeated polling failures and lets the player resume the existing tas
     expect(api.calculate).not.toHaveBeenCalled()
   } finally {vi.useRealTimers()}
 })
-it('automatically reads legacy build details and offers retry after a failed calculation', async () => {
+it('retries only the read on a lost history response', async () => {
   api.listBuilds.mockResolvedValue(success({items: [build]}))
-  api.listJobs.mockResolvedValue(success({items: []}))
+  api.listJobs.mockResolvedValueOnce({fromFallback: true, problemCode: 'NETWORK'})
+  await render()
+  expect(button('重新计算原始构筑')).toBeUndefined()
+  await click('重试读取构筑详情')
+  expect(container.querySelector('[aria-label="构筑详情"]')).not.toBeNull()
+  expect(api.calculate).not.toHaveBeenCalled()
+})
+it('never enqueues on read and offers an explicit action for missing legacy results', async () => {
+  api.listBuilds.mockResolvedValue(success({items: [build]}))
+  api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: null, items: []}))
   api.calculate.mockResolvedValue(success({id: 'job-a', buildId: build.id, status: 'failed', changes: {}, errorCode: 'POE2_ENGINE_UNAVAILABLE', result: null}))
   await render()
-  expect(api.calculate).toHaveBeenCalledWith({buildId: build.id, changes: {}, idempotencyKey: `overview:${build.id}`}, expect.anything())
-  await click('② 对比'); await click('重新读取原始构筑')
+  expect(api.calculate).not.toHaveBeenCalled()
+  await click('② 对比'); await click('重新计算原始构筑')
+  expect(api.calculate).toHaveBeenCalledWith({buildId: build.id, changes: {}, idempotencyKey: expect.any(String)}, expect.anything())
   expect(container.textContent).toContain('POE2_ENGINE_UNAVAILABLE')
   expect(container.textContent).not.toContain('计算成功')
 })
+it('restores an off-page baseline and browses 51 candidates without a job on account changes', async () => {
+  const candidates = Array.from({length: 51}, (_, index) => ({...savedBaseline, id: 'job-' + index, changes: {level: 50 + index}}))
+  api.listBuilds.mockResolvedValueOnce(success({items: [build]})).mockResolvedValueOnce(success({items: []}))
+  api.listJobs.mockResolvedValueOnce(success({items: candidates.slice(0, 50), baseline: savedBaseline,
+    baselineJobId: savedBaseline.id, nextCursor: 'job-49'}))
+    .mockResolvedValueOnce(success({items: [candidates[50], savedBaseline], nextCursor: null}))
+  api.compare.mockResolvedValue(success({baselineChanges: {}, candidateChanges: {}, metrics: {}}))
+  await render()
+  expect(container.textContent).toContain('231')
+  await click('② 对比'); await click('加载更早的方案')
+  expect(api.listJobs).toHaveBeenCalledWith(build.id, expect.anything(), 'job-49')
+  const select = container.querySelector<HTMLSelectElement>('[aria-label="历史候选方案"]')!
+  expect(select.options).toHaveLength(51)
+  await act(async () => {select.value = 'job-50'; select.dispatchEvent(new Event('change', {bubbles: true}))})
+  expect(api.compare).toHaveBeenLastCalledWith(['baseline', 'job-50'], expect.anything())
+  await render('other')
+  expect(container.textContent).not.toContain('231')
+  expect(api.calculate).not.toHaveBeenCalled()
+})
 it('maps verified Chinese gems to original engine names and blocks an unverified Chinese input', async () => {
   api.listBuilds.mockResolvedValue(success({items: [build]}))
-  api.listJobs.mockResolvedValue(success({items: [{id: 'baseline', buildId: build.id, status: 'succeeded', changes: {}, result: {...baselineResult, stats: {}, unsupported: [], skills: [], allocatedNodes: [], effectiveConfig: {}}}]}))
+  api.listJobs.mockResolvedValue(success({nextCursor: null, baselineJobId: savedBaseline.id, items: [{id: 'baseline', buildId: build.id, status: 'succeeded', changes: {}, result: {...baselineResult, stats: {}, unsupported: [], skills: [], allocatedNodes: [], effectiveConfig: {}}}]}))
   api.calculate.mockResolvedValue(success({id: 'candidate', buildId: build.id, status: 'failed', changes: {}, result: null}))
   await render(); await click('② 对比')
   const select = container.querySelector<HTMLSelectElement>('select')!

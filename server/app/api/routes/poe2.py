@@ -55,8 +55,9 @@ def list_builds(response:Response,limit:int=Query(50,ge=1,le=100),p:Principal=De
     response.headers['Cache-Control']='private, no-store'
     return _call(lambda: a.build_history(p, limit))
 @router.get('/builds/{build_id}')
-def get_build(build_id:UUID,p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
-    return _call(lambda:build_packet(a.read_build(p,build_id),include_source=True))
+def get_build(build_id:UUID,response:Response,p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
+    response.headers['Cache-Control']='private, no-store'
+    return _call(lambda:a.build_detail(p, build_id))
 @router.post('/builds/{build_id}/delete')
 def delete_build(build_id:UUID,p:Principal=Depends(require_mutating_principal),a:Poe2Application=Depends(poe2_application)):
     return _call(lambda:a.delete_build(p,build_id))
@@ -71,8 +72,11 @@ def tree(build_id:UUID,response:Response,jobId:UUID|None=None,p:Principal=Depend
 def submit(body:JobBody,p:Principal=Depends(require_mutating_principal),a:Poe2Application=Depends(poe2_application)):
     return _call(lambda:job_packet(a.submit_job(p,body.buildId,body.changes,body.idempotencyKey)))
 @router.get('/jobs')
-def list_jobs(buildId:UUID|None=None,limit:int=Query(50,ge=1,le=100),p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
-    return _call(lambda:{'items':[job_packet(x) for x in a.list_jobs(p,buildId,limit)]})
+def list_jobs(response:Response,buildId:UUID|None=None,limit:int=Query(50,ge=1,le=100),
+              cursor:str|None=Query(None,max_length=36),p:Principal=Depends(require_principal),
+              a:Poe2Application=Depends(poe2_application)):
+    response.headers['Cache-Control']='private, no-store'
+    return _call(lambda:a.job_history(p,buildId,limit,cursor))
 @router.get('/jobs/{job_id}')
 def get_job(job_id:UUID,p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
     return _call(lambda:job_packet(a.read_job(p,job_id)))

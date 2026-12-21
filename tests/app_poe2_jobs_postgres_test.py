@@ -75,6 +75,59 @@ class Poe2PostgresTests(unittest.TestCase):
         with self.assertRaises(Poe2Error):self.app.read_job(other,first.id)
         self.assertEqual([x.id for x in self.app.list_jobs(owner,b.id)],[first.id])
 
+    def test_history_paginates_51_candidates_without_recomputing_or_charging(self):
+        from unittest.mock import patch
+        owner, other = Principal(self.owner, 'web_cookie'), Principal(self.other, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        original = self.app.baseline_job(owner, build.id)
+        for index in range(51):
+            self.app.submit_job(owner, build.id, {'level': index + 10}, f'level-{index}')
+        # Make the sort key tie across pages.
+        with self.admin_connect() as db:
+            db.execute("UPDATE poe2.jobs SET created_at=now() WHERE user_id=%s AND id<>%s", (self.owner, original.id))
+        def usage():
+            with self.admin_connect() as db:
+                return db.execute("""SELECT (SELECT count(*) FROM poe2.jobs WHERE user_id=%s),
+                    (SELECT jsonb_agg(budget ORDER BY id) FROM chat.research_sessions WHERE user_id=%s),
+                    (SELECT count(*) FROM poe2.job_replays WHERE user_id=%s)""", (self.owner,)*3).fetchone()
+        before = usage()
+        with patch.object(self.app.engine, 'calculate', side_effect=AssertionError), \
+                patch.object(self.repo, 'create_job', side_effect=AssertionError):
+            for _ in range(2):
+                detail = self.app.build_detail(owner, build.id)
+                self.assertEqual(detail['baselineJobId'], str(original.id))
+                page = self.app.job_history(owner, build.id, 50)
+                self.assertEqual(len(page['items']), 50)
+                self.assertEqual(page['baseline']['id'], str(original.id))
+                self.assertEqual(page['baselineJobId'], str(original.id))
+                tail = self.app.job_history(owner, build.id, 50, page['nextCursor'])
+                self.assertEqual(len({job['id'] for job in page['items'] + tail['items']}), 52)
+                self.assertIsNone(tail['nextCursor'])
+            with self.assertRaisesRegex(Poe2Error, 'POE2_BUILD_NOT_FOUND'):
+                self.app.build_detail(other, build.id)
+            with self.assertRaisesRegex(Poe2Error, 'POE2_CURSOR_INVALID'):
+                self.app.job_history(other, None, 10, page['nextCursor'])
+            with self.assertRaisesRegex(Poe2Error, 'POE2_CURSOR_INVALID'):
+                self.app.job_history(owner, self.build().id, 10, page['nextCursor'])
+        self.assertEqual(usage(), before)
+
+    def test_corrupt_baseline_is_quarantined_and_manual_recalculation_is_possible(self):
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        original = self.app.baseline_job(owner, build.id)
+        with self.admin_connect() as db:
+            db.execute("""UPDATE poe2.jobs SET result_json=jsonb_set(result_json, '{stats,Life}', '0')
+                       WHERE id=%s""", (original.id,))
+        self.assertIsNone(self.app.build_detail(owner, build.id)['baselineJobId'])
+        page = self.app.job_history(owner, build.id, 50)
+        self.assertIsNone(page['baselineJobId'])
+        self.assertIsNone(page['items'][0]['result'])
+        self.assertEqual(page['items'][0]['status'], 'failed')
+        fresh = self.app.submit_job(owner, build.id, {}, 'manual-refresh')
+        self.assertNotEqual(fresh.id, original.id)
+        with self.assertRaisesRegex(Poe2Error, 'POE2_COMPARISON_NOT_READY'):
+            self.app.compare(owner, [original.id, fresh.id])
+
     def test_soft_delete_is_owner_scoped_and_hides_build_and_jobs(self):
         b=self.build(); owner=Principal(self.owner,'web_cookie'); other=Principal(self.other,'web_cookie')
         job=self.app.submit_job(owner,b.id,{},'delete-test')

@@ -76,7 +76,9 @@ const pollDelays = [2000, 4000, 8000]
 
 export default function WebPoe2({auth}: {auth: Auth}) {
   const [builds, setBuilds] = useState<Poe2Build[]>([])
-  const [selected, setSelected] = useState('')
+  const [selection, setSelected] = useState('')
+  const [owner, setOwner] = useState(auth)
+  const selected = owner === auth ? selection : ''
   const [deleteTarget, setDeleteTarget] = useState('')
   const [copyStatus, setCopyStatus] = useState('')
   const [jobs, setJobs] = useState<Poe2Job[]>([])
@@ -84,6 +86,11 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   const [source, setSource] = useState('')
   const [title, setTitle] = useState('')
   const [overviewLoading, setOverviewLoading] = useState(false)
+  const [readFailed, setReadFailed] = useState(false)
+  const [overviewRetry, setOverviewRetry] = useState(0)
+  const [nextCursor, setNextCursor] = useState<string | null>(null)
+  const [baselineKey, setBaselineKey] = useState('')
+  const [candidateKey, setCandidateKey] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [importStage, setImportStage] = useState('')
@@ -114,8 +121,9 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     (job.status !== 'succeeded' || (activeBuild && job.result &&
       job.result.inputSha256 === activeBuild.inputSha256 && job.result.engineVersion === activeBuild.engineVersion)))
   const rejectedJobs = buildJobs.length - currentJobs.length
-  const baseline = currentJobs.find(job => Object.keys(job.changes).length === 0)
-  const candidate = currentJobs.find(job => Object.keys(job.changes).length > 0)
+  const baseline = currentJobs.find(job => job.id === baselineKey && !Object.keys(job.changes).length)
+  const candidates = currentJobs.filter(job => Object.keys(job.changes).length > 0)
+  const candidate = candidates.find(job => job.id === candidateKey) ?? candidates[0]
   const baselineId = baseline?.status === 'succeeded' ? baseline.id : ''
   const candidateId = candidate?.status === 'succeeded' ? candidate.id : ''
   const pending = currentJobs.some(job => job.status === 'queued' || job.status === 'running')
@@ -142,6 +150,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   }
   useEffect(() => {
     generation.current++
+    setOwner(auth)
     inFlight.current = false; pendingCalculation.current = null; pendingImport.current = null
     setSource(''); setTitle(''); setItemText(''); setGems(''); setNodes(''); setBusy(false); setImportStage(''); setResumable(null)
     setBuilds([]); setSelected(''); setDeleteTarget(''); setJobs([]); setStep(1); setComparison(null); setExportCode('')
@@ -152,22 +161,23 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     let alive = true
     setCopyStatus('')
     setPollFailures(0)
-    setJobs(current => current.filter(job => job.buildId === selected)); setComparison(null); setExportCode('')
+    setJobs([]); setComparison(null); setExportCode('')
+    setReadFailed(false); setNextCursor(null); setCandidateKey(''); setBaselineKey('')
     setOverviewLoading(Boolean(selected))
-    if (selected) void wowApi.poe2.listJobs(selected, auth).then(async response => {
-      const rows = value(response).items
+    if (selected) void wowApi.poe2.listJobs(selected, auth).then(response => {
+      const page = value(response)
       if (!alive) return
-      if (!rows.some(job => Object.keys(job.changes).length === 0)) {
-        const job = value(await wowApi.poe2.calculate({buildId: selected, changes: {}, idempotencyKey: `overview:${selected}`}, auth))
-        if (!alive) return
-        rows.unshift(job)
-      }
+      const rows = page.baseline ? [...page.items, page.baseline] : page.items
+      const original = rows.find(job => !Object.keys(job.changes).length &&
+        (job.status === 'queued' || job.status === 'running'))
+      setBaselineKey(page.baselineJobId ?? original?.id ?? '')
+      setNextCursor(page.nextCursor)
       setJobs(rows)
     })
-      .catch(e => {if (alive) setError(String(e.message))})
+      .catch(e => {if (alive) {setReadFailed(true); setError(String(e.message))}})
       .finally(() => {if (alive) setOverviewLoading(false)})
     return () => {alive = false}
-  }, [selected, auth])
+  }, [selected, auth, overviewRetry])
   useEffect(() => {
     let alive = true
     setComparison(null)
@@ -179,7 +189,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     return () => {alive = false}
   }, [baselineId, candidateId, auth, compareRetry])
   useEffect(() => {
-    const pending = jobs.filter(job => job.buildId === selected && (job.status === 'queued' || job.status === 'running'))
+    const pending = jobs.filter(job => job.buildId === selected && (job.status === 'queued' || job.status === 'running')).slice(0, 6)
     const delay = pollDelays[pollFailures]
     if (!pending.length || delay === undefined) return
     let alive = true
@@ -252,12 +262,21 @@ export default function WebPoe2({auth}: {auth: Auth}) {
       pendingCalculation.current = null
     }
   })
+  const loadOlder = () => perform(async active => {
+    if (!nextCursor) return
+    const page = value(await wowApi.poe2.listJobs(selected, auth, nextCursor))
+    if (!active()) return
+    setNextCursor(page.nextCursor)
+    setJobs(current => [...current, ...page.items.filter(row => !current.some(job => job.id === row.id))])
+  })
   const calculate = (changes: Poe2Changes = {}) => perform(async active => {
     const signature = JSON.stringify({buildId: selected, changes})
     if (pendingCalculation.current?.signature !== signature) pendingCalculation.current = {signature, key: crypto.randomUUID()}
     const job = value(await wowApi.poe2.calculate({buildId: selected, changes, idempotencyKey: pendingCalculation.current.key}, auth))
     if (!active()) return
     pendingCalculation.current = null
+    if (Object.keys(changes).length) setCandidateKey(job.id)
+    else setBaselineKey(job.id)
     setJobs(current => [job, ...current.filter(item => item.id !== job.id)])
   })
   const candidateChanges = (): Poe2Changes => {
@@ -270,6 +289,10 @@ export default function WebPoe2({auth}: {auth: Auth}) {
       const parts = line.trim().split('|'); return {name: poe2GemInput(parts[0]?.trim() ?? '', activeBuild?.engineVersion), level: Number(parts[1] || 1), quality: Number(parts[2] || 0)}
     })}]}
   }
+  const baselineAction = readFailed
+    ? <button type="button" disabled={busy} onClick={() => {setError(''); setOverviewRetry(n => n + 1)}}>重试读取构筑详情</button>
+    : <button type="button" disabled={calculating} onClick={() => void calculate()}>重新计算原始构筑</button>
+  if (owner !== auth) return null
   return <section className={styles['workbench']} aria-label="POE2 构筑工作台">
     <aside className={styles['sidebar']}>
       <h2>我的构筑</h2>
@@ -355,11 +378,15 @@ export default function WebPoe2({auth}: {auth: Auth}) {
         </>}
       </section> : null}
       {activeBuild && step !== 1 ? <section className={styles['buildSummary']}><h2>{activeBuild.title}</h2><p>{poe2Term(String(activeBuild.summary['className'] ?? ''), 'class', activeBuild.engineVersion)} · {poe2Term(String(activeBuild.summary['ascendancy'] ?? ''), 'ascendancy', activeBuild.engineVersion)} · {String(activeBuild.summary['level'] ?? '—')} 级 · {poe2BuildVersion(activeBuild)} · 赛季 {activeBuild.league || '未标记'}</p></section> : null}
-      {activeBuild && step === 1 && !baseline?.result ? <section className={styles['card']} role="status"><h2>角色属性与技能</h2><p>{overviewLoading || pending ? '正在读取构筑详情…' : '构筑详情暂未生成。'}</p>{!overviewLoading && !pending ? <button type="button" disabled={busy} onClick={() => void calculate()}>重新读取构筑详情</button> : null}</section> : null}
+      {activeBuild && step === 1 && !baseline?.result ? <section className={styles['card']} role="status">
+        <h2>角色属性与技能</h2>
+        <p>{overviewLoading || pending ? '正在读取构筑详情…' : readFailed ? '构筑详情读取失败。' : '缺少有效的原始计算结果。重新计算会创建一项任务。'}</p>
+        {!overviewLoading && !pending ? baselineAction : null}
+      </section> : null}
       {activeBuild && step === 2 ? <>
         <h2>第二步 · 对比</h2><p>选择一项调整，与导入时的原始构筑自动对比。</p>
         <div className={styles['actions']}>
-          {!baselineId && !overviewLoading && !pending ? <button type="button" disabled={calculating} onClick={() => void calculate()}>重新读取原始构筑</button> : null}
+          {!baselineId && !overviewLoading && !pending ? baselineAction : null}
           <span role="status">{baseline ? `原始构筑：${stateLabels[baseline.status]}` : '尚未计算原始构筑'}</span>
         </div>
         <details className={styles['card']} open><summary>建立对比方案</summary>
@@ -377,6 +404,16 @@ export default function WebPoe2({auth}: {auth: Auth}) {
           {!baselineId ? <p>原始构筑详情就绪后即可计算方案。</p> : null}
           {pending && pollFailures < pollDelays.length ? <p role="status">{pollFailures ? '正在重新查询进度…' : '云端正在计算，请稍候…'}</p> : null}
         </details>
+        {candidates.length > 1 || nextCursor ? <div className={styles['actions']}>
+          {candidates.length ? <label data-poe2-field>历史候选方案
+            <select data-poe2-input aria-label="历史候选方案" value={candidate?.id} onChange={e => setCandidateKey(e.target.value)}>
+              {candidates.map(job => <option key={job.id} value={job.id}>
+                {new Date(job.createdAt).toLocaleString('zh-CN')} · {describeChanges(job.changes, activeBuild.engineVersion)} · {stateLabels[job.status]}
+              </option>)}
+            </select>
+          </label> : null}
+          {nextCursor ? <button type="button" disabled={busy} onClick={() => void loadOlder()}>加载更早的方案</button> : null}
+        </div> : null}
         {baseline?.errorCode || candidate?.errorCode ? <p role="alert">{errorMessage(baseline?.errorCode || candidate?.errorCode || '')} 修改输入后可重新计算。</p> : null}
         {comparing ? <p role="status">正在生成对比结果…</p> : null}
         {baselineId && candidateId && !comparison && !comparing ? <button type="button" onClick={() => {setError(''); setCompareRetry(v => v + 1)}}>重新加载对比</button> : null}

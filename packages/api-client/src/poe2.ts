@@ -4,7 +4,7 @@ import type {ApiResult, ApiTransport, RequestData} from './transport'
 import {apiV2Path} from './api-v2-prefix'
 import {isPoe2Import, type Poe2Import, type Poe2CreateImportRequest} from '@wow-mini/domain'
 import {isPoe2Tree, type Poe2Tree} from '@wow-mini/domain'
-import {isPoe2BuildImport, type Poe2BuildImport} from '@wow-mini/domain'
+import {isPoe2BuildImport, isPoe2JobPage, type Poe2BuildImport, type Poe2JobPage} from '@wow-mini/domain'
 
 export interface Poe2Client {
   getTree(buildId: string, auth: ClientAuthContext, jobId?: string): Promise<ApiResult<Poe2Tree | null>>
@@ -18,7 +18,7 @@ export interface Poe2Client {
   importBuild(body: {source: string; title?: string; gameVersion?: string; league?: string; idempotencyKey: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2BuildImport | null>>
   getBuildImport(requestId: string, auth: ClientAuthContext): Promise<ApiResult<Poe2BuildImport | null>>
   getBuild(id: string, auth: ClientAuthContext): Promise<ApiResult<Poe2Build | null>>
-  listJobs(buildId: string, auth: ClientAuthContext): Promise<ApiResult<{items: Poe2Job[]}>>
+  listJobs(buildId: string, auth: ClientAuthContext, cursor?: string): Promise<ApiResult<Poe2JobPage>>
   calculate(body: {buildId: string; changes: Poe2Changes; idempotencyKey: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2Job | null>>
   getJob(id: string, auth: ClientAuthContext): Promise<ApiResult<Poe2Job | null>>
   compare(jobIds: [string, string], auth: ClientAuthContext): Promise<ApiResult<Poe2Comparison | null>>
@@ -51,8 +51,9 @@ export function createPoe2Client(transport: ApiTransport): Poe2Client {
     deleteBuild: (buildId, auth) => request('/builds/' + id(buildId) + '/delete', auth, () => ({deleted: false}), v => record(v) && v['deleted'] === true, {}),
     importBuild: (body, auth) => request('/build-imports', auth, () => null, isPoe2BuildImport, body),
     getBuildImport: (requestId, auth) => request('/build-imports/' + id(requestId), auth, () => null, isPoe2BuildImport),
-    getBuild: (buildId, auth) => request('/builds/' + id(buildId), auth, () => null, isPoe2Build),
-    listJobs: (buildId, auth) => request('/jobs?buildId=' + id(buildId), auth, () => ({items: []}), v => record(v) && Array.isArray(v['items']) && v['items'].every(isPoe2Job)),
+    getBuild: (buildId, auth) => request('/builds/' + id(buildId), auth, () => null, v => isPoe2Build(v) && v.id === buildId),
+    listJobs: (buildId, auth, cursor) => request('/jobs?buildId=' + id(buildId) + (cursor ? '&cursor=' + id(cursor) : ''),
+      auth, () => ({items: [], nextCursor: null}), v => isPoe2JobPage(v, buildId, !cursor)),
     calculate: (body, auth) => request('/jobs', auth, () => null, isPoe2Job, body as unknown as RequestData),
     getJob: (jobId, auth) => request('/jobs/' + id(jobId), auth, () => null, isPoe2Job),
     compare: (jobIds, auth) => request('/compare', auth, () => null, isPoe2Comparison, {jobIds}),

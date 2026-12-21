@@ -12,34 +12,11 @@ from server.app.identity.domain import Principal
 from server.app.poe2.domain import BuildImport, Poe2Build, Poe2Job, Poe2JobStatus, job_fingerprint
 from server.app.poe2.engine import (ENGINE_TREES, LEGACY_VERSION, calculation_version, crafting_import_link, decode_build,
                                     pinned_engine, validate_changes)
-from server.app.poe2.repository import IdempotencyConflict, ImportClaim, ImportPending, LeaseLost, QueuedImport
+from server.app.poe2.repository import IdempotencyConflict, ImportClaim, ImportPending, InvalidJobCursor, LeaseLost, QueuedImport
 from server.app.poe2.research import candidate_keys
 from server.app.poe2.tree_translation import translate_tree
 from server.app.poe2.skill_setup import skill_setup
-
-
-class Poe2Error(ValueError):
-    def __init__(self, code: str, status: int = 422):
-        self.code = code
-        self.status = status
-        super().__init__(code)
-
-
-def validate_result(result: dict) -> None:
-    if (not isinstance(result, dict) or not isinstance(result.get('stats'), dict)
-            or not result.get('inputSha256') or not result.get('exportCode')
-            or not result.get('engineVersion') or result['engineVersion'] == 'unverified'):
-        raise Poe2Error('POE2_RESULT_PROVENANCE_MISSING')
-    if not isinstance(result['engineVersion'], str) or result['engineVersion'] not in ENGINE_TREES:
-        raise Poe2Error('POE2_ENGINE_VERSION_MISMATCH', 503)
-    summary = result.get('summary')
-    if not isinstance(summary, dict) or summary.get('treeVersion') not in ENGINE_TREES[result['engineVersion']]:
-        raise Poe2Error('POE2_TREE_VERSION_MISMATCH', 409)
-    stats = result['stats']
-    if any(type(value) not in (float, int) or not math.isfinite(value) for value in stats.values()):
-        raise Poe2Error('POE2_RESULT_METRICS_INVALID')
-    if not any(stats.get(key, 0) > 0 for key in ('Life', 'EnergyShield')):
-        raise Poe2Error('POE2_RESULT_METRICS_INVALID')
+from server.app.poe2.validation import Poe2Error, validate_result
 
 
 def compare_results(jobs: list[dict]) -> dict:
@@ -168,10 +145,41 @@ class Poe2Application:
         return {'deleted': True}
 
     def baseline_job(self, principal: Principal, build_id: UUID):
-        build = self.read_build(principal, build_id)
+        return self._baseline(self.read_build(principal, build_id))
+
+    def _baseline(self, build: Poe2Build):
         if build.engine_version not in ENGINE_TREES:
             return None
-        return self.repository.reusable_job(principal.user_id, build_id, {}, build.engine_version)
+        job = self.repository.reusable_job(build.user_id, build.id, {}, build.engine_version)
+        if (job is None or job.user_id != build.user_id or job.build_id != build.id or job.changes
+                or job.for_source(build.input_sha256, build.engine_version).status != Poe2JobStatus.SUCCEEDED):
+            return None
+        return job
+
+    def build_detail(self, principal: Principal, build_id: UUID):
+        build = self.read_build(principal, build_id)
+        baseline = self._baseline(build)
+        return {**build_packet(build, include_source=True), 'baselineJobId': str(baseline.id) if baseline else None}
+
+    def job_history(self, principal: Principal, build_id: UUID | None, limit: int = 50, cursor: str | None = None):
+        build = self.read_build(principal, build_id) if build_id else None
+        limit = min(max(limit, 1), 100)
+        try:
+            anchor = UUID(cursor) if cursor is not None else None
+        except ValueError:
+            raise Poe2Error('POE2_CURSOR_INVALID') from None
+        try:
+            rows = self.repository.job_page(principal.user_id, build_id, limit + 1, anchor)
+        except InvalidJobCursor:
+            raise Poe2Error('POE2_CURSOR_INVALID') from None
+        result = {'items': [job_packet(row) for row in rows[:limit]],
+                  'nextCursor': str(rows[limit-1].id) if len(rows) > limit else None}
+        if build and anchor is None:
+            baseline = self._baseline(build)
+            result['baselineJobId'] = str(baseline.id) if baseline else None
+            if baseline and all(row.id != baseline.id for row in rows[:limit]):
+                result['baseline'] = job_packet(baseline)
+        return result
 
     def submit_job(self, principal: Principal, build_id: UUID, changes: dict | None, idempotency_key: str,
                    *, reuse=False, admit=None) -> Poe2Job:

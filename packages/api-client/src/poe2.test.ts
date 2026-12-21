@@ -41,6 +41,18 @@ it('keeps POE2 operations inside the configured Candidate and rejects fake compl
     expect(calls[5]?.options.validate?.({items: [], pendingImport: queued})).toBe(true)
     expect(calls[5]?.options.validate?.({items: [], pendingImport: {...queued, userId: 'other'}})).toBe(false)
     expect(calls[5]?.options.validate?.({items: [], pendingImport: {...queued, status: 'succeeded'}})).toBe(false)
+    const item = {id: 'job', buildId: 'b', changes: {}, status: 'queued', errorCode: null, result: null,
+      createdAt: '2026-09-18T00:00:00Z', updatedAt: '2026-09-18T00:00:00Z'}
+    await client.listJobs('b', auth)
+    const first = {items: [item], baselineJobId: null, nextCursor: 'job'}
+    expect(calls[6]?.options.validate?.(first)).toBe(true)
+    expect(calls[6]?.options.validate?.({...first, baselineJobId: 'job'})).toBe(false)
+    expect(calls[6]?.options.validate?.({...first, nextCursor: 'elsewhere'})).toBe(false)
+    expect(calls[6]?.options.validate?.({...first, items: [{...item, buildId: 'other'}]})).toBe(false)
+    await client.listJobs('b', auth, 'job/1')
+    expect(calls[7]?.path).toBe('/api/v2-poe2-candidate/poe2/jobs?buildId=b&cursor=job%2F1')
+    expect(calls[7]?.options.validate?.({items: [item], nextCursor: null})).toBe(true)
+    expect(calls[7]?.options.validate?.(first)).toBe(false)
     expect(calls[0]?.options.validate?.({id: 'j', buildId: 'b', changes: {}, status: 'queued', errorCode: null,
       result: null, createdAt: '2026-09-18T00:00:00Z', updatedAt: '2026-09-18T00:00:00Z'})).toBe(true)
   } finally {vi.unstubAllGlobals()}

@@ -9,6 +9,14 @@ export interface Poe2Build {
   summary: Record<string, unknown>
   createdAt: string
   source?: string
+  baselineJobId?: string | null
+}
+
+export interface Poe2JobPage {
+  items: Poe2Job[]
+  baselineJobId?: string | null
+  baseline?: Poe2Job
+  nextCursor: string | null
 }
 
 export type Poe2BuildImport =
@@ -104,6 +112,7 @@ export function isPoe2Build(value: unknown): value is Poe2Build {
     && ['title', 'gameVersion', 'league', 'sourceType', 'engineVersion'].every(key => text(value[key]))
     && typeof value['inputSha256'] === 'string' && /^[a-f0-9]{64}$/u.test(value['inputSha256'])
     && record(value['summary']) && date(value['createdAt'])
+    && (value['baselineJobId'] == null || (text(value['baselineJobId']) && Boolean(value['baselineJobId'])))
     && (!('source' in value) || text(value['source']))
 }
 
@@ -133,6 +142,25 @@ export function isPoe2Job(value: unknown): value is Poe2Job {
     && ['queued', 'running', 'succeeded', 'failed'].includes(String(value['status']))
     && record(value['changes']) && (value['errorCode'] === null || text(value['errorCode'])) && date(value['createdAt']) && date(value['updatedAt'])
     && (value['status'] === 'succeeded' ? isPoe2Result(value['result']) : value['result'] === null)
+}
+
+export function isPoe2JobPage(value: unknown, buildId: string, first: boolean): value is Poe2JobPage {
+  if (!record(value) || !ownerFree(value) || !Array.isArray(value['items'])) return false
+  const rows = value['items']
+  if (!rows.every((job): job is Poe2Job => isPoe2Job(job) && job.buildId === buildId)
+      || new Set(rows.map(row => row.id)).size !== rows.length) return false
+  const cursor = value['nextCursor']
+  if (cursor !== null && (!text(cursor) || !cursor || cursor !== rows.at(-1)?.id)) return false
+  const id = value['baselineJobId']
+  const extra = value['baseline']
+  if (!first) return id === undefined && extra === undefined
+  if (id === null) return extra === undefined
+  if (!text(id) || !id) return false
+  const found = rows.find(row => row.id === id)
+  if (found && extra !== undefined) return false
+  const baseline = found ?? extra
+  return isPoe2Job(baseline) && baseline.buildId === buildId && baseline.id === id &&
+    baseline.status === 'succeeded' && !Object.keys(baseline.changes).length
 }
 
 export function isPoe2Comparison(value: unknown): value is Poe2Comparison {

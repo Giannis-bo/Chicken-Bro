@@ -7,6 +7,8 @@ from itertools import combinations
 from typing import Mapping
 from uuid import UUID
 
+from server.app.poe2.validation import Poe2Error, validate_result
+
 
 def job_fingerprint(build_id: UUID, changes: Mapping, engine_version: str | None = None) -> str:
     identity = {'buildId': str(build_id), 'changes': changes}
@@ -84,9 +86,13 @@ class Poe2Job:
         """Keep mismatched historical results out of public read and replay paths."""
         if self.status is not Poe2JobStatus.SUCCEEDED:
             return self
-        if (self.result and input_sha256 and engine_version
-                and self.result.get('inputSha256') == input_sha256
-                and self.result.get('engineVersion') == engine_version):
-            return self
+        try:
+            validate_result(self.result)
+            if (input_sha256 and engine_version and self.result['inputSha256'] == input_sha256
+                    and self.result['engineVersion'] == engine_version
+                    and self.result.get('changes', {}) == self.changes):
+                return self
+        except Poe2Error:
+            pass
         return replace(self, status=Poe2JobStatus.FAILED, result=None,
                        public_error_code='POE2_RESULT_BASELINE_MISMATCH')

@@ -24,6 +24,10 @@ class ImportPending(Exception):
     pass
 
 
+class InvalidJobCursor(ValueError):
+    pass
+
+
 @dataclass(frozen=True)
 class ImportClaim:
     user_id: UUID
@@ -227,13 +231,17 @@ class PostgresPoe2Repository:
                       OR b.input_sha256=poe2.jobs.result_json->>'inputSha256'))
             AND ((%s AND status='succeeded' AND result_json->>'engineVersion'=%s)
                 OR (%s AND status IN ('queued','running')))
-            ORDER BY (status='succeeded') DESC,created_at DESC LIMIT 1""",
+            ORDER BY (status='succeeded') DESC,created_at DESC,id DESC LIMIT 1""",
             (user_id, build_id, _json(changes), engine_version, reuse_success, engine_version, reuse_pending))
         row = cur.fetchone()
         if row is None:
             return None
         job = self._job(row)
-        if job.status != Poe2JobStatus.SUCCEEDED and not job.matches_recorded_hash(job.request_hash, engine_version):
+        if not job.matches_recorded_hash(job.request_hash, engine_version):
+            return None
+        if job.status == Poe2JobStatus.SUCCEEDED and (
+                not isinstance(job.result, Mapping) or
+                job.for_source(job.result.get('inputSha256'), engine_version).status != Poe2JobStatus.SUCCEEDED):
             return None
         return job
 
@@ -310,7 +318,10 @@ class PostgresPoe2Repository:
     def list_jobs(self, user_id: UUID, build_id: UUID | None = None, limit: int = 50):
         return self._owner_jobs(user_id, build_id=build_id, limit=limit)
 
-    def _owner_jobs(self, user_id, *, job_id=None, build_id=None, limit):
+    def job_page(self, user_id, build_id, limit, cursor):
+        return self._owner_jobs(user_id, build_id=build_id, limit=limit, cursor=cursor)
+
+    def _owner_jobs(self, user_id, *, job_id=None, build_id=None, limit, cursor=None):
         with self._connect() as conn:
             with conn.cursor() as cur:
                 query="""SELECT j.id,j.user_id,j.build_id,j.idempotency_key,j.request_hash,j.changes_json,j.status,
@@ -323,7 +334,17 @@ class PostgresPoe2Repository:
                     query += " AND j.id=%s"; params.append(job_id)
                 if build_id is not None:
                     query += " AND j.build_id=%s"; params.append(build_id)
-                query += " ORDER BY j.created_at DESC,j.id DESC LIMIT %s"; params.append(min(max(limit,1),100))
+                if cursor is not None:
+                    cur.execute("""SELECT j.created_at FROM poe2.jobs j JOIN poe2.builds b
+                        ON b.id=j.build_id AND b.user_id=j.user_id
+                        WHERE j.user_id=%s AND j.id=%s AND b.deleted_at IS NULL
+                            AND (%s::uuid IS NULL OR j.build_id=%s)""", (user_id, cursor, build_id, build_id))
+                    anchor = cur.fetchone()
+                    if anchor is None:
+                        raise InvalidJobCursor()
+                    query += " AND (j.created_at,j.id)<(%s,%s)"
+                    params.extend([_v(anchor, 'created_at', 0), cursor])
+                query += " ORDER BY j.created_at DESC,j.id DESC LIMIT %s"; params.append(min(max(limit,1),101))
                 cur.execute(query,tuple(params)); rows=cur.fetchall()
         return [self._job(row).for_source(_v(row,'input_sha256',14), _v(row,'engine_version',15)) for row in rows]
 
