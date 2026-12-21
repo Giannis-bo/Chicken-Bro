@@ -100,6 +100,38 @@ it('resumes the latest pending import on reload and retries a failed status read
     expect(container.querySelector('[aria-label="已解析角色"]')).not.toBeNull()
   } finally {vi.useRealTimers()}
 })
+it('lets a returning user browse old builds while an import finishes without changing the selected build or step', async () => {
+  vi.useFakeTimers()
+  try {
+    api.listBuilds.mockResolvedValueOnce(success({items: [{...build, id:'old', title:'旧构筑'}], pendingImport:queued}))
+    api.getBuildImport.mockResolvedValueOnce(success(imported))
+    await render()
+    const previous = container.querySelector<HTMLButtonElement>('aside button[aria-pressed]')!
+    expect(previous.disabled).toBe(false)
+    await act(async () => previous.click())
+    expect(container.textContent).toContain('排队中')
+    await click('② 对比')
+    await act(async () => vi.advanceTimersByTimeAsync(2000))
+    expect(previous.getAttribute('aria-pressed')).toBe('true')
+    expect(button('② 对比').getAttribute('aria-current')).toBe('step')
+    expect(container.textContent).toContain(build.title)
+    expect(api.listJobs).not.toHaveBeenCalledWith(build.id, expect.anything())
+    expect(api.importBuild).not.toHaveBeenCalled()
+    expect(api.calculate).not.toHaveBeenCalled()
+  } finally {vi.useRealTimers()}
+})
+it('does not replace the build selected during a delayed import POST', async () => {
+  let finish!: (v:unknown) => void
+  api.listBuilds.mockResolvedValueOnce(success({items:[{...build,id:'old',title:'已有构筑'}]}))
+  api.importBuild.mockImplementationOnce(() => new Promise(resolve => {finish=resolve}))
+  await render(); await click('＋ 导入新构筑'); await enter(code); await click('导入构筑')
+  const old = container.querySelector<HTMLButtonElement>('aside button[aria-pressed]')!
+  await act(async () => old.click())
+  await act(async () => finish(success(imported)))
+  expect(old.getAttribute('aria-pressed')).toBe('true')
+  expect(api.importBuild).toHaveBeenCalledTimes(1)
+  expect(api.listJobs).not.toHaveBeenCalledWith(build.id, expect.anything())
+})
 it('stops import polling on logout and does not read a job using the next account', async () => {
   vi.useFakeTimers()
   try {

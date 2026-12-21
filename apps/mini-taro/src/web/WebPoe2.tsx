@@ -94,6 +94,10 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [importStage, setImportStage] = useState('')
+  const [importError, setImportError] = useState('')
+  const [completedImport, setCompletedImport] = useState('')
+  const [importing, setImporting] = useState(false)
+  const importInFlight = useRef(false)
   const [exportCode, setExportCode] = useState('')
   const [comparison, setComparison] = useState<Poe2Comparison | null>(null)
   const [step, setStep] = useState(1)
@@ -141,7 +145,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
         return
       }
       setHistoryState('ready'); setBuilds(rows)
-      if (task) void perform(active => followImport(task, active))
+      if (task) void importBuild(task)
       else setSelected(rows[0]?.id ?? '')
     }).catch(e => {
       if (generation.current !== current || selectionEpoch.current !== selection) return
@@ -152,6 +156,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     generation.current++
     setOwner(auth)
     inFlight.current = false; pendingCalculation.current = null; pendingImport.current = null
+    importInFlight.current = false; setImporting(false); setImportError(''); setCompletedImport('')
     setSource(''); setTitle(''); setItemText(''); setGems(''); setNodes(''); setBusy(false); setImportStage(''); setResumable(null)
     setBuilds([]); setSelected(''); setDeleteTarget(''); setJobs([]); setStep(1); setComparison(null); setExportCode('')
     loadHistory()
@@ -216,21 +221,36 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     const active = () => generation.current === current
     setBusy(true); setError('')
     try {await operation(active)} catch (e) {if (active()) setError(e instanceof Error ? e.message : '请求失败，请重试')}
-    finally {if (active()) {inFlight.current = false; setBusy(false); setImportStage('')}}
+    finally {if (active()) {inFlight.current = false; setBusy(false)}}
   }
-  const importBuild = () => perform(async active => {
-    if (resumable) return followImport(resumable, active)
+  const submitImport = async () => {
     const code = source.trim()
     if (!code || !/^[A-Za-z0-9+/_-]+={0,2}$/u.test(code)) throw new Error('这里只接受 PoB 2 字符串。请在 poe.ninja 的 POE2 角色页找到 IMPORT CODE FOR PATH OF BUILDING，点击复制后粘贴完整导入码。')
     const name = title.trim() || '我的 POE2 构筑'
     if (pendingImport.current?.source !== code || pendingImport.current.title !== name) {
       pendingImport.current = {source: code, title: name, key: crypto.randomUUID()}
     }
-    selectionEpoch.current++
-    const task = value(await wowApi.poe2.importBuild({source: code, title: name, league: '', idempotencyKey: pendingImport.current.key}, auth))
-    if (active()) await followImport(task, active)
-  })
-  const followImport = async (task: Poe2BuildImport, active: () => boolean) => {
+    return value(await wowApi.poe2.importBuild({source: code, title: name, league: '', idempotencyKey: pendingImport.current.key}, auth))
+  }
+  // Following an import must not hold the workbench lock. Bind automatic
+  // navigation to the selection that was current before even the POST.
+  const importBuild = async (resume: Poe2BuildImport | null = resumable) => {
+    if (importInFlight.current) return
+    importInFlight.current = true
+    const current = generation.current
+    const epoch = selectionEpoch.current
+    const active = () => generation.current === current
+    setImporting(true); setImportError(''); setCompletedImport('')
+    try {
+      const task = resume ?? await submitImport()
+      if (active()) await followImport(task, active, epoch)
+    } catch (e) {
+      if (active()) setImportError(e instanceof Error ? e.message : '请求失败，请重试')
+    } finally {
+      if (active()) {importInFlight.current = false; setImporting(false); setImportStage('')}
+    }
+  }
+  const followImport = async (task: Poe2BuildImport, active: () => boolean, epoch: number) => {
     const requestId = task.id
     const deadline = Date.now() + 120_000
     while (task.status === 'queued' || task.status === 'running') {
@@ -246,9 +266,14 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     pendingImport.current = null; setResumable(null)
     if (task.status !== 'succeeded') throw new Error(task.errorCode || 'POE2_IMPORT_PENDING')
     const build = task.build
-    selectionEpoch.current++
     setBuilds(current => [build, ...current.filter(item => item.id !== build.id)])
-    setSelected(build.id); setSource(''); setStep(1)
+    setSource('')
+    if (epoch !== selectionEpoch.current || selected) {
+      setCompletedImport(build.id)
+      return
+    }
+    selectionEpoch.current++
+    setSelected(build.id); setStep(1)
   }
   const deleteBuild = (buildId: string) => perform(async active => {
     value(await wowApi.poe2.deleteBuild(buildId, auth))
@@ -298,12 +323,12 @@ export default function WebPoe2({auth}: {auth: Auth}) {
       <h2>我的构筑</h2>
       <p>POE2 正式版 · PoB 2</p>
       {!builds.length ? <p>导入 PoB 2 构筑，开始诊断与比较。</p> : null}
-      <button type="button" disabled={busy} onClick={() => {
-        selectionEpoch.current++; pendingImport.current = null
+      <button type="button" disabled={busy || importing} onClick={() => {
+        selectionEpoch.current++; pendingImport.current = null; setImportError(''); setCompletedImport('')
         setHistoryState('ready'); setResumable(null); setSelected(''); setSource(''); setTitle(''); setError(''); setStep(1)
       }}>＋ 导入新构筑</button>
       {builds.map(build => <div key={build.id} className={styles['buildItem']} data-active={build.id === selected}>
-        <button className={styles['buildSelect']} type="button" disabled={busy} aria-pressed={build.id === selected} onClick={() => {selectionEpoch.current++; setSelected(build.id); setDeleteTarget(''); setStep(1)}}>
+        <button className={styles['buildSelect']} type="button" disabled={busy} aria-pressed={build.id === selected} onClick={() => {selectionEpoch.current++; setCompletedImport(''); setSelected(build.id); setDeleteTarget(''); setStep(1)}}>
           <span className={styles['buildName']}>{build.title}</span>
           <span className={styles['buildIdentity']}>{[
             poe2BuildVersion(build),
@@ -329,6 +354,12 @@ export default function WebPoe2({auth}: {auth: Auth}) {
         {['① 导入', '② 对比'].map((label, index) => <button key={label} type="button" aria-current={step === index + 1 ? 'step' : undefined} disabled={busy || (index === 1 && !activeBuild)} onClick={() => setStep(index + 1)}>{label}</button>)}
       </nav>
       {error ? <div role="alert" className={styles['error']}>{errorMessage(error)}</div> : null}
+      {importError ? <div role="alert" className={styles['error']}>{errorMessage(importError)}</div> : null}
+      {activeBuild && importing ? <p role="status">{importStage || '正在导入…'}可继续查看已有构筑。</p> : null}
+      {activeBuild && !importing && resumable
+        ? <button type="button" onClick={() => void importBuild()}>继续查看导入进度</button> : null}
+      {completedImport && builds.some(build => build.id === completedImport)
+        ? <p role="status">导入完成，可在「我的构筑」中查看。</p> : null}
       {rejectedJobs > 0 ? <div role="alert" className={styles['error']}>
         已跳过 {rejectedJobs} 条与当前构筑不匹配的计算记录。请核对方案，必要时重新计算。
       </div> : null}
@@ -370,10 +401,10 @@ export default function WebPoe2({auth}: {auth: Auth}) {
           </div>
           <div className={styles['guideFooter']}><span>复制后，粘贴到下方即可导入。</span><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" target="_blank" rel="noreferrer">PoB 2 项目 ↗</a><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases" target="_blank" rel="noreferrer">下载 PoB 2 ↗</a></div>
         </div>
-        <label data-poe2-field>构筑名称（可选，仅用于管理）<input data-poe2-input value={title} maxLength={128} disabled={busy || !!resumable} onChange={e => setTitle(e.target.value)} /></label>
-        <label data-poe2-field>PoB 2 字符串<textarea data-poe2-input data-poe2-textarea aria-label="构筑分享码" value={source} maxLength={2000000} rows={6} disabled={busy || !!resumable} onChange={e => setSource(e.target.value)} /></label>
+        <label data-poe2-field>构筑名称（可选，仅用于管理）<input data-poe2-input value={title} maxLength={128} disabled={importing || !!resumable} onChange={e => setTitle(e.target.value)} /></label>
+        <label data-poe2-field>PoB 2 字符串<textarea data-poe2-input data-poe2-textarea aria-label="构筑分享码" value={source} maxLength={2000000} rows={6} disabled={importing || !!resumable} onChange={e => setSource(e.target.value)} /></label>
         {historyState === 'ready'
-          ? <button type="button" aria-live="polite" disabled={busy} onClick={() => void importBuild()}>{busy ? importStage || '正在导入…' : resumable ? '继续查看导入进度' : '导入构筑'}</button>
+          ? <button type="button" aria-live="polite" disabled={importing || busy} onClick={() => void importBuild()}>{importing ? importStage || '正在导入…' : resumable ? '继续查看导入进度' : '导入构筑'}</button>
           : <button type="button" aria-live="polite" disabled={historyState === 'checking'} onClick={loadHistory}>{historyState === 'checking' ? '正在检查导入记录…' : '重试加载导入记录'}</button>}
         </>}
       </section> : null}
