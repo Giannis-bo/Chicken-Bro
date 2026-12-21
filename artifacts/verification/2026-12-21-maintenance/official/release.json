@@ -1,0 +1,197 @@
+{
+  "recordedAt": "2026-12-21",
+  "scope": "official_service_templates",
+  "label": "arch-20261221-8b1d216a932f0390-u",
+  "sourceCommit": "0ae9ebe8ae023a1169a8a906e408d7a01a831f8f",
+  "pushedBeforeDeployment": "ea5e53ca5fac6652c0c459e14d3e9ddf31ac7e37",
+  "parentRelease": "arch-20261221-456a9464bce445b6-m",
+  "parentManifest": "48e4f17b569de6823d290166865b228aad1192c732abd939c5f39f5a6252babe",
+  "parentDelivery": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125",
+  "parentReceiptSha256": "5ad2b49fbf664e05740b592c08e98b20cf40913d0b8862ca4c4518bbd6a476f1",
+  "deliveryPin": "8b1d216a932f0390a66ed05a09abf75a164a01221a258943a0c3dbddb88f8f5d",
+  "releasePin": "7c94dde06f5acce1cbefa4622afc2dce261236cf394a3866ebf3ce4419c93617",
+  "preReleaseSha256": "c932a8e38eb4ffb55f87865b3832df24e57fc298f7c500de12bea781cc6e4c27",
+  "executor": "/var/lib/chickenbro-architecture-20261221/exec-c0b2153209dfe255/chb-arch-prepare-5eac762bbd.py",
+  "executorSha256": "c7e23ddb57960eed36dad024a4fcd26a7e3ed32073c8f2f06f2f4ec9dbe1f299",
+  "toolManifestSha256": "c0b2153209dfe255567a5be55731cd3b05f4e12adb8f79087734f27f260c5c8a",
+  "target": {
+    "target": "qqbot",
+    "backend": "/opt/chickenbro-qq-official-releases/arch-20261221-8b1d216a932f0390-u",
+    "retainedPrevious": "/opt/chickenbro-qq-official-releases/arch-20261221-456a9464bce445b6-m",
+    "services": [
+      "chickenbro-qq-official",
+      "chickenbro-qq-official-worker"
+    ],
+    "activatedAt": "2026-12-21T10:20:29.750650+00:00",
+    "observed": {
+      "target": "qqbot",
+      "samples": 11,
+      "durationSeconds": 61.11,
+      "maxLatencyMs": 63.56,
+      "latencyMs": [
+        63.56,
+        54.31,
+        58.14,
+        53.8,
+        57.45,
+        63.48,
+        50.08,
+        53.12,
+        52.52,
+        56.52,
+        48.35
+      ],
+      "errorsSinceStart": 0,
+      "observedAt": "2026-12-21T10:22:25.029554+00:00"
+    },
+    "sameProcesses": true,
+    "emptyQueues": true,
+    "noRestarts": true,
+    "recovery": {
+      "tables": 39,
+      "verified": true,
+      "installedBefore": false,
+      "migrations": 0
+    },
+    "approvedGroupCount": 2,
+    "queryOnly": true,
+    "gatewayReady": true,
+    "toolFreeGuidance": true,
+    "testMessagesSent": false,
+    "version": "bounded-model-guidance-v3",
+    "isolation": "in-memory dispatch, no QQ transport",
+    "guidance": [
+      {
+        "version": "bounded-model-guidance-v3",
+        "commands": 7,
+        "commandModelCalls": 0,
+        "commandBatchMs": 1.787,
+        "saturated": {
+          "outputs": 1,
+          "calls": 0,
+          "reason": "busy"
+        },
+        "samples": [
+          {
+            "case": "chat",
+            "delivered": "fallback",
+            "replySeconds": 10.024,
+            "calls": 1,
+            "modelResult": "ready",
+            "modelSeconds": 11.88,
+            "reason": "reply_deadline",
+            "modelError": null,
+            "outputs": 1
+          },
+          {
+            "case": "mplus",
+            "delivered": "model",
+            "replySeconds": 5.372,
+            "calls": 1,
+            "modelResult": "ready",
+            "modelSeconds": 5.36,
+            "reason": null,
+            "modelError": null,
+            "outputs": 1
+          },
+          {
+            "case": "capabilities",
+            "delivered": "model",
+            "replySeconds": 6.533,
+            "calls": 1,
+            "modelResult": "ready",
+            "modelSeconds": 6.52,
+            "reason": null,
+            "modelError": null,
+            "outputs": 1
+          }
+        ]
+      }
+    ],
+    "completedActions": {
+      "preflight": "2026-12-21 10:20:19 UTC",
+      "apply": "2026-12-21 10:20:44 UTC",
+      "verify": "2026-12-21 10:20:49 UTC",
+      "check-recovery": "2026-12-21 10:20:51 UTC",
+      "guidance": "2026-12-21 10:21:18 UTC",
+      "observe": "2026-12-21 10:22:25 UTC"
+    }
+  },
+  "activatedTemplatesMatched": 2,
+  "isolatedRestoredTemplates": 2,
+  "retainedWebRuntime": "arch-20261221-456a9464bce445b6-m",
+  "webRecheckedAt": "2026-12-21T10:22:45.036230+00:00",
+  "servicesRechecked": {
+    "production": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "candidate": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "time": "2026-12-21T10:22:49.002698+00:00",
+    "qqbot": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    }
+  },
+  "publicReadiness": {
+    "status": "ready",
+    "stale": false,
+    "cacheControlNoStore": true,
+    "components": {
+      "database": "ready",
+      "worker": "ready",
+      "codex": "ready",
+      "simc": "ready",
+      "worker_chat": "ready",
+      "worker_poe2": "ready",
+      "worker_poe2_import": "ready",
+      "worker_simc": "ready",
+      "qq_connect": "ready"
+    },
+    "at": "2026-12-21 10:22:49 UTC"
+  },
+  "publicWebFilesMatched": 21,
+  "publicEntryPointsMatched": 3,
+  "checksCompletedUTC": "2026-12-21 10:23:02 UTC",
+  "manualPostReleaseAcceptance": "not_claimed",
+  "toolSources": {
+    "artifacts/verification/2026-12-18-game-refresh/stage_release.py": "b14bc05c965a62028ce0833cd139f4a575e9a119a4c1403e90c891c1c8abed6c",
+    "artifacts/verification/2026-12-18-game-refresh/release_common.py": "560499d21172276693fede74f506a3b46ea1525d6e08728c758523a1f54fb78a",
+    "artifacts/verification/2026-12-18-game-refresh/activate_candidate.py": "d7b2e4ea7ffc2194dbc8a71fa8296e39d6247487b05b0677c0441ba458753a8e",
+    "artifacts/verification/2026-12-18-game-refresh/activate_web.py": "45db23414d8fed56ea7536e1e15c5f5cd4620d0de89fd077157e8d6f74c1cc51",
+    "artifacts/verification/2026-12-18-game-refresh/stage_official.py": "b156307cc89e6ffb6ec045dd8ccf30aa0fffdb9e5e8bc5b7ab35f2c022b67e4e",
+    "artifacts/verification/2026-12-18-game-refresh/accept_web.py": "7ce424db6cea77973c5a632ac3c09a00ca3db50df23f9eb5f2949c2eb7311bdd",
+    "artifacts/verification/2026-12-18-game-refresh/accept_simc.py": "c93a819e1c5c51718e5cc69f4e266a64cf31801c1f2a0fc89691b84e8cc8853d",
+    "artifacts/verification/2026-12-18-game-refresh/accept_guidance.py": "b560bb247d609e585b36c4de3c988d5b4aecdeb9d47b07700e23552a695a0d45",
+    "artifacts/verification/2026-12-18-game-review/review_guard.py": "e44af0cdc4ba8587bd780201e05455298a952b3383483538ddee743e55bc76d2",
+    "artifacts/verification/2026-12-18-game-review/stage_review.py": "a03be3c5679398a4ccfcabaecb5b24c7ed7567ec71558eddfbdc7a300c89a881",
+    "artifacts/verification/2026-12-18-game-review/review_pob.py": "28e7539387c3e96a48f7adf4c23e17a8e6c14dc1a27a08586cc021b4c8295e52",
+    "artifacts/verification/2026-12-18-game-review/activate_review.py": "8041502b61c5eae1cefceab0c00ca1be55d33d86abbd5adaf528e2d7f57a71f0",
+    "artifacts/verification/2026-12-18-game-review/test_recovery.py": "6aa8878fcdb0eb92caf9dcbd3984148de9a842cae639eba23e9af734ed0cc1d8",
+    "artifacts/verification/2026-12-21-architecture/recover_databases.py": "ffe32f04c5032545994d7de49fb70e2e27b9bbc56701d6818526b076b3ab9a1d",
+    "artifacts/verification/2026-12-21-architecture/deploy.py": "df91775e0621b4cbc79d43c666f2315f0ec4c8632051c9a8dc2b7ff731a5c367",
+    "artifacts/verification/2026-12-21-architecture/accept_release.py": "e334e015f66d7b803657d4d483bc35125a34c6d26e39066b7d6c313e4ff20552",
+    "artifacts/verification/2026-12-21-architecture/test_deploy.py": "acfc130b9f6b83dc1e17c6cf7334954c1683d2c226b315eba09118cb9a3054f6",
+    "artifacts/verification/2026-12-18-game-review/review_history.py": "7310551cd23014019d54afd847389709950c11326b68d876a6723c9480ef9ab1",
+    "artifacts/verification/2026-12-21-architecture/browser_release.cjs": "9f1a012d3a03bb444f6171406882688a6ac225f1d831ff6f08fb821759d8ea39",
+    "artifacts/verification/2026-12-21-maintenance/deploy_patch.py": "764b18a01ad807b802b7f806dcb7e1498e149ee469ca76f2f764a5eddd629781",
+    "artifacts/verification/2026-12-21-guidance-localization/accept_patch.py": "a84714fa2ad900aa3bbc164f5f15dfcca1b6c210ede2d37d8a97c98cbb7e70bf",
+    "artifacts/verification/2026-12-21-guidance-localization/browser_reports.cjs": "c7042fb8de9635235f3d1286b2f393ef9452ac7bdd54f675771ba63f6e936e6c",
+    "artifacts/verification/2026-12-21-guidance-localization/guidance_probe.py": "0a90f2b6ab086a76a45d99f8f08c7353d20b686d936e8caf6a716d9b3593b577",
+    "artifacts/verification/2026-12-21-guidance-localization/test_patch.py": "77c9d0262c0f8036e5e36e060015a4e2ff82c8f5b390dbb8186ad2a38d7e96aa",
+    "artifacts/verification/2026-12-21-maintenance/official/deploy_units.py": "8fd93a6e08cdc7866d3a0139c2d250a20eab68af49a14c4a3e33ee6e49d2579d",
+    "artifacts/verification/2026-12-21-maintenance/official/test_units.py": "97b1ff49c4f0598dc929b429ceb7cb59bbb5cd79f36920c8bee6b649320d48d7"
+  }
+}

@@ -834,6 +834,7 @@
   "currentDelivery": {
     "asOf": "2026-12-21",
     "scope": "web_candidate_isolation_and_deployment_maintenance",
+    "officialUnitGuard": "ConditionFileNotEmpty",
     "status": "live_verified_for_recorded_release",
     "evidence": "artifacts/verification/2026-12-21-maintenance/README.md",
     "manualPostReleaseAcceptance": "not_claimed",
@@ -1302,9 +1303,20 @@
     "previousReleaseId": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557",
     "officialRuntimeFilesMatched": 63
   },
+  "currentOfficialRelease": {
+    "recordedAt": "2026-12-21",
+    "baseGit": "ea5e53ca5fac6652c0c459e14d3e9ddf31ac7e37",
+    "implementationCommit": "0ae9ebe8ae023a1169a8a906e408d7a01a831f8f",
+    "releaseDirectory": "arch-20261221-8b1d216a932f0390-u",
+    "manifestSha256": "7c94dde06f5acce1cbefa4622afc2dce261236cf394a3866ebf3ce4419c93617",
+    "deliveryPin": "8b1d216a932f0390a66ed05a09abf75a164a01221a258943a0c3dbddb88f8f5d",
+    "receiptSha256": "89b1753b2fcfe8f26f58fd8c7945f1a93c26db8fdcba0935f7a489dfefa95161",
+    "receipt": "artifacts/verification/2026-12-21-maintenance/official/release.json",
+    "previousReleaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125"
+  },
   "currentProduction": {
     "recordedAt": "2026-12-21",
-    "scope": "Maintained Web and two-group QQBot services, retained H5 and cleaned service configuration",
+    "scope": "Web API and worker, retained H5 and shared release before the official-only service update",
     "url": "https://www.chickenbro.cloud/",
     "database": "chickenbro_prod",
     "status": "production_verified",
@@ -1487,9 +1499,9 @@
       "name": "炸鸡 QQBot",
       "status": "approved_groups_candidate_active",
       "sourceDelivery": "tracked_with_independent_runtime_manifest",
-      "sourceEvidence": "artifacts/verification/2026-12-21-maintenance/delivery.json",
-      "cloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-456a9464bce445b6-m",
-      "previousCloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-8ae8eb63a653bfd4-q",
+      "sourceEvidence": "artifacts/verification/2026-12-21-maintenance/official/delivery.json",
+      "cloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-8b1d216a932f0390-u",
+      "previousCloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-456a9464bce445b6-m",
       "evidence": "artifacts/verification/2026-12-21-maintenance/README.md",
       "retirementEvidence": "artifacts/verification/2026-10-16-retire-legacy-qq/cloud-final.json"
     },

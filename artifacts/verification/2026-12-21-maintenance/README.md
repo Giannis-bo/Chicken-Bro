@@ -1,8 +1,14 @@
 # 2026-12-21 仓库和部署环境维护
 
-当前运行版本为 `arch-20261221-456a9464bce445b6-m`。正式站、SSH 隧道验收站、官方 QQBot 均已切换并核验。两套 H5 各自保留 `arch-20261221-b98c825f666801c5-a` 的构建。数据库没有新增迁移，两个授权群范围保持不变。
+正式站与 SSH 隧道验收站运行 `arch-20261221-456a9464bce445b6-m`。官方 QQBot 在共同更新后，独立切换到 `arch-20261221-8b1d216a932f0390-u`。两套 H5 各自保留 `arch-20261221-b98c825f666801c5-a` 的构建。数据库没有新增迁移，两个授权群范围保持不变。
 
-## 版本和验证
+## 官方服务配置补充更新
+
+- [打包脚本](official/package_units.py)从 `0ae9ebe8ae023a1169a8a906e408d7a01a831f8f` 生成[官方包](official/delivery.json)。63 个文件中仅更改两份基础服务模板。发布覆盖文件缺失或为空时禁止启动。已停用 3 个旧版发布命令和绑定旧路径的战斗探针，保留授权绑定工具。
+- [云端专项](official/checks.json)共 271 项通过，零跳过。[发布及恢复脚本](official/deploy_units.py)的[隔离测试](official/test_units.py)覆盖两个基础单元和两个覆盖文件的全部 16 种组合。连同原有发布测试共 36 项通过。官方库 39 张表与基础单元在隔离环境恢复比对通过。
+- [官方运行回执](official/release.json)记录了正式激活与 61 秒观测。7 种明确命令均未调用模型。3 次动态引导各回复一次，其中 2 次使用模型，1 次在 10.024 秒返回本地说明。未向真实群投递。4 个 Web 进程与 H5 文件未变。
+
+## 共同更新的版本和验证
 
 - 以 `92d0910c73281b481ee00426a245f545851d9efd` 为基线。代码检查见[云端测试及切换前检查](checks.json)。打包源码为 `ef3c4e196fcc312b5cdd84d2d3d6cc48afa934b6`，切换前远端 main 为 `642873a743c00d6fc17cb6db4c577be337d381c0`。后续证据和文档提交可与运行制品分开核对。
 - [打包脚本](package_patch.py)对应[逐文件清单](delivery.json)。Web 后端移除了旧的测试站启动器，更新验收站启动和登录配置校验。官方包仅共享配置校验的变更。前端输入和两套 Web 清单未变，未重新构建。公网 21 个文件及 3 个入口逐一比对通过。
@@ -21,13 +27,14 @@
 
 ## 恢复和核对
 
-先按[生产 Runbook](../../../docs/chickenbro-simc-production-runbook.md)核对目标版本、执行器和恢复条件。应用回退目标为 `arch-20261221-8ae8eb63a653bfd4-q`。应用回退沿用整理后的配置和现有 H5。不要用整理前的执行器直接覆盖当前配置。
+先按[生产 Runbook](../../../docs/chickenbro-simc-production-runbook.md)核对目标版本、执行器和恢复条件。Web 回退目标为 `arch-20261221-8ae8eb63a653bfd4-q`。官方 QQBot 单独回退到 `arch-20261221-456a9464bce445b6-m`，恢复该版本的基础服务文件和覆盖文件。执行前确认覆盖文件能指向前一版工作目录。不要将已退役的 10 月版本恢复为默认程序。Web 回退沿用整理后的配置和现有 H5。
 
 云端恢复材料位于主机的 `/var/lib/chickenbro-maintenance-20261221`，仅 root 可读。材料保留在同一主机。恢复到新的隔离目录进行比较，确认现有配置、业务写入和目标引用后再按授权逐项处理。
 
 | 材料 | 核对方法 |
 | --- | --- |
 | `config2/originals.tar` | 对照 `config2/plan.json` 的备份摘要与修改前各文件摘要、模式。复核 `config2/result.json`、当前有效配置与发布绑定。配置独立还原比对已完成，未在生产覆盖演练。 |
+| 官方基础配置 | `/var/lib/chickenbro-architecture-20261221/arch-20261221-8b1d216a932f0390-u/systemd.tar` 和 `restored` 由官方专用执行器与私有清单校验。应用回退无需覆盖数据库。 |
 | `retired/payload.tar` | 对照 `retired/verified.json` 和 `retired/result.json`，原路径已停用。 |
 | 各批次的 `payload.tar.zst` | 从 `result.json` 核对归档与 `plan.json` 的 SHA-256，再核对 `inventory.jsonl.gz`、`verified.json` 和 `moved.json`。 |
 | 本地分支和工作树 | 在主仓库核对归档引用。项目外的私有维护目录保留校验文件、原工作树登记和恢复说明。 |

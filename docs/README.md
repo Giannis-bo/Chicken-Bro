@@ -17,7 +17,7 @@
 
 ## 状态记录怎么读
 
-`project-state.json` 是机器兼容的事实账本，保留了历史字段，不能通读后将所有授权叠加。`targetProduct` 描述当前产品，`executionAuthority` 指向执行入口；`incrementalWork` 和相关事项给出各批次证据。`poe2` 记录构筑能力和该批发布信息。最近一次部署看 `currentProduction` 与 `currentDelivery`，Web 和官方 QQBot 的生效路径看 `productSurfaces`。`delivery`、`gates`、`refactorEvidence`、`productRelease` 与 `historicalRebuild` 中注明的历史范围不授权新操作。运行身份在操作前重新核对。
+`project-state.json` 是机器兼容的事实账本，保留了历史字段，不能通读后将所有授权叠加。`targetProduct` 描述当前产品，`executionAuthority` 指向执行入口；`incrementalWork` 和相关事项给出各批次证据。`poe2` 记录构筑能力和该批发布信息。当前交付看 `currentDelivery`。Web 发布见 `currentProduction`，独立更新的官方 QQBot 见 `currentOfficialRelease`，实际生效的服务目录与前一版本见 `productSurfaces`。`delivery`、`gates`、`refactorEvidence`、`productRelease` 与 `historicalRebuild` 中注明的历史范围不授权新操作。运行身份在操作前重新核对。
 
 ## 文档维护规则
 

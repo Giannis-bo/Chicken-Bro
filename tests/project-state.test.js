@@ -462,12 +462,88 @@ test('current release links the normalized units, retained Web files and isolate
     assert.ok(turn.tools.some(([tool, status]) => tool === 'simc.get' && status === 'completed'))
     assert.equal(turn.revision, state.currentDelivery.codex.runtimeRevision)
   }
-  assert.equal(qqbot.backend, state.productSurfaces.officialQqBot.cloudDirectory)
-  assert.equal(qqbot.retainedPrevious, state.productSurfaces.officialQqBot.previousCloudDirectory)
+  assert.equal(qqbot.backend, state.productSurfaces.officialQqBot.previousCloudDirectory)
   assert.equal(qqbot.approvedGroupCount, 2)
   assert.ok(qqbot.queryOnly && qqbot.toolFreeGuidance && qqbot.gatewayReady && !qqbot.testMessagesSent)
   assert.equal(qqbot.version, 'bounded-model-guidance-v3')
   assert.ok(qqbot.guidance.length && qqbot.guidance.every(p => p.commandModelCalls === 0 && p.commands === 7))
+})
+
+test('official service templates and recovery material match the isolated QQBot update', () => {
+  const state = readJson('docs/project-state.json')
+  const current = state.currentOfficialRelease
+  const parent = state.currentProduction
+  const surface = state.productSurfaces.officialQqBot
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+  const checked = (name, expected) => {
+    const bytes = fs.readFileSync(path.join(repositoryRoot, name))
+    assert.equal(hash(bytes), expected, name)
+    return JSON.parse(bytes)
+  }
+  const receipt = checked(current.receipt, current.receiptSha256)
+  const folder = path.dirname(current.receipt)
+  const checks = checked(folder + '/checks.json', receipt.preReleaseSha256)
+  const delivery = checked(surface.sourceEvidence, current.deliveryPin)
+  const before = checked(path.dirname(parent.evidence) + '/delivery.json', parent.deliveryPin)
+  assert.equal(parent.receiptSha256, receipt.parentReceiptSha256)
+  assert.equal(parent.releaseDirectory, receipt.retainedWebRuntime)
+  assert.equal(parent.manifestSha256, receipt.parentManifest)
+  assert.equal(current.previousReleaseId, parent.deliveryPin)
+  assert.equal(delivery.parentDelivery, parent.deliveryPin)
+  assert.equal(current.baseGit, receipt.pushedBeforeDeployment)
+  assert.equal(current.implementationCommit, delivery.sourceCommit)
+  assert.equal(receipt.sourceCommit, checks.sourceCommit)
+  assert.equal(receipt.sourceCommit, delivery.sourceCommit)
+  assert.equal(receipt.releasePin, current.manifestSha256)
+  assert.equal(receipt.deliveryPin, current.deliveryPin)
+  assert.equal(checks.deliverySha256, current.deliveryPin)
+  assert.equal(checks.guard, state.currentDelivery.officialUnitGuard)
+  assert.equal(hash(JSON.stringify(receipt.toolSources)), receipt.toolManifestSha256)
+  assert.equal(receipt.toolManifestSha256, checks.toolManifestSha256)
+  for (const [file, sha] of Object.entries(receipt.toolSources)) {
+    assert.equal(hash(fs.readFileSync(path.join(repositoryRoot, file))), sha, file)
+  }
+  assert.deepEqual(Object.keys(delivery.qqbot), Object.keys(before.qqbot))
+  const changed = Object.keys(delivery.qqbot).filter(file => delivery.qqbot[file] !== before.qqbot[file])
+  assert.deepEqual(changed, checks.unitTemplates.map(name => 'server/qq-official/' + name).sort())
+  assert.equal(changed.length, 2)
+  for (const file of changed) {
+    assert.equal(hash(fs.readFileSync(path.join(repositoryRoot, file))), delivery.qqbot[file], file)
+  }
+  assert.equal(receipt.activatedTemplatesMatched, 2)
+  assert.equal(receipt.isolatedRestoredTemplates, 2)
+  assert.equal(receipt.manualPostReleaseAcceptance, 'not_claimed')
+  assert.equal(receipt.publicWebFilesMatched, Object.keys(before.production).length)
+  assert.equal(receipt.publicEntryPointsMatched, 3)
+  assert.equal(receipt.publicReadiness.status, 'ready')
+  const bot = receipt.target
+  assert.equal(path.basename(bot.backend), current.releaseDirectory)
+  assert.equal(current.releaseDirectory, receipt.label)
+  assert.equal(bot.backend, surface.cloudDirectory)
+  assert.equal(bot.retainedPrevious, surface.previousCloudDirectory)
+  assert.equal(path.basename(bot.retainedPrevious), parent.releaseDirectory)
+  assert.equal(bot.approvedGroupCount, 2)
+  assert.ok(bot.sameProcesses && bot.noRestarts && bot.emptyQueues && bot.recovery.verified)
+  assert.equal(bot.recovery.migrations, 0)
+  assert.ok(bot.observed.samples >= 11 && bot.observed.durationSeconds >= 60 && bot.observed.errorsSinceStart === 0)
+  assert.ok(bot.gatewayReady && bot.queryOnly && bot.toolFreeGuidance && !bot.testMessagesSent)
+  assert.equal(bot.version, state.currentDelivery.officialGuidance.version)
+  assert.ok(bot.guidance.length && bot.guidance.every(p => p.commands === 7 && p.commandModelCalls === 0 &&
+    p.samples.length === 3 && p.samples.every(sample => sample.outputs === 1 && sample.replySeconds <= 10.5)))
+  for (const key of ['production', 'candidate', 'qqbot']) {
+    const status = receipt.servicesRechecked[key]
+    assert.ok(status.unchangedProcesses && status.verifiedRecoveryPaths)
+    assert.deepEqual([status.errors, status.terminalInconsistent, status.restarts], [0, 0, 0])
+  }
+  const guide = fs.readFileSync(path.join(repositoryRoot, 'docs/chickenbro-simc-production-runbook.md'), 'utf8')
+  const [section] = guide.split('## 当前双游戏和官方渠道').slice(1)
+  const commands = section.split('\n## ')[0].split('```bash\n')[2].split('```')[0]
+  for (const binding of [
+    'runner=' + receipt.executor,
+    'pin=' + receipt.releasePin,
+    'label=' + receipt.label,
+    'echo "' + receipt.executorSha256 + '  $runner" | sudo sha256sum -c -',
+  ]) assert.ok(commands.split('\n').includes(binding), binding)
 })
 
 test('project state records the accepted production boundary and completed local/cloud cleanup', () => {
@@ -554,6 +630,7 @@ test('every local link in retained Markdown resolves to another retained path', 
     'docs/badcase-workflow-operations.md',
     'docs/development.md',
     'docs/test-account-login.md',
+    'server/qq-official/README.md',
     'docs/user-guide.md',
     readJson('docs/project-state.json').currentProduction.evidence,
     'docs/README.md',
