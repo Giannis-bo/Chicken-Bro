@@ -38,13 +38,14 @@ with psycopg.connect(dbname=db, host=host, port=port) as con:
         state.append((name, *row))
     # Verify the application role's effective grants too. A data-only match
     # would miss an unusable restore after a retry on an already migrated DB.
-    access = list(con.execute('''SELECT schemaname, tablename,
-        has_schema_privilege('wow_app', schemaname, 'USAGE'),
-        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'SELECT'),
-        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'INSERT'),
-        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'UPDATE'),
-        has_table_privilege('wow_app',format('%I.%I',schemaname,tablename),'DELETE')
-        FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY 1,2'''))
+    access = list(con.execute('''SELECT schemaname, tablename, principal,
+        has_schema_privilege(principal, schemaname, 'USAGE'),
+        has_table_privilege(principal,format('%I.%I',schemaname,tablename),'SELECT'),
+        has_table_privilege(principal,format('%I.%I',schemaname,tablename),'INSERT'),
+        has_table_privilege(principal,format('%I.%I',schemaname,tablename),'UPDATE'),
+        has_table_privilege(principal,format('%I.%I',schemaname,tablename),'DELETE')
+        FROM pg_tables CROSS JOIN (VALUES ('wow_app'::name),('cwidentity'::name)) AS roles(principal)
+        WHERE schemaname NOT IN ('pg_catalog','information_schema') ORDER BY 1,2,3'''))
     installed = con.execute("SELECT EXISTS(SELECT 1 FROM ops.schema_migrations WHERE id=%s)",
                             ('0022_poe2_worker_reliability',)).fetchone()[0]
     print(json.dumps([len(names),hashlib.sha256(json.dumps([state,access]).encode()).hexdigest(),
@@ -158,8 +159,11 @@ def recovery(folder, backend, label):
     record = {}
     try:
         endpoint = ['-h', pgroot, '-p', PORT]
+        # Restore existing grants on identity in the private cluster. No login
+        # credentials or membership in application roles are copied.
         postgres(BIN / 'psql', *endpoint, '-XAt', '-v', 'ON_ERROR_STOP=1', '-d', 'postgres',
-                 '-c', 'CREATE ROLE wow_app NOLOGIN; CREATE ROLE wow_migrator NOLOGIN;')
+                 '-c', 'CREATE ROLE wow_app NOLOGIN; CREATE ROLE wow_migrator NOLOGIN; '
+                       'CREATE ROLE cwidentity NOLOGIN;')
         for target, database in DB.items():
             before, dump = postgres(RUNTIME, '-I', '-B', '-c', SNAPSHOT, database, '/var/run/postgresql',
                                     '5432', 'dump').split(b'\n', 1)
