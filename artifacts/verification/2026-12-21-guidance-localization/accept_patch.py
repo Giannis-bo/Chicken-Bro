@@ -33,7 +33,9 @@ def guidance(release):
     require(result.returncode == 0, 'tool-free guidance failed')
     receipt = json.loads(result.stdout)
     require(receipt['version'] == 'bounded-model-guidance-v3' and receipt['commandModelCalls'] == 0
-            and receipt['commands'] == 7 and len(receipt['samples']) == 3, 'guidance identity mismatch')
+            and receipt['commands'] == 7 and len(receipt['samples']) == 3
+            and receipt['saturated'] == {'outputs': 1, 'calls': 0, 'reason': 'busy'},
+            'guidance identity mismatch')
     safe_json(release.state / ('guidance-' + str(time.time_ns()) + '.json'), receipt)
     print(json.dumps(receipt), flush=True)
     for s in receipt['samples']:
@@ -43,23 +45,40 @@ def guidance(release):
             'guidance deadline or dispatch failure')
 
 
-def history(w):
-    from server.app.simulation.localization import catalog_for_build, localize_report
+def read_history(w):
+    from server.app.simulation.application import (
+        SimulationJobView, public_simulation_report, validated_simulation_result_provenance)
+    from server.app.simulation.repository import PostgresSimulationRepository as Repo, _HISTORY_PROJECTION
     totals = Counter()
     counts = Counter()
+    phase = 0
     with w.connect() as c:
         c.execute('SET TRANSACTION READ ONLY')
-        for report, identity, revision in c.execute("""
-                SELECT result_json->'report',result_json->'reportIdentity',runtime_revision
-                FROM simc.simulation_results WHERE result_json ? 'report'
-                ORDER BY created_at DESC LIMIT 3000"""):
-            build = report['engine']['gameVersion']
-            names = localize_report(report, identity, catalog_for_build(build), engine_revision=revision)
-            totals[names['status']] += 1
-            counts[build] += 1
-    receipt = {'reports': dict(totals), 'byBuild': dict(counts)}
+        with c.cursor(name='verify_report_history') as cursor:
+            cursor.itersize = 16
+            cursor.execute(f"""
+                SELECT {_HISTORY_PROJECTION} FROM simc.simulation_results r
+                LEFT JOIN simc.simulation_jobs j ON j.id=r.job_id AND j.user_id=r.user_id
+                LEFT JOIN simc.source_snapshots s ON s.id=j.snapshot_id AND s.user_id=j.user_id
+                WHERE r.result_json ? 'report' ORDER BY r.created_at DESC, r.id DESC LIMIT 3000""")
+            for row in cursor:
+                require(len(row) == 33 and row[0] and row[22], 'missing job or source')
+                view = SimulationJobView(job=Repo._job_from_row(row[:11]),
+                    result=Repo._result_from_row(row[11:22]), snapshot=Repo._snapshot_from_row(row[22:]))
+                require(validated_simulation_result_provenance(view), 'unverified result provenance')
+                report = public_simulation_report(view, localized=True)
+                totals[report['localization']['status']] += 1
+                counts[report['engine']['gameVersion']] += 1
+                phase += int('phaseEvidence' in view.result.result)
+    return {'reports': dict(totals), 'byBuild': dict(counts), 'phaseReports': phase,
+            'validatedMetricsAndProvenance': sum(totals.values())}
+
+
+def history(w):
+    receipt = read_history(w)
     print(w.target, 'history', json.dumps(receipt), flush=True)
     safe_json(w.storage / 'history.json', receipt)
+    totals = receipt['reports']
     require(sum(totals.values()) > 0 and set(totals) == {'complete'}, 'incomplete report history')
 
 

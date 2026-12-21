@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+from concurrent.futures import Future
 
 sys.path.insert(0, os.getcwd())
 from server.app.chickenbro.codex_adapter import _load_profile, _repair_profile
@@ -28,7 +29,9 @@ class MemoryQueue:
         self.job = {'request': {'kind': 'guidance', 'message': message}}
         self.results = []
 
-    def claim_query(self):
+    def claim_query(self, *, guidance_only=False):
+        if guidance_only and self.job:
+            assert self.job['request']['kind'] == 'guidance'
         job, self.job = self.job, None
         return job
 
@@ -85,6 +88,24 @@ def dynamic(message, trace, category):
         service.close()
 
 
+def saturated(trace):
+    queue = MemoryQueue('我想看看朋友打钥匙的表现，有什么办法？')
+    service = QueryService(queue, None, guidance_writer=trace)
+    battle, late = Future(), Future()
+    service.active.update({battle: {'request': {'kind': 'battle_summary'}}, late: None})
+    try:
+        service.advance()
+        assert len(queue.results) == 1 and trace.calls == 0
+        late.set_result({'status': 'ready', 'text': '迟到结果'})
+        service.advance()
+        assert len(queue.results) == 1 and set(service.active) == {battle}
+        packet = queue.results[0][1]
+        assert packet['errorCode'] == 'busy' and '/角色大米查询' in packet['text']
+        return {'outputs': len(queue.results), 'calls': trace.calls, 'reason': packet['errorCode']}
+    finally:
+        service.close()
+
+
 def check():
     direct = (('鸡哥，怎么查魔兽角色？', '/角色查询'), ('如何查团本成绩', '/角色团本查询'),
               ('怎么查大秘境记录', '/角色大米查询'), ('怎么分析WCL', '/战斗分析'),
@@ -98,11 +119,12 @@ def check():
         assert result['source'] == 'command' and result['modelCalls'] == 0
     elapsed = time.monotonic() - start
     assert elapsed < 1
+    busy = saturated(trace)
     samples = [dynamic(message, trace, category) for category, message in (
         ('chat', '能聊天吗'), ('mplus', '我想看看朋友打钥匙的表现，有什么办法？'),
         ('capabilities', '你能做些什么呀？'))]
     print(json.dumps({'version': VERSION, 'commands': len(direct), 'commandModelCalls': 0,
-                      'commandBatchMs': round(elapsed * 1000, 3), 'samples': samples}))
+                      'commandBatchMs': round(elapsed * 1000, 3), 'saturated': busy, 'samples': samples}))
 
 
 check()

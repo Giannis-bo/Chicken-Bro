@@ -1,7 +1,6 @@
 {
-  "sourceCommit": "cf644d84986dba077109a9af716d039fdd167335",
-  "deliverySha256": "0357226460c2f03b79658d7def2d2091e6d279a78c127b055e9226de755e0184",
-  "cloudSuiteCommit": "e333fbc8e478206db52b99fcb64eb764ce2661aa",
+  "sourceCommit": "5cd6e1fc368be4d011f6015f43684da3ac0a496c",
+  "deliverySha256": "8ae8eb63a653bfd407f3c436b4d18835139aa7519a9770e5d4dba548046a0035",
   "baseline": "398e569aeff17e804f6c77289e5d94bb4b592c50",
   "environment": "wow-lighthouse / isolated databases and release trees",
   "guidance": {
@@ -15,15 +14,20 @@
       "version": "bounded-model-guidance-v3",
       "commands": 7,
       "commandModelCalls": 0,
-      "commandBatchMs": 2.226,
+      "commandBatchMs": 1.822,
+      "saturated": {
+        "outputs": 1,
+        "calls": 0,
+        "reason": "busy"
+      },
       "samples": [
         {
           "case": "chat",
           "delivered": "model",
-          "replySeconds": 7.995,
+          "replySeconds": 7.177,
           "calls": 1,
           "modelResult": "ready",
-          "modelSeconds": 7.97,
+          "modelSeconds": 7.15,
           "reason": null,
           "modelError": null,
           "outputs": 1
@@ -31,10 +35,10 @@
         {
           "case": "mplus",
           "delivered": "model",
-          "replySeconds": 9.022,
+          "replySeconds": 8.253,
           "calls": 1,
           "modelResult": "ready",
-          "modelSeconds": 9,
+          "modelSeconds": 8.25,
           "reason": null,
           "modelError": null,
           "outputs": 1
@@ -42,10 +46,10 @@
         {
           "case": "capabilities",
           "delivered": "model",
-          "replySeconds": 7.591,
+          "replySeconds": 6.221,
           "calls": 1,
           "modelResult": "ready",
-          "modelSeconds": 7.56,
+          "modelSeconds": 6.2,
           "reason": null,
           "modelError": null,
           "outputs": 1
@@ -56,19 +60,35 @@
     "transport": false
   },
   "historyReplay": {
-    "projection": "Names, game build, class, verified report identity and engine revision only",
+    "projection": "Read-only joined repository records, validated_simulation_result_provenance and public_simulation_report(localized=True) using the pinned application",
     "production": {
-      "reports": 177,
-      "complete": 177
+      "reports": {
+        "complete": 177
+      },
+      "byBuild": {
+        "12.1.7.71535": 12,
+        "12.1.5.70391": 47,
+        "12.1.0.69933": 4,
+        "12.1.0.69814": 32,
+        "12.1.0.69299": 82
+      },
+      "phaseReports": 10,
+      "validatedMetricsAndProvenance": 177
     },
     "candidate": {
-      "reports": 15,
-      "complete": 15
+      "reports": {
+        "complete": 15
+      },
+      "byBuild": {
+        "12.1.7.71535": 15
+      },
+      "phaseReports": 0,
+      "validatedMetricsAndProvenance": 15
     }
   },
   "checks": {
     "qqbot": {
-      "passed": 268,
+      "passed": 269,
       "skipped": 0
     },
     "poe2": {
@@ -76,7 +96,7 @@
       "skipped": 0
     },
     "backend": {
-      "passed": 949,
+      "passed": 950,
       "skipped": [
         "Windows directory junction on Linux"
       ]
@@ -91,6 +111,15 @@
       14
     ],
     "releaseFaultTests": 30,
-    "catalogRebuild": "identical gzip and manifest"
+    "catalogRebuild": "identical gzip and manifest",
+    "simcDomainAndUI": 71,
+    "crossRegressions": {
+      "qqbot": 51,
+      "simc": 129
+    }
+  },
+  "cloudSuiteCommits": {
+    "qqbot": "373eb4c91f382853533162689637663de04e6d2f",
+    "poe2": "e333fbc8e478206db52b99fcb64eb764ce2661aa"
   }
 }
