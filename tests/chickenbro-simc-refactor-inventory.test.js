@@ -168,6 +168,15 @@ test('the current repository has a final keep-or-delete disposition with no migr
   assert.deepEqual(migrating, [])
 })
 
+test('historical deletion rules do not select a tracked project file', () => {
+  const rules = loadRules(rulesPath)
+  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: repositoryRoot, encoding: 'utf8' })
+    .split('\0')
+    .filter(Boolean)
+  const selected = tracked.filter(file => classifyPath(file, rules).disposition === 'delete')
+  assert.deepEqual(selected, [])
+})
+
 test('CLI may replace only its output file while rejecting every other tracked change', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'chickenbro-simc-inventory-cli-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
