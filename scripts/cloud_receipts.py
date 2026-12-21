@@ -117,7 +117,9 @@ def record(suite, log_path):
     head = rev("HEAD")
     data = source(suite, head)
     with Path(log_path).open("xb") as out:
-        result = subprocess.run(data["command"], stdout=out, stderr=subprocess.STDOUT)
+        # Keep stdout diagnostics in order with unittest's stderr summary.
+        result = subprocess.run(data["command"], stdout=out, stderr=subprocess.STDOUT,
+                                env={**os.environ, "PYTHONUNBUFFERED": "1"})
     log = Path(log_path).read_bytes()
     report = log.decode("utf-8", "replace")
     summary = re.search(r"\nRan (\d+) tests? in [\d.]+s\s+OK\s*\Z", report)
