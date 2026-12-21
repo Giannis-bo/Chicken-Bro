@@ -6,13 +6,16 @@ from .urls import parse_character_url
 from .repository import issue
 
 class ImportWorker:
-    def __init__(self,repository,engine,*,worker_id=None,collect=None,map=None,convert=None):
+    def __init__(self,repository,engine,*,worker_id=None,collect=None,map=None,convert=None,monitor=None):
+        self.monitor=monitor
         self.repository=repository;self.engine=engine
         self.worker_id=worker_id or f'poe2-import-{uuid4()}'
         self.collect=collect;self.map=map;self.convert=convert
 
     def run_once(self):
         row=self.repository.claim(self.worker_id)
+        if self.monitor:
+            self.monitor.polled("poe2_import")
         if row is None:return False
         try:
             xml=row.source_xml

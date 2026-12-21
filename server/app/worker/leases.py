@@ -48,19 +48,20 @@ def enqueue_job(
     )
 
 
-def require_current_lease(cursor: Any, job_id: UUID, worker_id: str) -> None:
-    cursor.execute(
-        """
-        SELECT id
-        FROM ops.job_queue
-        WHERE id = %s
-          AND status = 'running'
-          AND lease_owner = %s
-          AND lease_expires_at > now()
+# The worker name may be reused after a restart. Lock this claim generation
+# first, then check wall time after any lock wait (now() is transaction time).
+_LOCK_CLAIM = """
+    WITH locked_claim AS MATERIALIZED (
+        SELECT id, lease_expires_at FROM ops.job_queue
+        WHERE id = %s AND status = 'running' AND lease_owner = %s AND attempt = %s
         FOR UPDATE
-        """,
-        (job_id, worker_id),
     )
+"""
+_LIVE_CLAIM = "SELECT id FROM locked_claim WHERE lease_expires_at > clock_timestamp()"
+
+
+def require_current_lease(cursor: Any, job_id: UUID, worker_id: str, attempt: int) -> None:
+    cursor.execute(_LOCK_CLAIM + _LIVE_CLAIM, (job_id, worker_id, attempt))
     if cursor.fetchone() is None:
         raise LostLeaseError("job lease is no longer owned by this worker")
 
@@ -93,8 +94,10 @@ RETURNING jobs.id, jobs.domain, jobs.command_type, jobs.aggregate_id,
 
 
 class PostgresJobQueue:
-    def __init__(self, connection_factory: Callable[[], Any]):
+    def __init__(self, connection_factory: Callable[[], Any], *,
+                 on_terminal_failure: Callable[[Any, UUID], int] | None = None):
         self._connection_factory = connection_factory
+        self._on_terminal_failure = on_terminal_failure
 
     def enqueue(
         self,
@@ -129,28 +132,26 @@ class PostgresJobQueue:
             return None
         return self._lease_from_row(row)
 
-    def heartbeat(self, job_id: UUID, *, worker_id: str, lease_seconds: int) -> None:
+    def heartbeat(self, job_id: UUID, *, worker_id: str, attempt: int, lease_seconds: int) -> None:
         if not 1 <= lease_seconds <= 3600:
             raise ValueError("lease_seconds must be between 1 and 3600")
         sql = """
             UPDATE ops.job_queue
-            SET lease_expires_at = now() + make_interval(secs => %s),
-                heartbeat_at = now(), updated_at = now()
-            WHERE id = %s AND status = 'running' AND lease_owner = %s
+            SET lease_expires_at = clock_timestamp() + make_interval(secs => %s),
+                heartbeat_at = clock_timestamp(), updated_at = clock_timestamp()
         """
-        self._lease_update(sql, (lease_seconds, job_id, worker_id))
+        self._lease_update(job_id, worker_id, attempt, sql, (lease_seconds,))
 
-    def succeed(self, job_id: UUID, *, worker_id: str) -> None:
+    def succeed(self, job_id: UUID, *, worker_id: str, attempt: int) -> None:
         sql = """
             UPDATE ops.job_queue
             SET status = 'succeeded', lease_owner = '',
                 lease_expires_at = NULL, heartbeat_at = NULL,
                 public_error_code = '', updated_at = now()
-            WHERE id = %s AND status = 'running' AND lease_owner = %s
         """
-        self._lease_update(sql, (job_id, worker_id))
+        self._lease_update(job_id, worker_id, attempt, sql, ())
 
-    def fail(self, job_id: UUID, *, worker_id: str, error_code: str, retryable: bool) -> None:
+    def fail(self, job_id: UUID, *, worker_id: str, attempt: int, error_code: str, retryable: bool) -> None:
         if _ERROR_CODE.fullmatch(error_code) is None:
             raise ValueError("error_code must be a stable public literal")
         sql = """
@@ -165,16 +166,27 @@ class PostgresJobQueue:
                 END,
                 lease_owner = '', lease_expires_at = NULL, heartbeat_at = NULL,
                 public_error_code = %s, updated_at = now()
-            WHERE id = %s AND status = 'running' AND lease_owner = %s
         """
-        self._lease_update(sql, (retryable, retryable, error_code, job_id, worker_id))
+        self._lease_update(job_id, worker_id, attempt, sql, (retryable, retryable, error_code))
 
-    def _lease_update(self, sql: str, params: tuple[object, ...]) -> None:
+    def _lease_update(self, job_id: UUID, worker_id: str, attempt: int, sql: str, params: tuple[object, ...]) -> None:
         with self._connection_factory() as connection:
             with connection.cursor() as cursor:
-                cursor.execute(sql, params)
+                cursor.execute(_LOCK_CLAIM + sql + f""" WHERE id IN ({_LIVE_CLAIM})
+                               RETURNING status, (SELECT lease_expires_at FROM locked_claim) AS deadline""",
+                               (job_id, worker_id, attempt, *params))
                 if cursor.rowcount != 1:
                     raise LostLeaseError("job lease is no longer owned by this worker")
+                if self._on_terminal_failure is None:
+                    return
+                transition = cursor.fetchone()
+                if _row_value(transition, "status", 0) == "failed":
+                    self._on_terminal_failure(cursor, job_id)
+                    # The queue update cleared the lease. Its locked, original
+                    # deadline still fences a callback waiting on another row.
+                    cursor.execute("SELECT clock_timestamp() < %s AS valid", (_row_value(transition, "deadline", 1),))
+                    if not _row_value(cursor.fetchone(), "valid", 0):
+                        raise LostLeaseError("job lease expired during terminal failure")
 
     @staticmethod
     def _lease_from_row(row: Any) -> JobLease:

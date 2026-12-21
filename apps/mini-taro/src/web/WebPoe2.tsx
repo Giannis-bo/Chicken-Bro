@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 import {wowApi, type ClientAuthContext, type ApiResult} from '@wow-mini/api-client'
-import type {Poe2Build, Poe2Changes, Poe2Comparison, Poe2Job, Poe2Result} from '@wow-mini/domain'
+import type {Poe2Build, Poe2BuildImport, Poe2Changes, Poe2Comparison, Poe2Job, Poe2Result} from '@wow-mini/domain'
 import {poe2BuildVersion, poe2Term, poe2GemInput, poe2Slots, poe2Config, poe2Unsupported} from '@wow-mini/domain'
 import styles from './WebPoe2.module.scss'
 import Poe2PassiveTree from './Poe2PassiveTree'
@@ -16,6 +16,10 @@ const errors: Record<string, string> = {
   POE2_ENGINE_VERSION_MISMATCH: '此构筑与计算引擎版本不一致，请检查导出版本。',
   POE2_TREE_VERSION_MISMATCH: '天赋树版本与导入内容不一致，请重新导出。',
   POE2_ENGINE_BUSY: '计算资源正在使用，请稍后重试。', POE2_ENGINE_TIMEOUT: '此构筑计算超时，请精简方案后重试。',
+  POE2_IMPORT_PENDING: '正在导入此构筑，请稍后重试。重试会继续使用这次导入记录。',
+  POE2_ATTEMPTS_EXHAUSTED: '计算多次中断，请稍后重试。',
+  POE2_CALCULATION_FAILED: '计算未完成，请核对构筑后重试。',
+  POE2_IDEMPOTENCY_CONFLICT: '此请求对应的内容已变化，请重新发起操作。',
   POE2_ENGINE_UNAVAILABLE: '计算引擎暂不可用，请稍后重试。', POE2_BUILD_FORMAT_INVALID: '这里只接受 PoB 2 字符串，请重新复制完整导入码。',
   POE2_BUILD_INPUT_INVALID: '分享码无效，请检查是否复制完整。', POE2_ITEM_UNRECOGNIZED: '引擎未识别这件装备，请检查复制的装备文本。',
   POE2_GEM_UNRECOGNIZED: '引擎未识别技能，请核对名称、阶级与版本；未收录的国服名称需先核实。', POE2_PASSIVE_POINTS_EXCEEDED: '分配的天赋点超过角色等级预算。',
@@ -82,6 +86,7 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   const [overviewLoading, setOverviewLoading] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [importStage, setImportStage] = useState('')
   const [exportCode, setExportCode] = useState('')
   const [comparison, setComparison] = useState<Poe2Comparison | null>(null)
   const [step, setStep] = useState(1)
@@ -100,6 +105,9 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   const selectionEpoch = useRef(0)
   const inFlight = useRef(false)
   const pendingCalculation = useRef<{signature: string; key: string} | null>(null)
+  const pendingImport = useRef<{source: string; title: string; key: string} | null>(null)
+  const [resumable, setResumable] = useState<Poe2BuildImport | null>(null)
+  const [historyState, setHistoryState] = useState<'checking' | 'ready' | 'failed'>('checking')
   const activeBuild = builds.find(build => build.id === selected)
   const buildJobs = jobs.filter(job => job.buildId === selected)
   const currentJobs = buildJobs.filter(job => job.errorCode !== 'POE2_RESULT_BASELINE_MISMATCH' &&
@@ -113,21 +121,31 @@ export default function WebPoe2({auth}: {auth: Auth}) {
   const pending = currentJobs.some(job => job.status === 'queued' || job.status === 'running')
   const calculating = busy || pending || overviewLoading
 
-  useEffect(() => {
-    const current = ++generation.current
+  const loadHistory = () => {
+    const current = generation.current
     const selection = ++selectionEpoch.current
-    inFlight.current = false; pendingCalculation.current = null
-    setSource(''); setTitle(''); setItemText(''); setGems(''); setNodes(''); setError(''); setBusy(false)
-    setBuilds([]); setSelected(''); setDeleteTarget(''); setJobs([]); setStep(1); setComparison(null); setExportCode('')
+    setHistoryState('checking'); setError('')
     void wowApi.poe2.listBuilds(auth).then(response => {
       if (generation.current !== current) return
-      const rows = value(response).items
+      const {items: rows, pendingImport: task} = value(response)
       if (selectionEpoch.current !== selection) {
         setBuilds(existing => [...existing, ...rows.filter(row => !existing.some(build => build.id === row.id))])
         return
       }
-      setBuilds(rows); setSelected(rows[0]?.id ?? '')
-    }).catch(e => {if (generation.current === current && selectionEpoch.current === selection) setError(String(e.message))})
+      setHistoryState('ready'); setBuilds(rows)
+      if (task) void perform(active => followImport(task, active))
+      else setSelected(rows[0]?.id ?? '')
+    }).catch(e => {
+      if (generation.current !== current || selectionEpoch.current !== selection) return
+      setHistoryState('failed'); setError(String(e.message))
+    })
+  }
+  useEffect(() => {
+    generation.current++
+    inFlight.current = false; pendingCalculation.current = null; pendingImport.current = null
+    setSource(''); setTitle(''); setItemText(''); setGems(''); setNodes(''); setBusy(false); setImportStage(''); setResumable(null)
+    setBuilds([]); setSelected(''); setDeleteTarget(''); setJobs([]); setStep(1); setComparison(null); setExportCode('')
+    loadHistory()
     return () => {generation.current++}
   }, [auth])
   useEffect(() => {
@@ -188,17 +206,40 @@ export default function WebPoe2({auth}: {auth: Auth}) {
     const active = () => generation.current === current
     setBusy(true); setError('')
     try {await operation(active)} catch (e) {if (active()) setError(e instanceof Error ? e.message : '请求失败，请重试')}
-    finally {if (active()) {inFlight.current = false; setBusy(false)}}
+    finally {if (active()) {inFlight.current = false; setBusy(false); setImportStage('')}}
   }
   const importBuild = () => perform(async active => {
+    if (resumable) return followImport(resumable, active)
     const code = source.trim()
     if (!code || !/^[A-Za-z0-9+/_-]+={0,2}$/u.test(code)) throw new Error('这里只接受 PoB 2 字符串。请在 poe.ninja 的 POE2 角色页找到 IMPORT CODE FOR PATH OF BUILDING，点击复制后粘贴完整导入码。')
-    const build = value(await wowApi.poe2.importBuild({source: code, title: title.trim() || '我的 POE2 构筑', league: ''}, auth))
-    if (!active()) return
+    const name = title.trim() || '我的 POE2 构筑'
+    if (pendingImport.current?.source !== code || pendingImport.current.title !== name) {
+      pendingImport.current = {source: code, title: name, key: crypto.randomUUID()}
+    }
+    selectionEpoch.current++
+    const task = value(await wowApi.poe2.importBuild({source: code, title: name, league: '', idempotencyKey: pendingImport.current.key}, auth))
+    if (active()) await followImport(task, active)
+  })
+  const followImport = async (task: Poe2BuildImport, active: () => boolean) => {
+    const requestId = task.id
+    const deadline = Date.now() + 120_000
+    while (task.status === 'queued' || task.status === 'running') {
+      setResumable(task)
+      if (Date.now() >= deadline) throw new Error('POE2_IMPORT_PENDING')
+      setImportStage(task.status === 'queued' ? '构筑排队中…' : '正在解析构筑…')
+      await new Promise(resolve => window.setTimeout(resolve, 2000))
+      if (!active()) return
+      task = value(await wowApi.poe2.getBuildImport(requestId, auth))
+      if (!active()) return
+      if (task.id !== requestId) throw new Error('导入记录不匹配，请重试')
+    }
+    pendingImport.current = null; setResumable(null)
+    if (task.status !== 'succeeded') throw new Error(task.errorCode || 'POE2_IMPORT_PENDING')
+    const build = task.build
     selectionEpoch.current++
     setBuilds(current => [build, ...current.filter(item => item.id !== build.id)])
     setSelected(build.id); setSource(''); setStep(1)
-  })
+  }
   const deleteBuild = (buildId: string) => perform(async active => {
     value(await wowApi.poe2.deleteBuild(buildId, auth))
     if (!active()) return
@@ -234,7 +275,10 @@ export default function WebPoe2({auth}: {auth: Auth}) {
       <h2>我的构筑</h2>
       <p>POE2 正式版 · PoB 2</p>
       {!builds.length ? <p>导入 PoB 2 构筑，开始诊断与比较。</p> : null}
-      <button type="button" disabled={busy} onClick={() => {selectionEpoch.current++; setSelected(''); setSource(''); setTitle(''); setError(''); setStep(1)}}>＋ 导入新构筑</button>
+      <button type="button" disabled={busy} onClick={() => {
+        selectionEpoch.current++; pendingImport.current = null
+        setHistoryState('ready'); setResumable(null); setSelected(''); setSource(''); setTitle(''); setError(''); setStep(1)
+      }}>＋ 导入新构筑</button>
       {builds.map(build => <div key={build.id} className={styles['buildItem']} data-active={build.id === selected}>
         <button className={styles['buildSelect']} type="button" disabled={busy} aria-pressed={build.id === selected} onClick={() => {selectionEpoch.current++; setSelected(build.id); setDeleteTarget(''); setStep(1)}}>
           <span className={styles['buildName']}>{build.title}</span>
@@ -303,9 +347,11 @@ export default function WebPoe2({auth}: {auth: Auth}) {
           </div>
           <div className={styles['guideFooter']}><span>复制后，粘贴到下方即可导入。</span><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2" target="_blank" rel="noreferrer">PoB 2 项目 ↗</a><a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases" target="_blank" rel="noreferrer">下载 PoB 2 ↗</a></div>
         </div>
-        <label data-poe2-field>构筑名称（可选，仅用于管理）<input data-poe2-input value={title} maxLength={128} onChange={e => setTitle(e.target.value)} /></label>
-        <label data-poe2-field>PoB 2 字符串<textarea data-poe2-input data-poe2-textarea aria-label="构筑分享码" value={source} maxLength={2000000} rows={6} disabled={busy} onChange={e => setSource(e.target.value)} /></label>
-        <button type="button" disabled={busy} onClick={() => void importBuild()}>{busy ? '正在导入…' : '导入构筑'}</button>
+        <label data-poe2-field>构筑名称（可选，仅用于管理）<input data-poe2-input value={title} maxLength={128} disabled={busy || !!resumable} onChange={e => setTitle(e.target.value)} /></label>
+        <label data-poe2-field>PoB 2 字符串<textarea data-poe2-input data-poe2-textarea aria-label="构筑分享码" value={source} maxLength={2000000} rows={6} disabled={busy || !!resumable} onChange={e => setSource(e.target.value)} /></label>
+        {historyState === 'ready'
+          ? <button type="button" aria-live="polite" disabled={busy} onClick={() => void importBuild()}>{busy ? importStage || '正在导入…' : resumable ? '继续查看导入进度' : '导入构筑'}</button>
+          : <button type="button" aria-live="polite" disabled={historyState === 'checking'} onClick={loadHistory}>{historyState === 'checking' ? '正在检查导入记录…' : '重试加载导入记录'}</button>}
         </>}
       </section> : null}
       {activeBuild && step !== 1 ? <section className={styles['buildSummary']}><h2>{activeBuild.title}</h2><p>{poe2Term(String(activeBuild.summary['className'] ?? ''), 'class', activeBuild.engineVersion)} · {poe2Term(String(activeBuild.summary['ascendancy'] ?? ''), 'ascendancy', activeBuild.engineVersion)} · {String(activeBuild.summary['level'] ?? '—')} 级 · {poe2BuildVersion(activeBuild)} · 赛季 {activeBuild.league || '未标记'}</p></section> : null}

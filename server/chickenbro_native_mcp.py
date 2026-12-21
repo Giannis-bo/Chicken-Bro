@@ -393,6 +393,8 @@ POE2_TOOL_DEFINITIONS = (
     },
     {"name": "poe2_import", "description": "Import a PoB 2 share code or XML text into this account. Active tree 1_0 uses release PoB, archived 0.x trees use legacy PoB. Check engineVersion and summary.treeVersion. No URLs, paths or commands.",
      "inputSchema": {"type": "object", "additionalProperties": False, "required": ["source"], "properties": {
+         "idempotencyKey": {"type": "string", "minLength": 1, "maxLength": 128,
+                            "description": "Reuse a unique key for retries of this import. Use a fresh key to save another copy."},
          "source": {"type": "string", "minLength": 1, "maxLength": 2000000}, "title": {"type": "string", "maxLength": 160},
          "patch": {"type": "string", "maxLength": 80}, "league": {"type": "string", "maxLength": 80}}},
      "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False}},

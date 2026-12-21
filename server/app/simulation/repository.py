@@ -1,5 +1,6 @@
 import json
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime
 from typing import Any
@@ -321,6 +322,48 @@ class PostgresSimulationRepository:
                 row = cursor.fetchone()
         return self._job_from_row(row) if row is not None else None
 
+    @staticmethod
+    def close_failed_queue_jobs(cursor: Any, job_id: UUID | None) -> int:
+        """Close a failed command in its transaction, or repair a bounded batch from older workers."""
+        cursor.execute("""
+            WITH stranded AS MATERIALIZED (
+                SELECT q.id, COALESCE(NULLIF(q.public_error_code, ''), 'SIMC_PERSISTENCE_FAILED') AS code
+                FROM ops.job_queue q JOIN simc.simulation_jobs j ON j.id = q.id
+                WHERE q.domain = 'simc' AND q.command_type = 'run_simulation'
+                  AND (q.aggregate_id IS NULL OR q.aggregate_id = j.id)
+                  AND q.status = 'failed' AND j.status IN ('queued', 'running')
+                  AND (%s::uuid IS NULL OR q.id = %s)
+                  AND NOT EXISTS (SELECT 1 FROM simc.simulation_results r WHERE r.job_id = j.id)
+                ORDER BY q.updated_at, q.id LIMIT 32 FOR UPDATE OF q SKIP LOCKED
+            ), closed AS (
+                UPDATE simc.simulation_jobs j
+                SET status = 'failed', public_error_code = s.code, updated_at = clock_timestamp()
+                FROM stranded s WHERE j.id = s.id AND j.status IN ('queued', 'running')
+                RETURNING j.id, j.public_error_code
+            ), finished AS (
+                UPDATE simc.simulation_attempts a
+                SET diagnostic = c.public_error_code, finished_at = clock_timestamp()
+                FROM closed c WHERE a.job_id = c.id AND a.finished_at IS NULL
+            )
+            SELECT count(*) AS repaired FROM closed
+        """, (job_id, job_id))
+        return int(_row_value(cursor.fetchone(), "repaired", 0))
+
+    def reconcile_failed_jobs(self) -> int:
+        with self._connection_factory() as connection:
+            with connection.cursor() as cursor:
+                return self.close_failed_queue_jobs(cursor, None)
+
+    @staticmethod
+    @contextmanager
+    def _leased_cursor(connection, job_id, worker_id, attempt_number):
+        with connection.cursor() as cursor:
+            require_current_lease(cursor, job_id, worker_id, attempt_number)
+            yield cursor
+            # The job, attempt or result write can block after acquiring the queue lock.
+            # Expiry during that wait must roll back all domain writes.
+            require_current_lease(cursor, job_id, worker_id, attempt_number)
+
     def begin_job_attempt(
         self,
         job_id: UUID,
@@ -331,8 +374,7 @@ class PostgresSimulationRepository:
     ) -> tuple[SimulationJob, UUID | None] | None:
         """Claim one domain attempt while the matching queue lease is still owned."""
         with self._connection_factory() as connection:
-            with connection.cursor() as cursor:
-                require_current_lease(cursor, job_id, worker_id)
+            with self._leased_cursor(connection, job_id, worker_id, attempt_number) as cursor:
                 cursor.execute(
                     """
                     SELECT id, user_id, snapshot_id, scenario_hash, compiler_revision,
@@ -407,12 +449,12 @@ class PostgresSimulationRepository:
         job_id: UUID,
         *,
         worker_id: str,
+        attempt_number: int,
         finished_at: datetime,
     ) -> SimulationJobStatus | None:
         """Fence an expired final attempt without executing SimC again."""
         with self._connection_factory() as connection:
-            with connection.cursor() as cursor:
-                require_current_lease(cursor, job_id, worker_id)
+            with self._leased_cursor(connection, job_id, worker_id, attempt_number) as cursor:
                 current = self._lock_job(cursor, job_id)
                 if current is None:
                     return None
@@ -450,12 +492,12 @@ class PostgresSimulationRepository:
         result: SimulationResult,
         *,
         worker_id: str,
+        attempt_number: int,
         return_code: int,
         finished_at: datetime,
     ) -> SimulationJobStatus:
         with self._connection_factory() as connection:
-            with connection.cursor() as cursor:
-                require_current_lease(cursor, job.id, worker_id)
+            with self._leased_cursor(connection, job.id, worker_id, attempt_number) as cursor:
                 current = self._lock_job(cursor, job.id)
                 if current is None:
                     raise ValueError("simulation job disappeared")
@@ -494,6 +536,7 @@ class PostgresSimulationRepository:
         attempt_id: UUID,
         *,
         worker_id: str,
+        attempt_number: int,
         status: SimulationJobStatus,
         error_code: str,
         return_code: int | None,
@@ -502,8 +545,7 @@ class PostgresSimulationRepository:
         if status not in {SimulationJobStatus.QUEUED, SimulationJobStatus.FAILED}:
             raise ValueError("simulation failure status must be queued or failed")
         with self._connection_factory() as connection:
-            with connection.cursor() as cursor:
-                require_current_lease(cursor, job.id, worker_id)
+            with self._leased_cursor(connection, job.id, worker_id, attempt_number) as cursor:
                 current = self._lock_job(cursor, job.id)
                 if current is None:
                     raise ValueError("simulation job disappeared")

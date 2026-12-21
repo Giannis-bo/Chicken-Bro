@@ -281,6 +281,7 @@ class SimulationWorker:
                 exhausted_status = self._repository.exhaust_job_after_attempt_limit(
                     lease.id,
                     worker_id=self._worker_id,
+                    attempt_number=lease.attempt,
                     finished_at=self._utc_now(),
                 )
             except LostLeaseError as error:
@@ -413,6 +414,7 @@ class SimulationWorker:
                 attempt_id,
                 result,
                 worker_id=self._worker_id,
+                attempt_number=lease.attempt,
                 return_code=execution.return_code,
                 finished_at=self._utc_now(),
             )
@@ -497,6 +499,7 @@ class SimulationWorker:
                 job,
                 attempt_id,
                 worker_id=self._worker_id,
+                attempt_number=lease.attempt,
                 status=status,
                 error_code=error.code,
                 return_code=return_code,

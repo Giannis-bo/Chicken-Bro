@@ -44,7 +44,8 @@ class Poe2InputTests(unittest.TestCase):
             Path(kwargs['env']['POE2_OUTPUT']).write_text(json.dumps({
                 'summary': {'treeVersion': '1_0'}, 'exportXml': xml.replace('activeSpec="2"', 'activeSpec="1"')}))
             return SimpleNamespace(returncode=0)
-        with TemporaryDirectory() as folder, patch.dict(os.environ, {'POE2_ENGINE_VERSION': RELEASE_VERSION}), \
+        with TemporaryDirectory() as folder, patch.dict(os.environ, {
+                'POE2_ENGINE_VERSION': RELEASE_VERSION, 'POE2_ENGINE_LOCK': str(Path(folder) / 'unit.lock')}), \
                 patch.object(PobEngine, 'require_available'), \
                 patch('server.app.poe2.engine.subprocess.run', side_effect=run):
             (Path(folder) / 'src').mkdir()
@@ -105,6 +106,23 @@ class Poe2InputTests(unittest.TestCase):
                 patch('server.app.poe2.engine.engine_slot'), self.assertRaisesRegex(RuntimeError,'POE2_ENGINE_BUSY'):
             with engine_time_budget(view_tree=True):
                 self.fail('exhausted deadline must not start a process')
+
+    def test_queue_and_runtime_are_measured_separately_even_if_the_slot_is_busy(self):
+        from unittest.mock import patch
+        from server.app.poe2.engine import engine_time_budget
+        name = 'server.app.poe2.engine'
+        with self.assertLogs(name, level='INFO') as logs, patch(name + '.engine_slot'), \
+                patch(name + '.time.perf_counter', side_effect=[1, 3, 6]):
+            with engine_time_budget(view_tree=True):
+                pass
+        self.assertIn('kind=tree wait_ms=2000 execute_ms=3000 outcome=completed', logs.output[0])
+        with self.assertLogs(name, level='INFO') as logs, \
+                patch(name + '.engine_slot', side_effect=RuntimeError('POE2_ENGINE_BUSY')), \
+                patch(name + '.time.perf_counter', side_effect=[1, 11]), \
+                self.assertRaisesRegex(RuntimeError, 'POE2_ENGINE_BUSY'):
+            with engine_time_budget(view_tree=False):
+                self.fail('must not execute')
+        self.assertIn('kind=calculation wait_ms=10000 execute_ms=0 outcome=busy', logs.output[0])
 
     def test_share_codes_and_pasted_xml_use_the_same_input_bytes(self):
         xml = '<PathOfBuilding2><Build/><Tree><Spec treeVersion="1_0"/></Tree></PathOfBuilding2>'

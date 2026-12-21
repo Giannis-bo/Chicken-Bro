@@ -26,6 +26,8 @@ _ENGINE_GUIDANCE = {
     'POE2_ENGINE_VERSION_MISMATCH': '计算引擎与记录不匹配，请保留原构筑，待对应引擎恢复。',
     'POE2_LEGACY_ENGINE_UNAVAILABLE': '旧版计算环境暂不可用，保留旧构筑，稍后再试。',
     'POE2_ENGINE_UNAVAILABLE': '计算引擎暂不可用，请稍后再试。',
+    'POE2_IMPORT_PENDING': '正在导入此构筑，请稍后用同一请求编号重试。',
+    'POE2_ENGINE_BUSY': '计算资源正在使用，请稍后重试。',
     'POE2_COMPARISON_BASELINE_MISMATCH': '请只对比同一构筑、同一引擎的两个成功方案。',
 }
 
@@ -97,8 +99,17 @@ class Poe2ToolGateway:
             else:result=imports.cancel(p,UUID(arguments['importId']))
             result=packet_json(result)
         elif operation=='import':
+            key = arguments.get('idempotencyKey')
+            run_id = getattr(cap.context, 'run_id', None)
+            if key is None and run_id:
+                # An old tool invocation can be replayed with a renewed capability.
+                # Bind its implicit key to this trusted run and the effective input.
+                intent = [str(run_id), arguments.get('source'), arguments.get('title') or 'Imported build',
+                          arguments.get('patch') or arguments.get('gameVersion') or '', arguments.get('league') or '']
+                key = 'chat:' + hashlib.sha256(json.dumps(intent, sort_keys=True).encode()).hexdigest()
             result=build_packet(a.import_build(p,arguments.get('source'),title=arguments.get('title') or 'Imported build',
-                game_version=arguments.get('patch') or arguments.get('gameVersion') or '',league=arguments.get('league') or ''))
+                game_version=arguments.get('patch') or arguments.get('gameVersion') or '',league=arguments.get('league') or '',
+                idempotency_key=key))
         elif operation=='list':result={'items':[build_packet(x) for x in a.list_builds(p)]}
         elif operation=='get':
             build_id=UUID(arguments['buildId'])

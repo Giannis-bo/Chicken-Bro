@@ -12,7 +12,8 @@ LOG = logging.getLogger(__name__)
 
 
 class ChatWorker:
-    def __init__(self, connection_factory, codex=None, *, codex_factory=None, lease_seconds=30):
+    def __init__(self, connection_factory, codex=None, *, codex_factory=None, lease_seconds=30, monitor=None):
+        self.monitor = monitor
         self.executions = PostgresChatExecutions(connection_factory)
         self.codex = codex
         self.codex_factory = codex_factory
@@ -21,6 +22,8 @@ class ChatWorker:
     def run_once(self):
         self.executions.recover()
         claim = self.executions.claim(lease_seconds=self.lease_seconds)
+        if self.monitor:
+            self.monitor.polled("chat")
         if claim is None:
             return False
         run_id, token = claim['run_id'], claim['lease_token']
@@ -31,6 +34,8 @@ class ChatWorker:
             while not stop.wait(self.lease_seconds / 3):
                 try:
                     self.executions.heartbeat(run_id, token, lease_seconds=self.lease_seconds)
+                    if self.monitor:
+                        self.monitor.progress("chat")
                 except Exception:
                     LOG.warning('chat_lease_lost run_id=%s', run_id)
                     return
@@ -72,7 +77,7 @@ class ChatWorker:
         return True
 
 
-def start_chat_workers(settings, connection_factory, stop):
+def start_chat_workers(settings, connection_factory, stop, *, monitor=None):
     """Composition root for the Chat lane of the existing independent worker."""
     from server.app.chickenbro.worker_gateway import WorkerToolServer, ToolRecorder
     from server.app.chickenbro.source_gateway import ChickenbroSourceGateway, ServerConfiguredSourceQuery
@@ -116,7 +121,7 @@ def start_chat_workers(settings, connection_factory, stop):
             poe2_gateway_url=f'http://127.0.0.1:{port}/api/v2/internal/chickenbro/poe2-tool')
 
     def lane():
-        worker = ChatWorker(connection_factory,codex_factory=factory)
+        worker = ChatWorker(connection_factory,codex_factory=factory,monitor=monitor)
         while not stop.is_set():
             try:
                 if worker.run_once():

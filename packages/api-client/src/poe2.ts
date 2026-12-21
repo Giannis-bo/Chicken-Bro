@@ -4,6 +4,7 @@ import type {ApiResult, ApiTransport, RequestData} from './transport'
 import {apiV2Path} from './api-v2-prefix'
 import {isPoe2Import, type Poe2Import, type Poe2CreateImportRequest} from '@wow-mini/domain'
 import {isPoe2Tree, type Poe2Tree} from '@wow-mini/domain'
+import {isPoe2BuildImport, type Poe2BuildImport} from '@wow-mini/domain'
 
 export interface Poe2Client {
   getTree(buildId: string, auth: ClientAuthContext, jobId?: string): Promise<ApiResult<Poe2Tree | null>>
@@ -12,9 +13,10 @@ export interface Poe2Client {
   supplyImportSource(importId: string, body: {source: string; idempotencyKey: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2Import | null>>
   retryImport(importId: string, body: {idempotencyKey: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2Import | null>>
   cancelImport(importId: string, auth: ClientAuthContext): Promise<ApiResult<Poe2Import | null>>
-  listBuilds(auth: ClientAuthContext): Promise<ApiResult<{items: Poe2Build[]}>>
+  listBuilds(auth: ClientAuthContext): Promise<ApiResult<{items: Poe2Build[]; pendingImport?: Poe2BuildImport}>>
   deleteBuild(id: string, auth: ClientAuthContext): Promise<ApiResult<{deleted: boolean}>>
-  importBuild(body: {source: string; title?: string; gameVersion?: string; league?: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2Build | null>>
+  importBuild(body: {source: string; title?: string; gameVersion?: string; league?: string; idempotencyKey: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2BuildImport | null>>
+  getBuildImport(requestId: string, auth: ClientAuthContext): Promise<ApiResult<Poe2BuildImport | null>>
   getBuild(id: string, auth: ClientAuthContext): Promise<ApiResult<Poe2Build | null>>
   listJobs(buildId: string, auth: ClientAuthContext): Promise<ApiResult<{items: Poe2Job[]}>>
   calculate(body: {buildId: string; changes: Poe2Changes; idempotencyKey: string}, auth: ClientAuthContext): Promise<ApiResult<Poe2Job | null>>
@@ -43,9 +45,12 @@ export function createPoe2Client(transport: ApiTransport): Poe2Client {
     supplyImportSource: (importId, body, auth) => request('/imports/' + id(importId) + '/source', auth, () => null, isPoe2Import, body),
     retryImport: (importId, body, auth) => request('/imports/' + id(importId) + '/retry', auth, () => null, isPoe2Import, body),
     cancelImport: (importId, auth) => request('/imports/' + id(importId) + '/cancel', auth, () => null, isPoe2Import, {}),
-    listBuilds: auth => request('/builds', auth, () => ({items: []}), v => record(v) && Array.isArray(v['items']) && v['items'].every(isPoe2Build)),
+    listBuilds: auth => request('/builds', auth, () => ({items: []}), v => record(v) &&
+      Array.isArray(v['items']) && v['items'].every(isPoe2Build) && (!('pendingImport' in v) ||
+        (isPoe2BuildImport(v['pendingImport']) && ['queued', 'running'].includes(v['pendingImport'].status)))),
     deleteBuild: (buildId, auth) => request('/builds/' + id(buildId) + '/delete', auth, () => ({deleted: false}), v => record(v) && v['deleted'] === true, {}),
-    importBuild: (body, auth) => request('/builds', auth, () => null, isPoe2Build, body, 65000),
+    importBuild: (body, auth) => request('/build-imports', auth, () => null, isPoe2BuildImport, body),
+    getBuildImport: (requestId, auth) => request('/build-imports/' + id(requestId), auth, () => null, isPoe2BuildImport),
     getBuild: (buildId, auth) => request('/builds/' + id(buildId), auth, () => null, isPoe2Build),
     listJobs: (buildId, auth) => request('/jobs?buildId=' + id(buildId), auth, () => ({items: []}), v => record(v) && Array.isArray(v['items']) && v['items'].every(isPoe2Job)),
     calculate: (body, auth) => request('/jobs', auth, () => null, isPoe2Job, body as unknown as RequestData),

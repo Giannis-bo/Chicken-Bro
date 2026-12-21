@@ -501,6 +501,38 @@
   &[data-health='partial'] { color: #b88429; }
   &[data-health='blocked'],
   &[data-health='unavailable'] { color: #bb5145; }
+
+  &[tabindex]::before {
+    content: '';
+    display: block;
+    position: relative;
+    width: 28px;
+    height: 28px;
+    top: -10px;
+    left: -10px;
+    cursor: help;
+  }
+
+  &:hover .healthDetail,
+  &:focus .healthDetail { display: block; }
+}
+
+.healthDetail {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 12px;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid #e5ddd0;
+  border-radius: 10px;
+  background: #fff;
+  color: #684619;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  box-shadow: 0 4px 16px rgba(37, 32, 30, 0.1);
 }
 
 .viewSubtitle {

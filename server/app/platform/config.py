@@ -17,6 +17,8 @@ class AppSettings:
     worker_poll_seconds: float = 1.0
     worker_heartbeat_path: str = ""
     worker_heartbeat_ttl_seconds: int = 45
+    chat_durable_enabled: bool = False
+    worker_scope: str = "web"
     web_origin: str = "https://www.chickenbro.cloud"
     web_cookie_name: str = "__Host-chickenbro-session"
     web_csrf_cookie_name: str = "__Host-chickenbro-csrf"
@@ -106,6 +108,9 @@ class AppSettings:
         if not 0.1 <= poll_seconds <= 30:
             raise ValueError("WOW_WORKER_V2_POLL_SECONDS is outside 0.1..30")
 
+        durable = env.get("WOW_CHAT_DURABLE_ENABLED", "0").strip()
+        if durable not in {"0", "1"}:
+            raise ValueError("WOW_CHAT_DURABLE_ENABLED must be 0 or 1")
         worker_scope = env.get("WOW_WORKER_V2_SCOPE", "web")
         if worker_scope not in {"web", "qq_official"}:
             raise ValueError("unsupported Worker scope")
@@ -168,6 +173,8 @@ class AppSettings:
             300,
         )
         return cls(
+            chat_durable_enabled=durable == "1",
+            worker_scope=worker_scope,
             test_login_enabled=test_login == "1",
             test_login_a_sha256=env.get("WOW_TEST_LOGIN_A_SHA256", "").strip(),
             test_login_b_sha256=env.get("WOW_TEST_LOGIN_B_SHA256", "").strip(),

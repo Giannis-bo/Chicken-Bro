@@ -2,12 +2,14 @@
 import {act, createElement} from 'react'
 import {createRoot, type Root} from 'react-dom/client'
 import {beforeEach, afterEach, expect, it, vi} from 'vitest'
-const api = vi.hoisted(() => ({deleteBuild: vi.fn(), getTree: vi.fn(), listBuilds: vi.fn(), listJobs: vi.fn(), importBuild: vi.fn(), calculate: vi.fn(), getJob: vi.fn(), getImport: vi.fn(), compare: vi.fn(), exportBuild: vi.fn(), craftingLink: vi.fn()}))
+const api = vi.hoisted(() => ({deleteBuild: vi.fn(), getTree: vi.fn(), listBuilds: vi.fn(), listJobs: vi.fn(), importBuild: vi.fn(), getBuildImport: vi.fn(), calculate: vi.fn(), getJob: vi.fn(), getImport: vi.fn(), compare: vi.fn(), exportBuild: vi.fn(), craftingLink: vi.fn()}))
 vi.mock('@wow-mini/api-client', () => ({wowApi: {poe2: api}}))
 import WebPoe2 from './WebPoe2'
 const build = {id: 'build-a', title: '测试 BD', gameVersion: '0.5', league: '', summary: {level: 96, className: 'Mercenary', ascendancy: 'Gemling Legionnaire'}, inputSha256: 'a'.repeat(64), engineVersion: 'v0.23.1', createdAt: '2026-09-18T00:00:00Z'}
 const code = 'eNrtWEtv2zgQ_iseL1-testString1234=='
 const success = (payload: unknown) => ({payload, fromFallback: false, error: ''})
+const imported = {id: 'request-a', status: 'succeeded', build, errorCode: null}
+const queued = {...imported, status: 'queued', build: null}
 const baselineResult = {stats: {Life: 1234, Str: 231}, unsupported: [], skills: [{index: 1, gems: [{name: 'Shield Wall', level: 20}]}], skillSetup: [{index: 1, source: 'configured', slot: '', gems: [{name: 'Shield Wall', level: 20, kind: 'skill'}, {name: 'Bleed III', level: 1, kind: 'support'}]}], allocatedNodes: [1], effectiveConfig: {enemyIsBoss: 'Pinnacle'}, engineVersion: build.engineVersion, inputSha256: build.inputSha256, exportCode: 'test-code'}
 const savedBaseline = {id: 'baseline', buildId: build.id, status: 'succeeded', changes: {}, result: baselineResult}
 let container: HTMLDivElement, root: Root
@@ -18,7 +20,7 @@ beforeEach(() => {
   api.listBuilds.mockResolvedValue(success({items: []}))
   api.getTree.mockResolvedValue({fromFallback: true, problemCode: 'POE2_TREE_UNAVAILABLE'})
   api.listJobs.mockResolvedValue(success({items: [savedBaseline]}))
-  api.importBuild.mockResolvedValue(success(build))
+  api.importBuild.mockResolvedValue(success(imported))
   container = document.createElement('div'); document.body.append(container); root = createRoot(container)
 })
 afterEach(async () => {await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals()})
@@ -40,7 +42,7 @@ it('imports once and immediately shows character, attributes and skills in a two
   expect(container.textContent).not.toContain('使用示例构筑')
   expect(api.getImport).not.toHaveBeenCalled()
   await enter(`  ${code}\n`); await click('导入构筑')
-  expect(api.importBuild).toHaveBeenCalledWith({source: code, title: '我的 POE2 构筑', league: ''}, expect.anything())
+  expect(api.importBuild).toHaveBeenCalledWith({source: code, title: '我的 POE2 构筑', league: '', idempotencyKey: expect.any(String)}, expect.anything())
   const card = container.querySelector('[aria-label="已解析角色"]')!
   expect(card.textContent).toContain('96 级'); expect(card.textContent).toContain('佣兵'); expect(card.textContent).toContain('古灵使徒斗士')
   expect(card.textContent).not.toContain('已保存为构筑'); expect(card.textContent).not.toContain('信息来自本次'); expect(card.textContent).not.toContain('继续对比')
@@ -67,6 +69,69 @@ it('shows server rejection for a syntactically plausible but invalid code', asyn
   expect(container.querySelector('[role="alert"]')?.textContent).toContain('这里只接受 PoB 2 字符串')
   expect(container.querySelector('[aria-label="已解析角色"]')).toBeNull()
 })
+it('follows a queued import to completion without posting the share code again', async () => {
+  vi.useFakeTimers()
+  try {
+    api.importBuild.mockResolvedValueOnce(success(queued))
+    api.getBuildImport.mockResolvedValueOnce(success({...queued, status: 'running'})).mockResolvedValueOnce(success(imported))
+    await render(); await enter(code); await click('导入构筑')
+    expect(container.textContent).toContain('排队中')
+    await act(async () => vi.advanceTimersByTimeAsync(2000))
+    expect(api.getBuildImport).toHaveBeenCalledWith(queued.id, expect.anything())
+    expect(container.textContent).toContain('正在解析')
+    await act(async () => vi.advanceTimersByTimeAsync(4000))
+    expect(api.importBuild).toHaveBeenCalledTimes(1)
+    expect(container.querySelector('[aria-label="已解析角色"]')).not.toBeNull()
+  } finally {vi.useRealTimers()}
+})
+it('resumes the latest pending import on reload and retries a failed status read without another POST', async () => {
+  vi.useFakeTimers()
+  try {
+    api.listBuilds.mockResolvedValueOnce(success({items: [{...build, id: 'old'}], pendingImport: queued}))
+    api.getBuildImport.mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce(success(imported))
+    await render()
+    expect(container.textContent).toContain('排队中')
+    await act(async () => vi.advanceTimersByTimeAsync(2000))
+    await click('继续查看导入进度')
+    await act(async () => vi.advanceTimersByTimeAsync(2000))
+    expect(api.getBuildImport).toHaveBeenCalledTimes(2)
+    expect(api.getBuildImport).toHaveBeenLastCalledWith(queued.id, expect.anything())
+    expect(api.importBuild).not.toHaveBeenCalled()
+    expect(container.querySelector('[aria-label="已解析角色"]')).not.toBeNull()
+  } finally {vi.useRealTimers()}
+})
+it('stops import polling on logout and does not read a job using the next account', async () => {
+  vi.useFakeTimers()
+  try {
+    api.importBuild.mockResolvedValueOnce(success(queued))
+    await render('A'); await enter(code); await click('导入构筑')
+    await render('B')
+    await act(async () => vi.advanceTimersByTimeAsync(6000))
+    expect(api.getBuildImport).not.toHaveBeenCalled()
+    expect(container.querySelector('[aria-label="已解析角色"]')).toBeNull()
+  } finally {vi.useRealTimers()}
+})
+it('allows a new attempt after terminal import failure', async () => {
+  api.importBuild.mockResolvedValueOnce(success({...queued, status: 'failed', errorCode: 'POE2_ENGINE_BUSY'}))
+  await render(); await enter(code); await click('导入构筑')
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain('计算资源正在使用')
+  await click('导入构筑')
+  expect(api.importBuild.mock.calls[0]![0].idempotencyKey).not.toBe(api.importBuild.mock.calls[1]![0].idempotencyKey)
+  expect(container.querySelector('[aria-label="已解析角色"]')).not.toBeNull()
+})
+it('reuses the original key after a lost response or pending import and starts a new copy explicitly', async () => {
+  api.importBuild.mockRejectedValueOnce(new Error('network timeout'))
+    .mockResolvedValueOnce({fromFallback: true, problemCode: 'POE2_IMPORT_PENDING'})
+  await render(); await enter(code); await click('导入构筑')
+  const first = api.importBuild.mock.calls[0]![0].idempotencyKey
+  expect(first).toBeTruthy()
+  await click('导入构筑')
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain('正在导入')
+  await click('导入构筑')
+  expect(api.importBuild.mock.calls.map(([body]) => body.idempotencyKey)).toEqual([first, first, first])
+  await click('＋ 导入新构筑'); await enter(code); await click('导入构筑')
+  expect(api.importBuild.mock.calls[3]![0].idempotencyKey).not.toBe(first)
+})
 it('clears the success card for a new import while keeping saved history accessible', async () => {
   await render(); await enter(code); await click('导入构筑'); await click('＋ 导入新构筑')
   expect(container.querySelector('[aria-label="已解析角色"]')).toBeNull()
@@ -77,11 +142,28 @@ it('clears the success card for a new import while keeping saved history accessi
   await act(async () => history.click())
   expect(button('① 导入').getAttribute('aria-current')).toBe('step')
 })
-it('merges late history without replacing the newly parsed build or moving the current step', async () => {
+it('waits for pending history on reload before accepting another default import', async () => {
+  vi.useFakeTimers()
+  try {
+    let finish!: (value: unknown) => void
+    api.listBuilds.mockImplementationOnce(() => new Promise(resolve => {finish = resolve}))
+    api.getBuildImport.mockResolvedValueOnce(success(imported))
+    await render(); await enter(code)
+    expect(button('正在检查导入记录…').disabled).toBe(true)
+    await act(async () => button('正在检查导入记录…').click())
+    await act(async () => finish(success({items: [], pendingImport: queued})))
+    await act(async () => vi.advanceTimersByTimeAsync(2000))
+    expect(api.importBuild).not.toHaveBeenCalled()
+    expect(api.getBuildImport).toHaveBeenCalledWith(queued.id, expect.anything())
+    expect(container.querySelector('[aria-label="已解析角色"]')).not.toBeNull()
+  } finally {vi.useRealTimers()}
+})
+it('merges late history without replacing an explicitly requested new copy or moving the current step', async () => {
   let finish!: (value: unknown) => void
   api.listBuilds.mockImplementationOnce(() => new Promise(resolve => {finish = resolve}))
-  await render(); await enter(code); await click('导入构筑')
-  await act(async () => finish(success({items: [{...build, id: 'old', title: '旧构筑'}]})))
+  await render(); await click('＋ 导入新构筑'); await enter(code); await click('导入构筑')
+  await act(async () => finish(success({items: [{...build, id: 'old', title: '旧构筑'}], pendingImport: queued})))
+  expect(api.getBuildImport).not.toHaveBeenCalled()
   expect(container.querySelector('aside button[aria-pressed="true"]')?.textContent).toContain(build.title)
   expect(container.querySelector('[aria-label="已解析角色"]')?.textContent).toContain('96 级')
   expect(container.textContent).toContain('旧构筑')
@@ -92,7 +174,7 @@ it('ignores an old account import response after account change', async () => {
   let finish!: (value: unknown) => void
   api.importBuild.mockImplementationOnce(() => new Promise(resolve => {finish = resolve}))
   await render('A'); await enter(code); await click('导入构筑')
-  await render('B'); await act(async () => finish(success(build)))
+  await render('B'); await act(async () => finish(success(imported)))
   expect(container.querySelector('[aria-label="已解析角色"]')).toBeNull()
   expect(container.textContent).not.toContain(build.title)
   expect(container.querySelector<HTMLTextAreaElement>('[aria-label="构筑分享码"]')?.value).toBe('')
@@ -223,9 +305,14 @@ it('maps verified Chinese gems to original engine names and blocks an unverified
   expect(api.calculate).toHaveBeenCalledWith(expect.objectContaining({changes: {skillGroups: [{index: 1, gems: [{name: 'Shield Wall', level: 20, quality: 0}]}]}}), expect.anything())
 })
 it('shows a recoverable error when build history cannot be read', async () => {
-  api.listBuilds.mockResolvedValue({payload: {items: []}, fromFallback: true, problemCode: 'AUTH_REQUIRED'})
+  api.listBuilds.mockResolvedValueOnce({payload: {items: []}, fromFallback: true, problemCode: 'AUTH_REQUIRED'})
   await render()
   expect(container.querySelector('[role="alert"]')?.textContent).toContain('AUTH_REQUIRED')
+  await enter(code); await click('重试加载导入记录')
+  expect(api.importBuild).not.toHaveBeenCalled()
+  expect(api.listBuilds).toHaveBeenCalledTimes(2)
+  await click('导入构筑')
+  expect(api.importBuild).toHaveBeenCalledTimes(1)
 })
 
 it('deletes only after confirmation and switches to the remaining build', async () => {

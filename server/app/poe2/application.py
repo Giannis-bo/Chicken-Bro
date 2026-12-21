@@ -9,10 +9,11 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from server.app.identity.domain import Principal
-from server.app.poe2.domain import Poe2Build, Poe2Job, Poe2JobStatus
+from server.app.poe2.domain import BuildImport, Poe2Build, Poe2Job, Poe2JobStatus, job_fingerprint
 from server.app.poe2.engine import (ENGINE_TREES, LEGACY_VERSION, calculation_version, crafting_import_link, decode_build,
                                     pinned_engine, validate_changes)
-from server.app.poe2.repository import IdempotencyConflict
+from server.app.poe2.repository import IdempotencyConflict, ImportClaim, ImportPending, LeaseLost, QueuedImport
+from server.app.poe2.research import candidate_keys
 from server.app.poe2.tree_translation import translate_tree
 from server.app.poe2.skill_setup import skill_setup
 
@@ -72,27 +73,89 @@ class Poe2Application:
         self._tree_lock = Lock()
         self._inflight_trees: dict[tuple, Future] = {}
 
-    def import_build(self, principal: Principal, source: str, *, title: str = 'Imported build',
-                     game_version: str = '', league: str = '') -> Poe2Build:
+    @staticmethod
+    def _import_input(source, title, game_version, league, key, *, queued):
         if not isinstance(title,str) or not 1 <= len(title.strip()) <= 128:
             raise Poe2Error('POE2_TITLE_INVALID')
-        xml=decode_build(source)
+        if (queued or key is not None) and (not isinstance(key, str) or not key.strip()
+                                           or len(key) > 128 or '\x00' in key):
+            raise Poe2Error('POE2_IDEMPOTENCY_KEY_INVALID')
+        payload = {'xml': decode_build(source), 'title': title.strip(),
+                   'game_version': str(game_version or '')[:64], 'league': str(league or '')[:64]}
+        fingerprint = hashlib.sha256(json.dumps([queued, payload], sort_keys=True, ensure_ascii=False,
+                                                separators=(',', ':')).encode()).hexdigest()
+        return payload, fingerprint
+
+    def enqueue_build_import(self, principal: Principal, source: str, *, idempotency_key: str,
+                             title: str = 'Imported build', game_version: str = '', league: str = '') -> BuildImport:
+        payload, fingerprint = self._import_input(source, title, game_version, league, idempotency_key, queued=True)
+        try:
+            return self.repository.enqueue_build_import(principal.user_id, idempotency_key, fingerprint, payload)
+        except IdempotencyConflict:
+            raise Poe2Error('POE2_IDEMPOTENCY_CONFLICT', 409) from None
+
+    def read_build_import(self, principal: Principal, request_id: UUID) -> BuildImport:
+        task = self.repository.get_build_import(principal.user_id, request_id)
+        if task is None:
+            raise Poe2Error('POE2_IMPORT_NOT_FOUND', 404)
+        return task
+
+    def build_import_packet(self, principal: Principal, task: BuildImport):
+        build = self.read_build(principal, task.build_id) if task.build_id is not None else None
+        return {'id': str(task.id), 'status': task.status.value, 'errorCode': task.error_code or None,
+                'build': build_packet(build) if build else None}
+
+    def run_build_import(self, claim: QueuedImport):
+        return self._calculate_import(claim.user_id, **claim.payload, claim=claim)
+
+    def import_build(self, principal: Principal, source: str, *, title: str = 'Imported build',
+                     game_version: str = '', league: str = '', idempotency_key: str | None = None) -> Poe2Build:
+        payload, fingerprint = self._import_input(source, title, game_version, league, idempotency_key, queued=False)
+        if idempotency_key is None:
+            return self._calculate_import(principal.user_id, **payload)
+        claim = ImportClaim(principal.user_id, idempotency_key, uuid4())
+        try:
+            existing = self.repository.reserve_import(claim, fingerprint)
+            if existing is not None:
+                return self.read_build(principal, existing)
+            try:
+                return self._calculate_import(principal.user_id, **payload, claim=claim)
+            except Exception:
+                # Release only this attempt. A crashed process is fenced by the expiring claim.
+                self.repository.release_import(claim)
+                raise
+        except IdempotencyConflict:
+            raise Poe2Error('POE2_IDEMPOTENCY_CONFLICT', 409) from None
+        except (ImportPending, LeaseLost):
+            raise Poe2Error('POE2_IMPORT_PENDING', 409) from None
+
+    def _calculate_import(self, user_id, xml, title, game_version, league, claim=None):
         try:
             result=self.engine.calculate(xml,{})
         except RuntimeError as exc:
             raise _engine_error(exc) from None
         validate_result(result)
+        if result['inputSha256'] != hashlib.sha256(xml.encode()).hexdigest():
+            raise Poe2Error('POE2_RESULT_INPUT_MISMATCH')
         now=datetime.now(timezone.utc)
-        build=Poe2Build(uuid4(),principal.user_id,title.strip(),xml,str(result.get('summary',{}).get('treeVersion') or game_version or 'unknown')[:64],str(league or '')[:64],
+        build=Poe2Build(uuid4(),user_id,title.strip(),xml,str(result.get('summary',{}).get('treeVersion') or game_version or 'unknown')[:64],str(league or '')[:64],
             result['inputSha256'],result['engineVersion'],result['exportCode'],result.get('summary') or {},now)
-        request_hash=hashlib.sha256(json.dumps({'buildId':str(build.id),'changes':{}},sort_keys=True,
-            separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
-        baseline=Poe2Job(uuid4(),principal.user_id,build.id,'import:'+str(build.id),request_hash,{},
+        request_hash=job_fingerprint(build.id, {}, build.engine_version)
+        baseline=Poe2Job(uuid4(),user_id,build.id,'import:'+str(build.id),request_hash,{},
             Poe2JobStatus.SUCCEEDED,result,'',0,'',None,now,now)
-        return self.repository.create_build(build, baseline=baseline)
+        return self.repository.create_build(build, baseline=baseline, claim=claim)
 
     def list_builds(self, principal: Principal, limit: int = 50):
         return self.repository.list_builds(principal.user_id,limit)
+
+    def build_history(self, principal: Principal, limit: int = 50) -> dict:
+        # A worker may commit between reads. Check pending first so the client
+        # will see either the request to follow or its committed build.
+        pending = self.repository.pending_build_import(principal.user_id)
+        packet = {'items': [build_packet(build) for build in self.list_builds(principal, limit)]}
+        if pending is not None:
+            packet['pendingImport'] = self.build_import_packet(principal, pending)
+        return packet
 
     def read_build(self, principal: Principal, build_id: UUID) -> Poe2Build:
         build=self.repository.get_build(principal.user_id,build_id)
@@ -121,20 +184,16 @@ class Poe2Application:
             self.engine.preflight(build.source_xml, version)
         except RuntimeError as exc:
             raise _engine_error(exc) from None
-        identity={'buildId':str(build_id),'changes':normalized}
-        if reuse:identity['engineVersion']=version
-        request_hash=hashlib.sha256(json.dumps(identity,sort_keys=True,
-            separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
+        request_hash = job_fingerprint(build_id, normalized, version)
         now=datetime.now(timezone.utc)
         job=Poe2Job(uuid4(),principal.user_id,build_id,idempotency_key,request_hash,normalized,
             Poe2JobStatus.QUEUED,None,'',0,'',None,now,now)
         try:
-            if reuse:
-                key=hashlib.sha256(json.dumps({'source':build.input_sha256,'engine':version,'changes':normalized},
-                    sort_keys=True,separators=(',',':')).encode()).hexdigest()
-                created = self.repository.create_job(job,reuse_engine=version,admit=lambda cursor:admit(key,cursor) if admit else None)
-            else:
-                created = self.repository.create_job(job)
+            def charge(cursor):
+                if reuse and admit:
+                    previous = self.repository.previous_configs(cursor, build, normalized)
+                    admit(candidate_keys(build, normalized, previous), cursor)
+            created = self.repository.create_job(job, engine_version=version, reuse_success=reuse, admit=charge)
             return created.for_source(build.input_sha256, version)
         except IdempotencyConflict:raise Poe2Error('POE2_IDEMPOTENCY_CONFLICT',409) from None
         except KeyError:raise Poe2Error('POE2_BUILD_NOT_FOUND',404) from None

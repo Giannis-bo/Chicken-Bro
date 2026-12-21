@@ -28,13 +28,16 @@ class FakeQueue:
     def claim(self, *, worker_id, lease_seconds):
         return self.claimed
 
-    def succeed(self, job_id, *, worker_id):
+    def succeed(self, job_id, *, attempt, worker_id):
+        assert attempt == self.claimed.attempt
         self.succeeded.append((job_id, worker_id))
 
-    def fail(self, job_id, *, worker_id, error_code, retryable):
+    def fail(self, job_id, *, attempt, worker_id, error_code, retryable):
+        assert attempt == self.claimed.attempt
         self.failed.append((job_id, worker_id, error_code, retryable))
 
-    def heartbeat(self, job_id, *, worker_id, lease_seconds):
+    def heartbeat(self, job_id, *, attempt, worker_id, lease_seconds):
+        assert attempt == self.claimed.attempt
         self.heartbeats.append((job_id, worker_id, lease_seconds))
 
 

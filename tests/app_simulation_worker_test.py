@@ -27,7 +27,7 @@ class MemorySimulationWorkerRepository:
         self.exhausted = []
         self.lose_lease_on_success = False
 
-    def exhaust_job_after_attempt_limit(self, job_id, *, worker_id, finished_at):
+    def exhaust_job_after_attempt_limit(self, job_id, *, worker_id, attempt_number, finished_at):
         if job_id != self.job.id:
             return None
         self.exhausted.append((job_id, worker_id, finished_at))
@@ -79,6 +79,7 @@ class MemorySimulationWorkerRepository:
         result,
         *,
         worker_id,
+        attempt_number,
         return_code,
         finished_at,
     ):
@@ -106,6 +107,7 @@ class MemorySimulationWorkerRepository:
         attempt_id,
         *,
         worker_id,
+        attempt_number,
         status,
         error_code,
         return_code,
@@ -475,11 +477,13 @@ class SimulationRepositoryAtomicityTest(unittest.TestCase):
             (self.job.id,),
             job_row(self.job),
             (attempt_id,),
+            (self.job.id,),
         ])
         running_job = replace(self.job, status=SimulationJobStatus.RUNNING)
         complete_connection = ScriptedConnection([
             (self.job.id,),
             job_row(running_job),
+            (self.job.id,),
         ])
         connections = iter((begin_connection, complete_connection))
         repository = PostgresSimulationRepository(lambda: next(connections))
@@ -511,6 +515,7 @@ class SimulationRepositoryAtomicityTest(unittest.TestCase):
             started_attempt_id,
             result,
             worker_id="worker-atomic",
+            attempt_number=1,
             return_code=0,
             finished_at=self.now,
         )
@@ -549,6 +554,7 @@ class SimulationRepositoryAtomicityTest(unittest.TestCase):
             (self.job.id,),
             job_row(replace(self.job, status=SimulationJobStatus.RUNNING)),
             (attempt_id,),
+            (self.job.id,),
         ])
         repository = PostgresSimulationRepository(lambda: connection)
 
@@ -573,12 +579,14 @@ class SimulationRepositoryAtomicityTest(unittest.TestCase):
         connection = ScriptedConnection([
             (self.job.id,),
             job_row(running_job),
+            (self.job.id,),
         ])
         repository = PostgresSimulationRepository(lambda: connection)
 
         status = repository.exhaust_job_after_attempt_limit(
             self.job.id,
             worker_id="worker-atomic",
+            attempt_number=4,
             finished_at=self.now,
         )
 

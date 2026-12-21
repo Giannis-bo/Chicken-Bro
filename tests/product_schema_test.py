@@ -325,8 +325,18 @@ class ProductSchemaIntegrationTest(unittest.TestCase):
                     "0013_poe2_character_imports",
                     "0014_poe2_build_soft_delete",
                     "0021_simc_characters",
+                    "0022_poe2_worker_reliability",
                 ),
             )
+            import_permissions = connection.execute("""
+                SELECT has_table_privilege('wow_app', 'poe2.build_import_requests', 'SELECT'),
+                       has_table_privilege('wow_app', 'poe2.build_import_requests', 'INSERT'),
+                       has_table_privilege('wow_app', 'poe2.build_import_requests', 'UPDATE'),
+                       has_table_privilege('wow_app', 'poe2.build_import_requests', 'DELETE'),
+                       has_table_privilege('wow_app', 'poe2.build_import_requests', 'TRUNCATE')
+            """).fetchone()
+            self.assertEqual(import_permissions, (True, True, True, False, False))
+            self.assertEqual(runner.apply_product_migrations(connection, ROOT / "server/migrations/product"), ())
             avatar_column = connection.execute(
                 "SELECT data_type, is_nullable FROM information_schema.columns "
                 "WHERE table_schema = 'identity' AND table_name = 'users' "

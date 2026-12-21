@@ -133,7 +133,7 @@ def create_app(
         app.state.chickenbro_simulation_gateway = simulation_gateway
         chat_application = ChatApplication(
             repository=PostgresChatRepository(postgres_factory.connection,
-                durable=os.environ.get('WOW_CHAT_DURABLE_ENABLED') == '1'),
+                durable=settings.chat_durable_enabled),
             codex=NativeCodexChatAdapter(
                 source_gateway=source_gateway,
                 simulation_gateway=simulation_gateway,

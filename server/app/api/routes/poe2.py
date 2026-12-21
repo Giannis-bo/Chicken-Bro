@@ -18,6 +18,9 @@ class ImportBody(Strict):
     title:str='Imported build'
     gameVersion:str=''
     league:str=''
+    idempotencyKey:str|None=Field(default=None,min_length=1,max_length=128)
+class QueuedImportBody(ImportBody):
+    idempotencyKey:str=Field(min_length=1,max_length=128)
 class JobBody(Strict):
     buildId:UUID
     changes:dict[str,Any]|None=None
@@ -33,12 +36,24 @@ def _call(fn):
         code=str(e) if str(e).startswith('POE2_') else 'POE2_REQUEST_INVALID'
         raise ApiProblem(status_code=422,code=code,message=code) from None
 
+@router.post('/build-imports',status_code=202)
+def enqueue_build_import(body:QueuedImportBody,p:Principal=Depends(require_mutating_principal),a:Poe2Application=Depends(poe2_application)):
+    return _call(lambda: a.build_import_packet(p, a.enqueue_build_import(p, body.source,
+        title=body.title, game_version=body.gameVersion, league=body.league, idempotency_key=body.idempotencyKey)))
+
+@router.get('/build-imports/{request_id}')
+def get_build_import(request_id:UUID,response:Response,p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
+    response.headers['Cache-Control']='private, no-store'
+    return _call(lambda: a.build_import_packet(p, a.read_build_import(p, request_id)))
+
 @router.post('/builds',status_code=201)
 def import_build(body:ImportBody,p:Principal=Depends(require_mutating_principal),a:Poe2Application=Depends(poe2_application)):
-    return _call(lambda:build_packet(a.import_build(p,body.source,title=body.title,game_version=body.gameVersion,league=body.league),include_source=True))
+    return _call(lambda:build_packet(a.import_build(p,body.source,title=body.title,game_version=body.gameVersion,
+        league=body.league,idempotency_key=body.idempotencyKey),include_source=True))
 @router.get('/builds')
-def list_builds(limit:int=Query(50,ge=1,le=100),p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
-    return {'items':[build_packet(x) for x in a.list_builds(p,limit)]}
+def list_builds(response:Response,limit:int=Query(50,ge=1,le=100),p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
+    response.headers['Cache-Control']='private, no-store'
+    return _call(lambda: a.build_history(p, limit))
 @router.get('/builds/{build_id}')
 def get_build(build_id:UUID,p:Principal=Depends(require_principal),a:Poe2Application=Depends(poe2_application)):
     return _call(lambda:build_packet(a.read_build(p,build_id),include_source=True))

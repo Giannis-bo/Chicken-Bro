@@ -66,7 +66,7 @@ class AppWorkerLeaseTest(unittest.TestCase):
         connection = RecordingConnection(rowcount=0)
         queue = PostgresJobQueue(lambda: connection)
         with self.assertRaisesRegex(LostLeaseError, "lease"):
-            queue.succeed(JOB_ID, worker_id="wrong-worker")
+            queue.succeed(JOB_ID, attempt=1, worker_id="wrong-worker")
         self.assertIn("status = 'succeeded'", connection.normalized_sql)
         self.assertIn("status = 'running'", connection.normalized_sql)
         self.assertIn("lease_owner = %s", connection.normalized_sql)
@@ -74,7 +74,7 @@ class AppWorkerLeaseTest(unittest.TestCase):
     def test_retryable_failure_is_bound_to_the_lease_owner(self):
         connection = RecordingConnection(rowcount=1)
         queue = PostgresJobQueue(lambda: connection)
-        queue.fail(JOB_ID, worker_id="worker-a", error_code="TEMPORARY_UPSTREAM", retryable=True)
+        queue.fail(JOB_ID, attempt=1, worker_id="worker-a", error_code="TEMPORARY_UPSTREAM", retryable=True)
         sql = connection.normalized_sql
         self.assertIn("attempt < max_attempts", sql)
         self.assertIn("status = 'running'", sql)

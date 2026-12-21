@@ -10,6 +10,7 @@ from typing import Any
 
 
 SCHEMA_VERSION = "chickenbro-worker-heartbeat-v1"
+LANE_SCHEMA_VERSION = "chickenbro-worker-heartbeat-v2"
 _WORKER_ID = re.compile(r"[a-zA-Z0-9._:-]{1,64}\Z")
 _MAX_HEARTBEAT_BYTES = 4096
 _FUTURE_SKEW_SECONDS = 5
@@ -51,7 +52,7 @@ class WorkerHeartbeatWriter:
         if _WORKER_ID.fullmatch(self._worker_id) is None:
             raise ValueError("worker heartbeat id is invalid")
 
-    def write(self) -> None:
+    def write(self, *, lanes: Mapping[str, Mapping[str, int]] | None = None) -> None:
         now = _aware_utc(self._clock())
         payload = {
             "schemaVersion": SCHEMA_VERSION,
@@ -59,7 +60,11 @@ class WorkerHeartbeatWriter:
             "workerId": self._worker_id,
             "updatedAt": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
         }
+        if lanes is not None:
+            payload.update(schemaVersion=LANE_SCHEMA_VERSION, lanes=lanes)
         encoded = (json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+        if len(encoded) > _MAX_HEARTBEAT_BYTES:
+            raise WorkerHeartbeatError("WORKER_HEARTBEAT_WRITE_FAILED")
         parent = self._path.parent
         try:
             parent_state = parent.lstat()
@@ -148,14 +153,14 @@ def read_worker_heartbeat(
         payload = json.loads(raw.decode("utf-8"))
     except (UnicodeError, ValueError) as error:
         raise WorkerHeartbeatError("WORKER_HEARTBEAT_INVALID") from error
-    if not isinstance(payload, dict) or set(payload) != {
-        "schemaVersion",
-        "environment",
-        "workerId",
-        "updatedAt",
-    }:
+    keys = {"schemaVersion", "environment", "workerId", "updatedAt"}
+    if not isinstance(payload, dict):
         raise WorkerHeartbeatError("WORKER_HEARTBEAT_INVALID")
-    if payload.get("schemaVersion") != SCHEMA_VERSION:
+    if payload.get("schemaVersion") == LANE_SCHEMA_VERSION and isinstance(payload.get("lanes"), dict):
+        keys.add("lanes")
+    elif payload.get("schemaVersion") != SCHEMA_VERSION:
+        raise WorkerHeartbeatError("WORKER_HEARTBEAT_INVALID")
+    if set(payload) != keys:
         raise WorkerHeartbeatError("WORKER_HEARTBEAT_INVALID")
     if payload.get("environment") != expected_environment:
         raise WorkerHeartbeatError("WORKER_HEARTBEAT_INVALID")

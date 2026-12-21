@@ -57,4 +57,29 @@ describe('Web service health', () => {
     await act(async () => vi.advanceTimersByTimeAsync(120_000))
     expect(request).toHaveBeenCalledTimes(1)
   })
+  it('explains allowlisted delays and stalled work without echoing internal codes', async () => {
+    request.mockResolvedValueOnce({ payload: { status: 'partial', components: {
+      worker_simc: {status: 'partial', code: 'WORKER_EXECUTION_STALLED'},
+      worker_poe2: {status: 'partial', code: 'WORKER_QUEUE_DELAYED'},
+      worker_chat: {status: 'partial', code: 'constructor'},
+    } }, fromFallback: false })
+    await render()
+    expect(container.querySelector('[role="status"]')?.getAttribute('aria-label'))
+      .toBe('部分服务不可用（对话、魔兽模拟执行超时、POE2 构筑导入与计算排队过久）')
+  })
+  it('names stalled lanes, ignores untrusted labels and clears the warning after recovery', async () => {
+    request.mockResolvedValueOnce({ payload: { status: 'partial', components: {
+      worker_simc: {status: 'ready'}, worker_chat: {status: 'partial', code: 'INTERNAL'},
+      worker_poe2: {status: 'partial'}, unknown: {status: 'blocked', code: 'PRIVATE'},
+    } }, fromFallback: false })
+    await render()
+    const indicator = container.querySelector('[role="status"]')!
+    expect(indicator.getAttribute('title')).toBe('部分服务不可用（对话、POE2 构筑导入与计算）')
+    expect(indicator.getAttribute('aria-label')).toBe(indicator.getAttribute('title'))
+    expect(container.textContent).toContain('对话、POE2 构筑导入与计算')
+    request.mockResolvedValueOnce({ payload: { status: 'ready' }, fromFallback: false })
+    await act(async () => vi.advanceTimersByTimeAsync(60_000))
+    expect(indicator.getAttribute('aria-label')).toBe('服务正常')
+    expect(container.textContent).not.toContain('POE2 构筑导入与计算')
+  })
 })

@@ -60,6 +60,63 @@ class ResearchPostgresTest(unittest.TestCase):
         ended=self.store(self.admit('/结束研究'))
         self.assertEqual(ended.reserve_poe2('new')['errorCode'],'RESEARCH_ENDED')
 
+    def test_legacy_poe2_research_at_candidate_limit_can_retry_without_buying_another_slot(self):
+        import hashlib
+        import json
+        from types import SimpleNamespace
+        from psycopg.types.json import Jsonb
+        from server.app.identity.domain import Principal
+        from server.app.poe2.application import Poe2Application
+        from server.app.poe2.repository import PostgresPoe2Repository
+        from server.app.poe2.tools import Poe2ToolGateway
+        from tests.app_poe2_jobs_postgres_test import FakeEngine, XML
+
+        owner = Principal(self.owner, 'web_cookie')
+        app = Poe2Application(PostgresPoe2Repository(self.connect), FakeEngine())
+        original = app.import_build(owner, XML)
+        copy = app.import_build(owner, XML)
+        raw = {'config': {'enemyLevel': 80.0, 'enemyFireResist': -0.0}}
+        normalized = {'config': {'enemyLevel': 80, 'enemyFireResist': 0}}
+        def digest(data):
+            return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        def candidate(changes):
+            return digest({'source': original.input_sha256, 'engine': original.engine_version, 'changes': changes})
+        old = self.store(self.admit())
+        job = app.submit_job(owner, original.id, raw, 'old')
+        with self.connect() as db:
+            db.execute("""UPDATE poe2.jobs SET changes_json=%s,request_hash=%s,status='failed',
+                public_error_code='POE2_ENGINE_BUSY' WHERE id=%s""",
+                (Jsonb(raw), digest({'buildId': str(original.id), 'engineVersion': original.engine_version,
+                                     'changes': raw}), job.id))
+            candidates = [digest(i) for i in range(59)] + [candidate(raw)]
+            db.execute("UPDATE chat.research_sessions SET budget=%s WHERE id=%s",
+                       (Jsonb({'poe2': {'candidates': candidates, 'attempts': 60}}), old.research_id))
+        run = self.admit('继续')
+        budget = self.store(run)
+        gateway = Poe2ToolGateway(app, research_budget=budget)
+        token = gateway.issue_capability(SimpleNamespace(game='poe2', principal=owner, run_id=run))
+        def submit(build, changes, key):
+            return gateway.execute(token, 'calculate', {
+                'buildId': str(build.id), 'changes': changes, 'idempotencyKey': key})
+        try:
+            self.assertEqual(submit(original, normalized, 'old')['status'], 'failed')
+            self.assertEqual(budget.poe2_status()['attemptsUsed'], 60)
+            retried = submit(copy, normalized, 'retry')
+            self.assertEqual(retried['status'], 'queued')
+            self.assertEqual(submit(copy, raw, 'again')['id'], retried['id'])
+            self.assertEqual(submit(copy, {'config': {'enemyLevel': 81}}, 'extra')['errorCode'],
+                             'POE2_RESEARCH_SCOPE_LIMIT')
+            status = budget.poe2_status()
+            self.assertEqual((status['candidatesUsed'], status['attemptsUsed'], status['turnAttemptsUsed']), (60, 61, 1))
+            with self.connect() as db:
+                saved = db.execute("SELECT budget FROM chat.research_sessions WHERE id=%s",
+                                   (old.research_id,)).fetchone()[0]['poe2']['candidates']
+                self.assertEqual(saved, candidates[:-1] + [candidate(normalized)])
+        finally:
+            with self.connect() as db:
+                db.execute("""UPDATE poe2.jobs SET status='failed',public_error_code='POE2_TEST_FINISHED'
+                              WHERE user_id=%s AND status='queued'""", (self.owner,))
+
     def test_poe2_parallel_admission_cannot_exceed_turn_limit(self):
         run_id=self.admit()
         def reserve_one(i):return self.store(run_id).reserve_poe2(str(i))

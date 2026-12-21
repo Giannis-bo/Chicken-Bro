@@ -13,7 +13,7 @@ async def liveness(request: Request) -> dict[str, str]:
 
 
 @router.get("/api/v2/health/readiness")
-async def readiness(request: Request) -> dict[str, object]:
+def readiness(request: Request) -> dict[str, object]:
     registry = request.app.state.readiness_registry
     states = registry.check_all()
     return {

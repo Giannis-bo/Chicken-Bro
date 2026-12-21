@@ -11,6 +11,11 @@ export interface Poe2Build {
   source?: string
 }
 
+export type Poe2BuildImport =
+  | {id: string; status: 'queued' | 'running'; build: null; errorCode: null}
+  | {id: string; status: 'succeeded'; build: Poe2Build; errorCode: null}
+  | {id: string; status: 'failed'; build: null; errorCode: string}
+
 export interface Poe2Changes {
   skillGroups?: Array<{index: number; gems: Array<{name: string; level: number; quality: number}>}>
   level?: number
@@ -100,6 +105,14 @@ export function isPoe2Build(value: unknown): value is Poe2Build {
     && typeof value['inputSha256'] === 'string' && /^[a-f0-9]{64}$/u.test(value['inputSha256'])
     && record(value['summary']) && date(value['createdAt'])
     && (!('source' in value) || text(value['source']))
+}
+
+export function isPoe2BuildImport(value: unknown): value is Poe2BuildImport {
+  if (!record(value) || !ownerFree(value) || !text(value['id']) || !value['id']) return false
+  if (value['status'] === 'succeeded') return isPoe2Build(value['build']) && value['errorCode'] === null
+  if (value['build'] !== null) return false
+  if (value['status'] === 'failed') return text(value['errorCode']) && /^POE2_[A-Z0-9_]+$/u.test(value['errorCode'])
+  return (value['status'] === 'queued' || value['status'] === 'running') && value['errorCode'] === null
 }
 
 export function isPoe2Result(value: unknown): value is Poe2Result {

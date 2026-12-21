@@ -1,5 +1,6 @@
 import hashlib
 import importlib.util
+import logging
 import os
 import re
 import shutil
@@ -43,11 +44,18 @@ class ComponentState:
 
 
 class ReadinessRegistry:
-    def __init__(self, probes: Mapping[str, Callable[[], ComponentState]]):
+    def __init__(self, probes: Mapping[str, Callable[[], ComponentState]], *,
+                 worker_states: Callable[[], Mapping[str, ComponentState]] | None = None):
         self._probes = dict(probes)
+        self._worker_states = worker_states
 
     def check_all(self) -> Mapping[str, ComponentState]:
         result: dict[str, ComponentState] = {}
+        if self._worker_states:
+            try:
+                result.update(self._worker_states())
+            except Exception:
+                result["worker"] = ComponentState("blocked", "PROBE_FAILED")
         for name, probe in self._probes.items():
             try:
                 state = probe()
@@ -91,17 +99,18 @@ def _utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def worker_probe(
+def _worker_states(
     settings: AppSettings,
     *,
     now: Callable[[], datetime] = _utc_now,
-) -> ComponentState:
+    require_lanes: bool = False,
+) -> Mapping[str, ComponentState]:
     expected_worker_id = {
         "candidate": "chickenbro-simc-candidate-worker",
         "production": "chickenbro-simc-worker",
     }.get(settings.environment)
     try:
-        read_worker_heartbeat(
+        heartbeat = read_worker_heartbeat(
             path=(
                 settings.worker_heartbeat_path
                 or f"/var/lib/chickenbro/{settings.environment}-worker-heartbeat.json"
@@ -113,8 +122,51 @@ def worker_probe(
         )
     except WorkerHeartbeatError as error:
         if error.code == "WORKER_HEARTBEAT_MISSING" and settings.environment in {"local", "test"}:
-            return ComponentState("unconfigured", "WORKER_NOT_CONFIGURED")
-        return ComponentState("blocked", error.code)
+            return {"worker": ComponentState("unconfigured", "WORKER_NOT_CONFIGURED")}
+        return {"worker": ComponentState("blocked", error.code)}
+    states = {"worker": ComponentState("ready", "")}
+    lanes = heartbeat.get("lanes")
+    if lanes is None and not require_lanes:
+        return states
+    timestamp = int(now().timestamp())
+    for name in ("simc", "chat", "poe2", "poe2_import"):
+        if name == "chat" and lanes is not None and ("chat" in lanes) != settings.chat_durable_enabled:
+            states["worker_chat"] = ComponentState("partial", "WORKER_CHAT_MODE_MISMATCH")
+        elif name != "chat" or settings.chat_durable_enabled:
+            sample = lanes.get(name) if lanes is not None else None
+            states[f"worker_{name}"] = _lane_state(name, sample, timestamp, settings.worker_heartbeat_ttl_seconds)
+    return states
+
+
+def worker_probe(settings: AppSettings, *, now: Callable[[], datetime] = _utc_now) -> ComponentState:
+    return _worker_states(settings, now=now)["worker"]
+
+
+def _lane_state(name: str, sample: object, now: int, ttl: int) -> ComponentState:
+    fields = {"lastPollAt", "lastProgressAt", "queued", "oldestPendingSeconds",
+              "inFlight", "oldestInFlightSeconds", "expiredLeases"}
+    if (not isinstance(sample, dict) or set(sample) != fields
+            or any(type(value) is not int or value < 0 for value in sample.values())
+            or not sample["lastPollAt"] <= sample["lastProgressAt"] <= now + 5
+            or sample["expiredLeases"] > sample["inFlight"]):
+        return ComponentState("partial", "WORKER_METRICS_UNAVAILABLE")
+    if sample["expiredLeases"]:
+        return ComponentState("partial", "WORKER_LEASE_EXPIRED")
+    # A separate renewal thread can stay alive while the actual handler is blocked.
+    # Allow the 45 s SimC limit plus persistence time, or Chat's 480 s plus 60 s grace.
+    execution_limit = {"simc": 90, "chat": 540}.get(name)
+    if sample["inFlight"] and execution_limit and (
+        sample["oldestInFlightSeconds"] > execution_limit or now - sample["lastPollAt"] > execution_limit
+    ):
+        return ComponentState("partial", "WORKER_EXECUTION_STALLED")
+    # PoB and retained character imports use non-renewing 60/600 second leases.
+    # Chat and SimC report renewed leases while their handlers are occupied.
+    if sample["inFlight"]:
+        ttl = max(ttl, {"poe2": 60, "poe2_import": 600}.get(name, 0))
+    if not sample["lastPollAt"] or now - sample["lastProgressAt"] > ttl:
+        return ComponentState("partial", "WORKER_POLL_STALE")
+    if sample["queued"] and sample["oldestPendingSeconds"] >= 120:
+        return ComponentState("partial", "WORKER_QUEUE_DELAYED")
     return ComponentState("ready", "")
 
 
@@ -265,15 +317,24 @@ def default_readiness_registry(
         if settings.qq_appid and settings.qq_app_key and settings.qq_redirect_uri
         else ComponentState("unconfigured", "QQ_NOT_CONFIGURED")
     )
+    poe2_enabled = bool(source_env.get("WOW_APP_ENV") == "production" or source_env.get("POE2_ENGINE_VERSION")
+                        or source_env.get("WOW_CODEX_PROFILE") == "chickenbro-candidate")
+    require_lanes = settings.worker_scope == "web" and (
+        settings.environment == "production" or settings.chat_durable_enabled or poe2_enabled)
+
+    def worker_states():
+        return _worker_states(settings, require_lanes=require_lanes)
+
+    # Worker and API may start in either order. Check a fresh heartbeat now and again on every probe.
+    startup_chat = worker_states().get("worker_chat")
+    if startup_chat and startup_chat.code == "WORKER_CHAT_MODE_MISMATCH":
+        logging.getLogger(__name__).warning("WORKER_CHAT_MODE_MISMATCH")
     return ReadinessRegistry({
         "database": database,
-        "worker": lambda: worker_probe(settings),
         "codex": lambda: codex_probe(source_env),
         "raiderio": raiderio_probe,
         "warcraftlogs": lambda: warcraftlogs_probe(source_env),
         "simc": lambda: simc_probe(source_env),
-        **({"poe2": lambda: poe2_probe(source_env)}
-           if (source_env.get("WOW_APP_ENV") == "production" or source_env.get("POE2_ENGINE_VERSION")
-               or source_env.get("WOW_CODEX_PROFILE") == "chickenbro-candidate") else {}),
+        **({"poe2": lambda: poe2_probe(source_env)} if poe2_enabled else {}),
         "qq_connect": lambda: qq,
-    })
+    }, worker_states=worker_states)

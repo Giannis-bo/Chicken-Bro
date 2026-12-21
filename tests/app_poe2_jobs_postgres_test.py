@@ -9,6 +9,10 @@ from server.app.poe2.application import Poe2Application, Poe2Error
 from server.app.poe2.domain import Poe2Build
 from server.app.poe2.engine import LEGACY_VERSION, RELEASE_VERSION
 from server.app.poe2.repository import LeaseLost, PostgresPoe2Repository
+from server.app.poe2.worker import Poe2Worker
+
+
+XML = "<PathOfBuilding2><Build/></PathOfBuilding2>"
 
 
 class FakeEngine:
@@ -23,13 +27,19 @@ class FakeEngine:
             'exportCode':'export','engineVersion':LEGACY_VERSION,'changes':changes or {}}
 
 
-@unittest.skipUnless(os.environ.get('POE2_TEST_DATABASE_URL'),'requires isolated POE2 PostgreSQL')
+class BusyEngine(FakeEngine):
+    def calculate(self, source, changes=None):
+        raise RuntimeError('POE2_ENGINE_BUSY')
+
+
+@unittest.skipUnless(os.environ.get('POE2_TEST_DATABASE_URL') or os.environ.get('WOW_PG_TEST_DSN_V2'),
+                     'requires isolated POE2 PostgreSQL')
 class Poe2PostgresTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import psycopg
         cls.psycopg=psycopg
-        cls.url=os.environ['POE2_TEST_DATABASE_URL']
+        cls.url=os.environ.get('POE2_TEST_DATABASE_URL') or os.environ['WOW_PG_TEST_DSN_V2']
         def connect():
             connection=psycopg.connect(cls.url)
             if os.environ.get('POE2_TEST_ROLE') == 'wow_app':
@@ -167,7 +177,8 @@ class Poe2PostgresTests(unittest.TestCase):
         self.assertIsNone(self.repo.claim_next('worker-b',t,1))
         reclaimed=self.repo.claim_next('worker-b',t+timedelta(seconds=2),10)
         self.assertEqual(reclaimed.id,job.id)
-        with self.assertRaises(LeaseLost):self.repo.complete(job.id,'worker-a',{'bad':True},t+timedelta(seconds=2))
+        with self.assertRaises(LeaseLost):
+            self.repo.complete(job.id,'worker-a',{'bad':True},attempt=claim.attempt_count)
 
     def test_third_expired_lease_is_reconciled_to_failed(self):
         b=self.build(); owner=Principal(self.owner,'web_cookie')
@@ -180,6 +191,300 @@ class Poe2PostgresTests(unittest.TestCase):
         failed=self.app.read_job(owner,job.id)
         self.assertEqual(failed.status.value,'failed')
         self.assertEqual(failed.public_error_code,'POE2_ATTEMPTS_EXHAUSTED')
+
+    def test_web_and_chat_share_a_busy_job_and_replay_the_same_key_after_completion(self):
+        import hashlib
+        import json
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        charges = []
+        def submit(level, key, chat):
+            return self.app.submit_job(owner, build.id, {'level':level}, key, reuse=chat,
+                                       admit=lambda key, cursor: charges.append(key))
+        for level, chat_first in ((87, False), (88, True), (89, False)):
+            with self.subTest(chat_first=chat_first):
+                original = submit(level, 'first-'+str(level), chat_first)
+                if level == 89:
+                    # Pending Web calculation created before the versioned fingerprint.
+                    legacy = json.dumps({'buildId':str(build.id),'changes':{'level':level}},
+                                        sort_keys=True, separators=(',',':'))
+                    with self.admin_connect() as db:
+                        db.execute('UPDATE poe2.jobs SET request_hash=%s WHERE id=%s',
+                                   (hashlib.sha256(legacy.encode()).hexdigest(), original.id))
+                    self.assertEqual(submit(level, 'first-89', False).id, original.id)
+                self.assertTrue(Poe2Worker(self.repo, BusyEngine()).run_once())
+                key = 'second-'+str(level)
+                self.assertEqual(submit(level, key, not chat_first).id, original.id)
+                self.assertEqual(len(charges), int(level >= 88))
+                with self.admin_connect() as db:
+                    db.execute('UPDATE poe2.jobs SET retry_at=now() WHERE id=%s', (original.id,))
+                self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+                self.assertEqual(submit(level, key, not chat_first).id, original.id)
+                with self.assertRaisesRegex(Poe2Error,'POE2_IDEMPOTENCY_CONFLICT'):
+                    submit(level+1, key, not chat_first)
+                self.assertEqual(len(charges), int(level >= 88))
+
+    def test_integral_config_floats_reuse_web_and_chat_jobs_including_historical_hashes(self):
+        import hashlib
+        import json
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        charges = []
+        def submit(value, key):
+            return self.app.submit_job(owner, build.id, {'config': {'enemyLevel': value}}, key, reuse=True,
+                                       admit=lambda key, cursor: charges.append(key))
+        cases = [(80.0, 80, None), (83, 83.0, None), (-0.0, 0, None),
+                 (81.0, 81, 'web'), (82.0, 82, 'chat'), (-0.0, 0, 'chat')]
+        for index, (first, again, historical) in enumerate(cases):
+            with self.subTest(first=first, historical=historical):
+                key = str(index)
+                # The historical zero case must exercise an independently queued job.
+                if index == len(cases)-1:
+                    build = self.app.import_build(owner, XML)
+                job = submit(first, key)
+                self.assertIs(type(job.changes['config']['enemyLevel']), int)
+                if historical:
+                    raw = {'config': {'enemyLevel': first}}
+                    identity = {'buildId': str(build.id), 'changes': raw}
+                    if historical == 'chat':
+                        identity['engineVersion'] = build.engine_version
+                    old = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+                    with self.admin_connect() as db:
+                        db.execute("UPDATE poe2.jobs SET changes_json=%s::jsonb,request_hash=%s WHERE id=%s",
+                                   (json.dumps(raw), old, job.id))
+                self.assertTrue(Poe2Worker(self.repo, BusyEngine()).run_once())
+                self.assertEqual(submit(again, key).id, job.id)
+                self.assertEqual(submit(again, key + '-again').id, job.id)
+                self.assertEqual(submit(first, key + '-again').id, job.id)
+                with self.assertRaisesRegex(Poe2Error, 'POE2_IDEMPOTENCY_CONFLICT'):
+                    submit(first + .5, key)
+                with self.admin_connect() as db:
+                    db.execute('UPDATE poe2.jobs SET retry_at=now() WHERE id=%s', (job.id,))
+                self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+        self.assertEqual(len(charges), len(cases))
+        self.assertEqual(charges[2], charges[-1])
+
+    def test_busy_retries_the_same_job_with_delay_without_recharging_research(self):
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        charges = []
+        def submit(key):
+            return self.app.submit_job(owner, build.id, {'level': 85}, key, reuse=True,
+                                       admit=lambda key, cursor: charges.append(key))
+        job = submit('first')
+        self.assertTrue(Poe2Worker(self.repo, BusyEngine()).run_once())
+        pending = self.app.read_job(owner, job.id)
+        self.assertEqual(pending.status.value, 'queued')
+        self.assertEqual((pending.attempt_count, pending.lease_owner, pending.lease_expires_at), (1, '', None))
+        self.assertIsNone(self.repo.claim_next('early'))
+        self.assertEqual(submit('same-research').id, job.id)
+        self.assertEqual(len(charges), 1)
+        with self.admin_connect() as c:
+            c.execute('UPDATE poe2.jobs SET retry_at=now() WHERE id=%s', (job.id,))
+        self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+        result = self.app.read_job(owner, job.id)
+        self.assertEqual((result.status.value, result.attempt_count, result.result['stats']['Life']),
+                         ('succeeded', 2, 185))
+        self.assertEqual(len(self.app.list_jobs(owner, build.id)), 2)
+
+    def test_engine_busy_exhausts_after_three_attempts_and_makes_progress_for_other_jobs(self):
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        job = self.app.submit_job(owner, build.id, {'level': 85}, 'busy')
+        worker = Poe2Worker(self.repo, BusyEngine())
+        for delay in (2, 5):
+            self.assertTrue(worker.run_once())
+            self.assertEqual(self.app.read_job(owner, job.id).status.value, 'queued')
+            other = self.app.submit_job(owner, build.id, {'level': 70+delay}, 'other-'+str(delay))
+            self.assertNotEqual(other.id, job.id)
+            self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+            self.assertEqual(self.app.read_job(owner, other.id).status.value, 'succeeded')
+            with self.admin_connect() as c:
+                gap = c.execute('SELECT extract(epoch FROM retry_at-updated_at) FROM poe2.jobs WHERE id=%s',
+                                (job.id,)).fetchone()[0]
+                self.assertAlmostEqual(float(gap), delay, delta=0.05)
+                c.execute('UPDATE poe2.jobs SET retry_at=now() WHERE id=%s', (job.id,))
+        self.assertTrue(worker.run_once())
+        self.assertFalse(worker.run_once())
+        failed = self.app.read_job(owner, job.id)
+        self.assertEqual((failed.status.value, failed.public_error_code, failed.attempt_count),
+                         ('failed', 'POE2_ENGINE_BUSY', 3))
+
+    def test_validation_errors_are_not_retried(self):
+        class InvalidEngine(FakeEngine):
+            def calculate(self, source, changes=None):
+                raise ValueError('POE2_TREE_VERSION_MISMATCH')
+        owner = Principal(self.owner, 'web_cookie')
+        job = self.app.submit_job(owner, self.build().id, {'level': 85}, 'invalid')
+        worker = Poe2Worker(self.repo, InvalidEngine())
+        self.assertTrue(worker.run_once())
+        self.assertFalse(worker.run_once())
+        failed = self.app.read_job(owner, job.id)
+        self.assertEqual((failed.status.value, failed.public_error_code, failed.attempt_count),
+                         ('failed', 'POE2_TREE_VERSION_MISMATCH', 1))
+
+    def test_same_name_cannot_retry_or_complete_an_older_attempt(self):
+        owner = Principal(self.owner, 'web_cookie')
+        job = self.app.submit_job(owner, self.build().id, {}, 'lease-fence')
+        start = datetime.now(timezone.utc)
+        first = self.repo.claim_next('same', start, 1)
+        second = self.repo.claim_next('same', start + timedelta(seconds=2), 30)
+        self.assertEqual(second.attempt_count, 2)
+        with self.assertRaises(LeaseLost):
+            self.repo.fail(job.id, 'same', 'POE2_ENGINE_BUSY', attempt=first.attempt_count)
+        with self.assertRaises(LeaseLost):
+            self.repo.complete(job.id, 'same', {}, attempt=first.attempt_count)
+        self.assertEqual(self.app.read_job(owner, job.id).status.value, 'running')
+
+    def test_import_retry_replays_baseline_without_another_calculation_and_respects_owner_and_delete(self):
+        owner = Principal(self.owner, 'web_cookie')
+        other = Principal(self.other, 'web_cookie')
+        first = self.app.import_build(owner, XML, idempotency_key='same')
+        offline = Poe2Application(self.repo, BusyEngine())
+        replay = offline.import_build(owner, XML, idempotency_key='same')
+        self.assertEqual(replay.id, first.id)
+        self.assertEqual(len(self.app.list_jobs(owner, first.id)), 1)
+        duplicate = self.app.import_build(owner, XML, idempotency_key='another-copy')
+        self.assertNotEqual(duplicate.id, first.id)
+        self.assertNotEqual(self.app.import_build(other, XML, idempotency_key='same').id, first.id)
+        with self.assertRaisesRegex(Poe2Error, 'POE2_IDEMPOTENCY_CONFLICT'):
+            offline.import_build(owner, XML, title='different', idempotency_key='same')
+        self.app.delete_build(owner, first.id)
+        with self.assertRaisesRegex(Poe2Error, 'POE2_BUILD_NOT_FOUND'):
+            offline.import_build(owner, XML, idempotency_key='same')
+        self.assertEqual([b.id for b in self.app.list_builds(owner)], [duplicate.id])
+
+    def test_concurrent_import_rejects_duplicate_until_first_commits_and_retry_after_error_recovers(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        owner = Principal(self.owner, 'web_cookie')
+        started, finish = Event(), Event()
+        class SlowEngine(FakeEngine):
+            def calculate(self, source, changes=None):
+                started.set()
+                if not finish.wait(5):
+                    raise TimeoutError()
+                return super().calculate(source, changes)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            first = pool.submit(Poe2Application(self.repo, SlowEngine()).import_build, owner, XML,
+                                idempotency_key='pending')
+            try:
+                self.assertTrue(started.wait(3))
+                with self.assertRaisesRegex(Poe2Error, 'POE2_IMPORT_PENDING'):
+                    self.app.import_build(owner, XML, idempotency_key='pending')
+            finally:
+                finish.set()
+            self.assertEqual(first.result().id, self.app.import_build(owner, XML, idempotency_key='pending').id)
+        with self.assertRaisesRegex(Poe2Error, 'POE2_ENGINE_BUSY'):
+            Poe2Application(self.repo, BusyEngine()).import_build(owner, XML, idempotency_key='resume')
+        self.app.import_build(owner, XML, idempotency_key='resume')
+        self.assertEqual(len(self.app.list_builds(owner)), 2)
+
+    def test_tool_import_replay_is_bound_to_the_run_even_after_capability_renewal(self):
+        from types import SimpleNamespace
+        from server.app.poe2.tools import Poe2ToolGateway
+        owner = Principal(self.owner, 'web_cookie')
+        gateway = Poe2ToolGateway(self.app)
+        context = SimpleNamespace(game='poe2', principal=owner, run_id=uuid4())
+        token = gateway.issue_capability(context)
+        first = gateway.execute(token, 'import', {'source': XML})
+        gateway.revoke(token)
+        token = gateway.issue_capability(context)
+        self.assertEqual(gateway.execute(token, 'import', {'source': XML})['id'], first['id'])
+        copy = gateway.execute(token, 'import', {'source': XML, 'idempotencyKey': 'explicit-copy'})
+        self.assertNotEqual(copy['id'], first['id'])
+        self.assertEqual(len(self.app.list_builds(owner)), 2)
+
+    def test_async_import_returns_without_calculating_and_replays_one_owner_scoped_build(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from server.app.api.dependencies import poe2_application, require_mutating_principal, require_principal
+        from server.app.api.errors import ApiProblem, api_problem_handler
+        from server.app.api.routes.poe2 import router
+        owner = Principal(self.owner, 'web_cookie')
+        api = FastAPI()
+        api.include_router(router)
+        api.add_exception_handler(ApiProblem, api_problem_handler)
+        api.dependency_overrides[poe2_application] = lambda: Poe2Application(self.repo, BusyEngine())
+        api.dependency_overrides[require_mutating_principal] = lambda: owner
+        api.dependency_overrides[require_principal] = lambda: owner
+        path = '/api/v2/poe2/build-imports'
+        body = {'source': XML, 'idempotencyKey': 'copy-a', 'title': 'A', 'league': 'Standard'}
+        with TestClient(api) as client:
+            self.assertEqual(client.post(path, json={'source': XML}).status_code, 422)
+            response = client.post(path, json=body)
+            self.assertEqual(response.status_code, 202)
+            task = response.json()
+            self.assertEqual(task, {'id': task['id'], 'status': 'queued', 'build': None, 'errorCode': None})
+            history = '/api/v2/poe2/builds'
+            self.assertEqual(client.get(history).json(), {'items': [], 'pendingImport': task})
+            self.assertEqual(client.post(path, json=body).json(), task)
+            self.assertEqual(client.post(path, json={**body, 'title': 'B'}).status_code, 409)
+            status_path = path + '/' + task['id']
+            api.dependency_overrides[require_principal] = lambda: Principal(self.other, 'web_cookie')
+            self.assertEqual(client.get(status_path).status_code, 404)
+            self.assertEqual(client.get(history).json(), {'items': []})
+            api.dependency_overrides[require_principal] = lambda: owner
+            self.assertFalse(self.app.list_builds(owner))
+            self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+            saved = client.get(status_path).json()
+            self.assertEqual(saved['status'], 'succeeded')
+            self.assertNotIn('pendingImport', client.get(history).json())
+            self.assertEqual((saved['build']['title'], saved['build']['league']), ('A', 'Standard'))
+            self.assertNotIn('source', saved['build'])
+            self.assertEqual(client.post(path, json=body).json(), saved)
+            self.assertFalse(Poe2Worker(self.repo, FakeEngine()).run_once())
+            build, = self.app.list_builds(owner)
+            self.assertEqual(len(self.app.list_jobs(owner, build.id)), 1)
+            self.app.delete_build(owner, build.id)
+            self.assertEqual(client.get(status_path).status_code, 404)
+            self.assertEqual(client.post(path, json=body).status_code, 404)
+            with self.admin_connect() as db:
+                self.assertIsNone(db.execute('SELECT payload FROM poe2.build_import_requests WHERE id=%s',
+                                             (task['id'],)).fetchone()[0])
+
+    def test_async_import_yields_to_calculations_and_is_fenced_on_reclaim(self):
+        owner = Principal(self.owner, 'web_cookie')
+        task = self.app.enqueue_build_import(owner, XML, idempotency_key='import')
+        worker = Poe2Worker(self.repo, BusyEngine())
+        self.assertTrue(worker.run_once())
+        self.assertFalse(worker.run_once())
+        self.assertEqual(self.app.read_build_import(owner, task.id).status.value, 'queued')
+        job = self.app.submit_job(owner, self.app.import_build(owner, XML).id, {'level': 85}, 'other')
+        with self.admin_connect() as db:
+            db.execute('UPDATE poe2.build_import_requests SET retry_at=now() WHERE id=%s', (task.id,))
+        first = self.repo.claim_build_import()
+        self.assertEqual(self.app.read_build_import(owner, task.id).status.value, 'running')
+        self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+        self.assertEqual(self.app.read_job(owner, job.id).status.value, 'succeeded')
+        with self.admin_connect() as db:
+            db.execute('UPDATE poe2.build_import_requests SET lease_expires_at=now() WHERE id=%s', (task.id,))
+        replacement = self.repo.claim_build_import()
+        self.assertIsNotNone(replacement)
+        with self.assertRaises(LeaseLost):
+            self.repo.fail_build_import(first, 'POE2_ENGINE_BUSY')
+        with self.assertRaises(LeaseLost):
+            self.app.run_build_import(first)
+        self.app.run_build_import(replacement)
+        self.assertEqual(self.app.read_build_import(owner, task.id).status.value, 'succeeded')
+        self.assertEqual(len(self.app.list_builds(owner)), 2)
+
+    def test_import_exhaustion_is_terminal_and_clears_original_source(self):
+        owner = Principal(self.owner, 'web_cookie')
+        task = self.app.enqueue_build_import(owner, XML, idempotency_key='busy')
+        worker = Poe2Worker(self.repo, BusyEngine())
+        for i in range(3):
+            self.assertTrue(worker.run_once())
+            if i < 2:
+                with self.admin_connect() as db:
+                    db.execute('UPDATE poe2.build_import_requests SET retry_at=now() WHERE id=%s', (task.id,))
+        self.assertFalse(worker.run_once())
+        final = self.app.enqueue_build_import(owner, XML, idempotency_key='busy')
+        self.assertEqual((final.id, final.status.value, final.error_code), (task.id, 'failed', 'POE2_ENGINE_BUSY'))
+        self.assertFalse(self.app.list_builds(owner))
+        with self.admin_connect() as db:
+            self.assertEqual(db.execute('SELECT attempt_count, payload, claim_id FROM poe2.build_import_requests WHERE id=%s',
+                                        (task.id,)).fetchone(), (3, None, None))
 
 
 if __name__=='__main__':unittest.main()

@@ -6,6 +6,7 @@ import fcntl
 import binascii
 import hashlib
 import json
+import logging
 import os
 from pathlib import Path
 import subprocess
@@ -59,16 +60,41 @@ def engine_slot(wait_seconds: float = 10):
             fcntl.flock(handle, fcntl.LOCK_UN)
 
 
+_TIMINGS = logging.getLogger(__name__)
+_TIMINGS.setLevel(logging.INFO)
+if not _TIMINGS.hasHandlers():
+    _TIMINGS.addHandler(logging.StreamHandler())
+
+
 @contextmanager
 def engine_time_budget(*, view_tree: bool):
     # A tree read may borrow from its 45 s process allowance for queueing.
     # Jobs keep the original 10 + 45 s ceiling inside their 60 s lease.
     deadline = time.monotonic() + 55
-    with engine_slot(30 if view_tree else 10):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            raise RuntimeError('POE2_ENGINE_BUSY')
-        yield min(45, remaining)
+    started = time.perf_counter()
+    acquired = None
+    outcome = 'error'
+    try:
+        with engine_slot(30 if view_tree else 10):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError('POE2_ENGINE_BUSY')
+            acquired = time.perf_counter()
+            yield min(45, remaining)
+            outcome = 'completed'
+    except subprocess.TimeoutExpired:
+        outcome = 'timeout'
+        raise
+    except RuntimeError as exc:
+        if str(exc) == 'POE2_ENGINE_BUSY':
+            outcome = 'busy'
+        raise
+    finally:
+        ended = time.perf_counter()
+        boundary = ended if acquired is None else acquired
+        _TIMINGS.info('poe2_engine kind=%s wait_ms=%d execute_ms=%d outcome=%s',
+                      'tree' if view_tree else 'calculation', round((boundary - started) * 1000),
+                      round((ended - boundary) * 1000), outcome)
 
 
 def decode_build(source: str, *, preserve_export_bytes: bool = False) -> str:
@@ -172,6 +198,12 @@ def validate_changes(changes: dict | None) -> dict:
                     raise ValueError('POE2_CONFIG_INVALID')
             elif type(value) not in (int, float) or not -200 <= value <= 1000:
                 raise ValueError('POE2_CONFIG_INVALID')
+        # JSONB and Lua treat 80 and 80.0 as the same value. Use the same
+        # representation for both the job key and Chat research accounting.
+        changes = {**changes, 'config': {
+            name: int(value) if type(value) is float and value.is_integer() else value
+            for name, value in config.items()
+        }}
     if 'items' in changes:
         items = changes['items']
         if not isinstance(items, list) or len(items) > 10:
@@ -281,10 +313,10 @@ class PobEngine:
                     result = subprocess.run(command, cwd=self.root / 'src', env=env,
                                         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
                                         timeout=timeout, check=False)
+                    if result.returncode != 0 or not output.is_file() or output.stat().st_size > 4_000_000:
+                        raise RuntimeError('POE2_ENGINE_FAILED')
             except subprocess.TimeoutExpired as exc:
                 raise RuntimeError('POE2_ENGINE_TIMEOUT') from exc
-            if result.returncode != 0 or not output.is_file() or output.stat().st_size > 4_000_000:
-                raise RuntimeError('POE2_ENGINE_FAILED')
             response = json.loads(output.read_text())
         if not isinstance(response, dict):
             raise ValueError('POE2_ENGINE_INVALID_RESULT')
