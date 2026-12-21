@@ -10,19 +10,21 @@
 | `packages/api-client/src` | typed API、Web Cookie 与 public 传输 |
 | `packages/domain/src` | Chat、SimC、POE2 与登录合同 |
 | `server/app` | 身份、双游戏聊天、模拟、构筑、Worker 与 HTTP 适配 |
-| `server/migrations/product` | PostgreSQL schema 与迁移 |
+| `server/migrations/product` | Web PostgreSQL 结构与迁移 |
+| `server/app/channels/qq_official`、`server/qq-official` | 官方 QQBot、独立服务与专库 `000`–`004` |
 | `scripts` | 构建、验证、Harness 和受控运维 |
 
 ## 验证环境与命令
 
-使用 Node.js 20+、仓库 lockfile 与已有 Python 后端环境。下载或安装依赖须取得明确授权。系统 Python 缺少 FastAPI 时应选用已有虚拟环境，不把导入失败记为实现测试通过。
+在云端使用已有 Node.js 22、仓库 lockfile 与 Python 运行环境。本地只做文件编辑、Git、清单比对与传输。下载或安装依赖须取得明确授权。系统 Python 缺少 FastAPI 时应选用已有虚拟环境，不把导入失败记为实现测试通过。
 
 按[验证矩阵](verification-matrix.md)选择受影响入口，不把下表当作每次必跑全量清单。
 
 | 影响 | 命令 |
 | --- | --- |
 | 文档/控制面 | `git diff --check`、`npm run test:control` |
-| 后端 | 相关 `python3 -m unittest` 模块；完整集合为 `npm run test:backend` |
+| 后端 | 相关 `python3 -m unittest` 模块，常规集合为 `npm run test:backend` |
+| 官方 QQBot 与 POE2 | 按 `scripts/cloud_receipts.py` 选择专项，在各自的云端测试库生成[源码回执](verification-matrix.md#代码与云端专项结果) |
 | 数据库 | `npm run test:migration`；管理员聚合另用 `npm run test:admin:postgres` |
 | 运维脚本 | `npm run test:ops` |
 | Web/共享合同 | `npm run test:taro`、`npm run typecheck`、`npm run lint`、`npm run build:h5` |
@@ -33,11 +35,15 @@ SimC 与 PoB 引擎只在云端运行，不在本机安装或执行。当前 POE
 
 ## Web 预览与 QQ 配置
 
-在获准执行的开发环境运行 `npm run dev:h5`。POE2 使用云端隔离 Candidate 预览。
+在云端隔离环境预览 H5。当前仅保留一个[验收站](test-account-login.md)，通过 SSH 隧道打开。旧测试站命令已停用，测试登录只允许 `chickenbro_poe2_candidate`。
 
 QQ 应用使用 `WOW_QQ_APPID`、`WOW_QQ_APP_KEY`、`WOW_QQ_REDIRECT_URI` 三个服务端配置。正式 callback 固定为 `https://www.chickenbro.cloud/api/v2/auth/qq/callback`。AppKey 不得编译进 Web、写入源码或打印到日志。只有已登记的 HTTPS callback 才能参与真实 QQ 授权；localhost 测试使用受控 fake provider，不伪称真实登录。
 
 构建前后检查实际 H5 产物，Web 预览、部署和真实 QQ 验收分别记录。
+
+## 官方 QQBot
+
+发布源码位于 `main`。官方服务和 Worker 与 Web 分开打包，分别核对配置、服务进程和群授权。`npm run test:qqbot` 只在云端专用测试库执行。测试不向群里发送消息。两群范围、引导时限与撤群处理见[架构](chickenbro-simc-architecture.md#官方-qqbot-测试群)。
 
 ## POE2 开发入口
 

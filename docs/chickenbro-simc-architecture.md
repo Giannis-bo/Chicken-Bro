@@ -24,7 +24,7 @@ POE2 Chat 加载独立规则和构筑/制作 skill，使用现有公开网页检
 
 POE2 构筑树通过 owner-scoped `GET /api/v2/poe2/builds/{id}/tree?jobId=...` 读取；原始视图使用保存的构筑 XML，计算详情使用对应 job 的导出码。复用受限 PoB 子进程，从实际 spec 导出坐标、连线、有效节点名称/属性、升华及武器组；与保存的引擎身份不一致时拒绝展示。响应 `private, no-store`，不持久化新业务数据。每次请求均先检查归属。同一服务实例内，账号、构筑、任务、引擎及输入摘要一致时合并进行中的读取，成功和异常都释放记录。树查询最多等待 30 秒，计算进程最多 45 秒，两段合计不超过 55 秒。鉴权、解析和翻译另计。普通计算仍按原 10 秒排队上限运行。Web Canvas 负责只读探索，固定版本自托管图集来自同版本官方发行包；节点名称与属性默认展示简体中文，原始 PoB 数据用于计算与溯源。图上编辑不属于第一阶段。
 
-Candidate 使用专用数据库、8796 API、18794 worker gateway、独立 Cookie 与任务目录。`WOW_APP_ENV=test` 允许已有测试账号登录，QQ 在 Candidate 禁用。正式环境使用 QQ 身份与 `chickenbro_prod`。两套 PoB 分别位于 `/opt/chickenbro-poe2-runtime/{3d6df1a6,7d6f530c}`，各用独立的 LuaJIT、库、天赋图集和术语。第三武器组只在对应版本显示。没有核实的中文名称和数值保留原文。Candidate 数据不迁入生产，`/test/` 保留原身份。
+[验收站](test-account-login.md) 通过 SSH 隧道访问。`server/poe2_candidate_runtime.py` 启动 API 和 Worker，凭据仅在内存读取，直接选择独立库 `chickenbro_poe2_candidate`。API 监听回环端口 8796，Worker 工具端口为 18794，Cookie、心跳与任务目录均独立。`WOW_APP_ENV=test` 允许已有测试账号登录，QQ 在 Candidate 禁用。正式环境使用 QQ 身份与 `chickenbro_prod`。两套 PoB 分别位于 `/opt/chickenbro-poe2-runtime/{3d6df1a6,7d6f530c}`，各用独立的 LuaJIT、库、天赋图集和术语。第三武器组只在对应版本显示。没有核实的中文名称和数值保留原文。Candidate 数据不迁入生产，`/test/` 保留原身份。
 
 ## Agent 规则、工具与限制
 

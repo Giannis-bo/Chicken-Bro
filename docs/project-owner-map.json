@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "status": "active",
   "activeMilestone": "chickenbro_web_only_qq",
   "unownedCriticalDomains": [],
@@ -87,7 +87,10 @@
         "server/app/api/routes/simc.py",
         "server/chickenbro_simc_runtime_update.sh",
         "server/chickenbro-simc-runtime-update.service",
-        "server/app/simulation/characters.py"
+        "server/app/simulation/characters.py",
+        "server/app/simulation/localization.py",
+        "server/app/simulation/report.py",
+        "server/app/simulation/phase_evidence.py"
       ],
       "characterization": [
         "tests/app_simulation_application_test.py",
@@ -108,7 +111,9 @@
         "apps/mini-taro/src/web/web-simc-workbench.test.tsx",
         "tests/app_simc_characters_test.py",
         "tests/app_simc_characters_postgres_test.py",
-        "packages/domain/src/simc-characters.test.ts"
+        "packages/domain/src/simc-characters.test.ts",
+        "tests/app_simulation_phase_test.py",
+        "tests/app_simulation_localization_test.py"
       ],
       "changedPathPatterns": [
         "server/app/simulation/**",
@@ -148,23 +153,37 @@
       "factOwner": "server/migrations/product/0001_chickenbro_simc_core.sql",
       "writeOwner": "server/migrations/product/migrate_legacy.py",
       "runtimeSurfaces": [
-        "server/deploy_chickenbro_candidate_lighthouse.sh",
-        "server/cutover_chickenbro_lighthouse.sh",
-        "server/provision_chickenbro_database_lighthouse.sh",
-        "server/deploy_test_login.py",
-        "server/test_login_runtime.py"
+        "server/chickenbro-api.service",
+        "server/chickenbro-worker.service",
+        "server/chickenbro-poe2-candidate-api.service",
+        "server/chickenbro-poe2-candidate-worker.service",
+        "server/chickenbro-web.nginx",
+        "artifacts/verification/2026-12-21-maintenance/deploy_patch.py",
+        "artifacts/verification/2026-12-21-maintenance/package_patch.py"
       ],
       "characterization": [
         "tests/product_schema_test.py",
         "tests/legacy_product_migration_test.py",
         "tests/postgres_legacy_migration_test.py",
         "tests/cutover-chickenbro.test.js",
-        "tests/test_login_runtime_test.py"
+        "tests/test_login_runtime_test.py",
+        "tests/poe2_candidate_runtime_test.py",
+        "tests/prototype-retirement.test.js"
       ],
       "changedPathPatterns": [
         "server/migrations/product/**",
         "server/*chickenbro*lighthouse.sh",
-        "server/accept_chickenbro_candidate.py"
+        "server/accept_chickenbro_candidate.py",
+        "scripts/configure-test-login.py",
+        "server/deploy_test_login.py",
+        "server/deploy_poe2_candidate.py",
+        "server/test_login_runtime.py",
+        "server/chickenbro-api.service",
+        "server/chickenbro-worker.service",
+        "server/chickenbro-poe2-candidate-api.service",
+        "server/chickenbro-poe2-candidate-worker.service",
+        "server/chickenbro-web.nginx",
+        "artifacts/verification/2026-12-21-maintenance/**"
       ]
     },
     {
@@ -176,7 +195,8 @@
         "scripts/project-harness.js",
         "scripts/build-chickenbro-simc-refactor-inventory.js",
         "scripts/apply-chickenbro-simc-local-cleanup.js",
-        "server/retire_chickenbro_legacy_lighthouse.sh"
+        "server/retire_chickenbro_legacy_lighthouse.sh",
+        "scripts/cloud_receipts.py"
       ],
       "characterization": [
         "tests/project-state.test.js",
@@ -185,13 +205,20 @@
         "tests/chickenbro-simc-local-cleanup.test.js",
         "tests/retire-chickenbro-legacy.test.js",
         "tests/app_legacy_qq_retirement_test.py",
-        "tests/legacy_qq_cleanup_test.py"
+        "tests/legacy_qq_cleanup_test.py",
+        "tests/cloud_receipts_test.py"
       ],
       "changedPathPatterns": [
         "docs/**",
         "artifacts/releases/2026-09-02-chickenbro-simc-*/**",
         "scripts/project-harness.js",
-        "scripts/*chickenbro-simc*"
+        "scripts/*chickenbro-simc*",
+        "scripts/cloud_receipts.py",
+        "tests/cloud_receipts_test.py",
+        "artifacts/verification/cloud-suites/**",
+        "tests/project-harness.test.js",
+        ".gitattributes",
+        ".gitignore"
       ]
     },
     {
@@ -225,7 +252,8 @@
         "server/app/poe2/application.py",
         "server/app/poe2/tools.py",
         "server/app/api/routes/poe2.py",
-        "server/app/poe2/engine.py"
+        "server/app/poe2/engine.py",
+        "server/poe2_candidate_runtime.py"
       ],
       "characterization": [
         "packages/domain/src/poe2.test.ts",
@@ -244,7 +272,8 @@
         "apps/mini-taro/src/web/*Poe2*",
         "apps/mini-taro/src/web/poe2-*",
         "scripts/prepare-poe2-tree-art.py",
-        "apps/mini-taro/src/web/*PassiveTree*"
+        "apps/mini-taro/src/web/*PassiveTree*",
+        "server/poe2_candidate_runtime.py"
       ]
     },
     {
@@ -256,7 +285,11 @@
         "server/app/channels/qq_official/runtime.py",
         "server/app/channels/qq_official/gateway.py",
         "server/qq-official/000_schema.sql",
-        "server/qq-official/004_group_revocations.sql"
+        "server/qq-official/004_group_revocations.sql",
+        "server/app/channels/qq_official/guidance.py",
+        "server/app/channels/qq_official/guidance.md",
+        "server/app/channels/qq_official/query_status.py",
+        "server/app/channels/qq_official/queue_health.py"
       ],
       "characterization": [
         "tests/app_qq_battle_analysis_test.py",

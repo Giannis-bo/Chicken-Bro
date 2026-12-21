@@ -1,6 +1,6 @@
 # 文档地图
 
-当前产品：双游戏 Web Chat、云端 SimC、POE2 构筑与 QQ 网站登录。按使用、开发和运营场景选择入口。
+网页提供 QQ 登录、双游戏对话、云端模拟和 POE2 构筑。官方 QQBot 在两个授权群提供限定的魔兽世界查询，使用独立的服务和数据库。
 
 | 要做的事 | 入口与职责 |
 | --- | --- |
@@ -13,10 +13,11 @@
 | 发布或恢复 | [生产 Runbook](chickenbro-simc-production-runbook.md)；[测试环境](test-account-login.md) |
 | 自动修复反馈 | [Badcase 工作流](plans/2026-09-08-badcase-workflow.md)、[执行说明](badcase-workflow-operations.md)、[证据合同](badcase-evidence-contract.md) |
 | 核对控制面 | [Harness](harness.md)：检查工具与机器合同 |
+| 核对官方 QQBot | [渠道与授权范围](chickenbro-simc-architecture.md#官方-qqbot-测试群)、[云端验证](verification-matrix.md#官方-qqbot-测试群) |
 
 ## 状态记录怎么读
 
-`project-state.json` 是机器兼容的事实账本，保留了历史字段，不能通读后将所有授权叠加。`targetProduct` 描述当前产品，`executionAuthority` 指向执行入口；`incrementalWork` 和相关事项给出各批次证据。`poe2` 记录当前 POE2 能力、正式发布身份与独立 Candidate 信息；`currentProduction` 是最近一次整体发布快照。`delivery`、`gates`、`refactorEvidence`、`productRelease` 与 `historicalRebuild` 中注明的历史范围不授权新操作。运行身份在操作前重新核对。
+`project-state.json` 是机器兼容的事实账本，保留了历史字段，不能通读后将所有授权叠加。`targetProduct` 描述当前产品，`executionAuthority` 指向执行入口；`incrementalWork` 和相关事项给出各批次证据。`poe2` 记录构筑能力和该批发布信息。最近一次部署看 `currentProduction` 与 `currentDelivery`，Web 和官方 QQBot 的生效路径看 `productSurfaces`。`delivery`、`gates`、`refactorEvidence`、`productRelease` 与 `historicalRebuild` 中注明的历史范围不授权新操作。运行身份在操作前重新核对。
 
 ## 文档维护规则
 

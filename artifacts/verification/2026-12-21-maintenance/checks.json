@@ -1,0 +1,72 @@
+{
+  "baseline": "92d0910c73281b481ee00426a245f545851d9efd",
+  "implementation": "15574cfe848665c2eaa33a63bfa77220f4e14a04",
+  "sourceCommit": "ef3c4e196fcc312b5cdd84d2d3d6cc48afa934b6",
+  "deliverySha256": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125",
+  "siteInputsChanged": false,
+  "environment": "isolated_cloud",
+  "suites": {
+    "poe2": {
+      "testedCommit": "15574cfe848665c2eaa33a63bfa77220f4e14a04",
+      "sourceSha256": "80a272138df3af0708d295a2ee6b2b9e7decde8e503bbc827a48693e2414c223",
+      "passed": 194,
+      "skipped": [],
+      "logSha256": "35c15f4daf398e0577d8b07a4250c62d4917fd3f90bbb6a3bb73e2f994baafc6"
+    },
+    "qqbot": {
+      "testedCommit": "15574cfe848665c2eaa33a63bfa77220f4e14a04",
+      "sourceSha256": "d6bc68457514e5920c0198ffb116c7a067a464921031af6a97f1a90b4f0116d3",
+      "passed": 269,
+      "skipped": [],
+      "logSha256": "b5622fbea4d4b695eca52a62572e248f4ff49815be781639ab82c3dabb7b9fcb"
+    }
+  },
+  "harness": {
+    "cases": 24,
+    "beforeFixtures": 35,
+    "afterFixtures": 0
+  },
+  "runtimeTests": 42,
+  "opsChecks": {
+    "node": 57,
+    "python": 14
+  },
+  "backend": {
+    "total": 949,
+    "passed": 948,
+    "skipped": [
+      "test_windows_directory_junction_cannot_redirect_release_content"
+    ]
+  },
+  "releaseChecks": 30,
+  "templates": {
+    "verified": 4,
+    "productionByteMatched": 2
+  },
+  "targetConfig": {
+    "removed": 34,
+    "updated": 9,
+    "restoredAndCompared": 43,
+    "affectedUnitSettingsCompared": true,
+    "unchangedPids": true,
+    "orphanFilesQuarantined": 7,
+    "expiredTransientFailuresCleared": 7
+  },
+  "runner": "/var/lib/chickenbro-architecture-20261221/exec-4899754012475cd6/chb-arch-prepare-3e52a96d94.py",
+  "runnerSha256": "0bade398ce59656c42b689aa958c8822f750f7ba6b467831d4668d848caec80b",
+  "toolManifestSha256": "4899754012475cd6bb7b4fda20e0a0b4d258618ef70c1f56ed250e348801a1b7",
+  "beforeSwitch": {
+    "production": {
+      "tables": 28,
+      "migrations": 0
+    },
+    "candidate": {
+      "tables": 28,
+      "migrations": 0
+    },
+    "qqbot": {
+      "tables": 39,
+      "migrations": 0
+    }
+  }
+}

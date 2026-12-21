@@ -13,7 +13,7 @@ The POE2 expansion under `docs/plans/2026-09-18-poe2-dual-module.md` adds fixed-
 
 ## Retired Personal QQ (2026-10-16)
 
-The user retired the personal QQ / NapCat / OneBot product and its cloud environment. Preserve Web QQ OAuth and the official QQBot in its independent `codex/qq-official` worktree. Old companion plans and evidence are historical, not permission to restart or redeploy it.
+The user retired the personal QQ / NapCat / OneBot product and its cloud environment. Preserve Web QQ OAuth and the independent official QQBot runtime. Both release sources are tracked on `main` with separate package manifests. Preserve the `codex/qq-official` branch and any independent worktree. Old companion plans and evidence are historical, not permission to restart or redeploy it.
 
 ## Product and Engineering Boundaries
 

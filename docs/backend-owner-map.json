@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "status": "active",
   "activeMilestone": "chickenbro_web_only_qq",
   "owners": {
@@ -53,7 +53,14 @@
         "tests/app_chickenbro_simulation_tools_test.py",
         "tests/app_simulation_localization_test.py",
         "tests/app_simc_characters_test.py",
-        "tests/app_simc_characters_postgres_test.py"
+        "tests/app_simc_characters_postgres_test.py",
+        "tests/app_simulation_report_test.py",
+        "tests/app_simulation_phase_test.py"
+      ],
+      "relatedOwners": [
+        "server/app/simulation/localization.py",
+        "server/app/simulation/report.py",
+        "server/app/simulation/phase_evidence.py"
       ]
     },
     "worker": {
@@ -61,7 +68,9 @@
       "characterization": [
         "tests/app_worker_runtime_test.py",
         "tests/app_runtime_readiness_test.py",
-        "tests/app_worker_lease_test.py"
+        "tests/app_worker_lease_test.py",
+        "tests/app_worker_lanes_test.py",
+        "tests/app_worker_lanes_postgres_test.py"
       ]
     },
     "migration": {
@@ -72,21 +81,32 @@
       ]
     },
     "deployment": {
-      "path": "server/deploy_chickenbro_candidate_lighthouse.sh",
+      "path": "artifacts/verification/2026-12-21-maintenance/deploy_patch.py",
       "relatedOwners": [
-        "server/cutover_chickenbro_lighthouse.sh",
-        "server/retire_chickenbro_legacy_lighthouse.sh",
+        "artifacts/verification/2026-12-21-maintenance/package_patch.py",
+        "server/chickenbro-api.service",
+        "server/chickenbro-worker.service",
+        "server/chickenbro-poe2-candidate-api.service",
+        "server/chickenbro-poe2-candidate-worker.service",
+        "server/chickenbro-web.nginx",
+        "server/poe2_candidate_runtime.py",
         "server/chickenbro_simc_runtime_update.sh",
-        "server/chickenbro-simc-runtime-update.service",
-        "server/deploy_test_login.py",
-        "server/test_login_runtime.py"
+        "server/chickenbro-simc-runtime-update.service"
       ],
       "characterization": [
         "tests/deploy-chickenbro-candidate.test.js",
         "tests/cutover-chickenbro.test.js",
         "tests/chickenbro-simc-runtime-update.test.js",
         "tests/retire-chickenbro-legacy.test.js",
-        "tests/test_login_runtime_test.py"
+        "tests/test_login_runtime_test.py",
+        "tests/poe2_candidate_runtime_test.py",
+        "tests/prototype-retirement.test.js"
+      ],
+      "retiredCommands": [
+        "scripts/configure-test-login.py",
+        "server/deploy_test_login.py",
+        "server/deploy_poe2_candidate.py",
+        "server/test_login_runtime.py"
       ]
     },
     "admin_analytics": {
@@ -134,7 +154,12 @@
       "relatedOwners": [
         "server/app/channels/qq_official/query_repository.py",
         "server/app/channels/qq_official/repository.py",
-        "server/app/channels/qq_official/battle_source.py"
+        "server/app/channels/qq_official/battle_source.py",
+        "server/app/channels/qq_official/guidance.py",
+        "server/app/channels/qq_official/guidance.md",
+        "server/app/channels/qq_official/query_status.py",
+        "server/app/channels/qq_official/queue_health.py",
+        "server/app/channels/qq_official/runtime.py"
       ],
       "characterization": [
         "tests/app_qq_battle_analysis_test.py",

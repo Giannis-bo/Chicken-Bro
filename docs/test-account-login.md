@@ -36,9 +36,9 @@ curl --noproxy '*' --fail --silent --show-error \
 
 ## 运行边界
 
-- 仅用 `chickenbro_poe2_candidate`、API 8796、Worker 工具端口 18794、独立 Cookie、心跳及任务目录。凭证摘要来自 `/etc/chickenbro-test-login.env`，两项验收服务启动仍依赖它。
+- `server/poe2_candidate_runtime.py` 直接选择 `chickenbro_poe2_candidate`，API 端口为 8796，Worker 工具端口为 18794，并使用独立的 Cookie、心跳与任务目录。凭证摘要来自 `/etc/chickenbro-test-login.env`，两项验收服务启动仍依赖它。
 - 测试账号使用独立的 HttpOnly Secure 会话，最长 24 小时。测试数据不迁入正式库。应在隔离环境验证账号归属、CSRF、版本隔离和工具返回的业务内容。
 - 按[构建脚本](../artifacts/verification/2026-12-18-game-refresh/build_web.sh)生成两份 H5。验收版使用 `WOW_APP_ENV=candidate`，仅该版开启测试登录，网页前缀为 `/poe2-candidate/`，API 和认证前缀均为 `/poe2-candidate/api/v2`。
-- 历史 `/test/` 和 `/web-candidate/` 已[下线封存](../artifacts/verification/2026-12-18-test-retirement/README.md)。`scripts/configure-test-login.py` 和 `server/deploy_test_login.py` 仅适用于旧站。旧版 `server/deploy_poe2_candidate.py publish` 缺少回环限制，后续发布沿用当前受限路由。
+- 历史 `/test/` 和 `/web-candidate/` 已[下线封存](../artifacts/verification/2026-12-18-test-retirement/README.md)。旧命令 `scripts/configure-test-login.py`、`server/deploy_test_login.py`、`server/test_login_runtime.py` 和 `server/deploy_poe2_candidate.py` 现在直接退出。请通过生产手册更新受限站点。
 
 恢复或核对实际运行版本见[生产手册](chickenbro-simc-production-runbook.md)。
