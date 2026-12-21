@@ -40,7 +40,7 @@ test('project state names the approved Web-only QQ dual-game product', () => {
 })
 
 test('dual-game release evidence matches the recorded deployment and archived files', () => {
-  const { currentDelivery, currentProduction } = readJson('docs/project-state.json')
+  const { delivery20261218Final: currentDelivery, production20261218Final: currentProduction } = readJson('docs/project-state.json')
   const folder = path.dirname(currentProduction.evidence)
   const verifyFile = (name, expected) => {
     const data = fs.readFileSync(path.join(repositoryRoot, folder, name))
@@ -96,8 +96,8 @@ test('reviewed Web release retains its direct parent and binds business checks t
   const preceding = JSON.parse(previous)
   assert.equal(receipt.parentManifest, preceding.manifestSha256)
   assert.equal(preceding.parentManifest, state.production20261218Refresh.manifestSha256)
-  assert.equal(state.productSurfaces.web.releaseId, receipt.overlaySha256)
-  assert.equal(state.productSurfaces.web.previousReleaseId, preceding.overlaySha256)
+  assert.equal(state.production20261218Final.overlaySha256, receipt.overlaySha256)
+  assert.equal(state.production20261218Review.overlaySha256, preceding.overlaySha256)
   assert.equal(preceding.errorsAfterActivation, 1)
   assert.deepEqual(receipt.candidate.overlap.map(row => row.level), [90, 85, 90, 85])
   assert.ok(receipt.candidate.overlap.every(row => row.code === 'OK' && row.nodes > 0))
@@ -131,6 +131,121 @@ test('reviewed Web release retains its direct parent and binds business checks t
       }
     }
   }
+})
+
+test('architecture release binds tested sources, deployed packages, site health and rollback evidence', () => {
+  const state = readJson('docs/project-state.json')
+  const record = state.currentProduction
+  const folder = path.dirname(record.evidence)
+  function verified(name, sha) {
+    const bytes = fs.readFileSync(path.join(repositoryRoot, folder, name))
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), sha, name)
+    return JSON.parse(bytes)
+  }
+  const receipt = verified('release.json', record.receiptSha256)
+  const delivery = verified('delivery.json', receipt.deliveryPin)
+  assert.equal(record.deliveryPin, receipt.deliveryPin)
+  assert.equal(record.releaseDirectory, receipt.label)
+  assert.equal(record.implementationCommit, delivery.sourceCommit)
+  assert.equal(receipt.sourceCommit, delivery.sourceCommit)
+  assert.equal(receipt.pushedBeforeDeployment, record.baseGit)
+  assert.equal(state.currentDelivery.evidence, record.evidence)
+  assert.equal(state.productSurfaces.web.releaseId, receipt.deliveryPin)
+  assert.equal(state.productSurfaces.web.previousReleaseId, state.production20261218Final.overlaySha256)
+  assert.equal(receipt.parentManifest, state.production20261218Final.manifestSha256)
+  assert.equal(record.manifestSha256, receipt.releasePin)
+  assert.match(receipt.pushedBeforeDeployment, /^[a-f0-9]{40}$/)
+  const tools = receipt.toolSources
+  assert.equal(Object.keys(tools).length, 19)
+  assert.equal(createHash('sha256').update(JSON.stringify(tools)).digest('hex'), receipt.toolManifestSha256)
+  for (const [file, expected] of Object.entries(tools)) {
+    if (file === folder + '/browser_release.cjs') assert.equal(expected, receipt.browserHarness.originalSha256)
+    else if (file === folder + '/accept_release.py') assert.equal(expected, receipt.guidanceHarness.originalSha256)
+    else assert.equal(createHash('sha256').update(fs.readFileSync(path.join(repositoryRoot, file))).digest('hex'), expected, file)
+  }
+  assert.match(receipt.executor.sha256, /^[a-f0-9]{64}$/)
+  const browser = fs.readFileSync(path.join(repositoryRoot, folder, 'browser_release.cjs'))
+  assert.equal(createHash('sha256').update(browser).digest('hex'), receipt.browserHarness.driverSha256)
+  assert.match(receipt.browserHarness.executor.sha256, /^[a-f0-9]{64}$/)
+  const acceptance = fs.readFileSync(path.join(repositoryRoot, folder, 'accept_release.py'))
+  assert.equal(createHash('sha256').update(acceptance).digest('hex'), receipt.guidanceHarness.driverSha256)
+  const guidanceChecks = receipt.guidanceHarness.samples.filter(s => s.kind === 'acceptance')
+  assert.equal(guidanceChecks.length, 1)
+  assert.equal(guidanceChecks[0].modelCalls, 1)
+  assert.equal(guidanceChecks[0].status, 'ready')
+  assert.equal(guidanceChecks[0].timeoutSeconds, 20)
+  assert.equal(guidanceChecks[0].configuredProxyFlags, true)
+  assert.match(receipt.releasePin, /^[a-f0-9]{64}$/)
+  assert.equal(receipt.model.revision, state.currentDelivery.codex.runtimeRevision)
+  assert.equal(receipt.model.slug, state.currentDelivery.codex.model)
+  assert.equal(receipt.model.effort, state.currentDelivery.codex.reasoningEffort)
+  const units = new Set()
+  for (const name of ['production', 'candidate', 'qqbot']) {
+    const service = receipt.targets[name]
+    assert.equal(service.target, name)
+    assert.equal(receipt.servicesRechecked[name].errors, 0)
+    assert.equal(receipt.servicesRechecked[name].terminalInconsistent, 0)
+    assert.equal(receipt.servicesRechecked[name].restarts, 0)
+    assert.equal(path.basename(service.backend), receipt.label)
+    assert.equal(service.services.length, 2)
+    for (const unit of service.services) units.add(unit)
+    assert.equal(service.recovery.verified, true)
+    assert.ok(service.recovery.tables >= 20)
+    assert.equal(service.migration0022, name === 'qqbot' ? 0 : 1)
+    assert.equal(service.observed.errorsSinceStart, 0)
+    assert.equal(service.observed.samples, 11)
+    assert.equal(service.observed.latencyMs.length, service.observed.samples)
+    assert.ok(service.observed.durationSeconds >= 60 && service.observed.maxLatencyMs < 3000)
+    assert.equal(service.observed.maxLatencyMs, Math.max(...service.observed.latencyMs))
+    assert.ok(service.sameProcesses && service.noRestarts && service.emptyQueues)
+    if (name === 'qqbot') {
+      assert.equal(state.productSurfaces.officialQqBot.cloudDirectory, service.backend)
+      assert.equal(service.approvedGroupCount, 2)
+      assert.ok(service.queryOnly && service.toolFreeGuidance && !service.testMessagesSent)
+      continue
+    }
+    assert.equal(path.basename(service.h5), receipt.label + '-' + name)
+    assert.ok(service.sessionsRevoked && service.previousHistory && service.secondOwnerDenied)
+    assert.deepEqual(service.simc.map(row => row.case), ['single','multi','talent'])
+    assert.ok(service.simc.every(row => row.metric > 0 && row.config === 'verified'))
+    for (const [tree, sets] of [['0_5',2],['1_0',3]]) {
+      const row = service.pob.find(item => item.tree === tree)
+      assert.equal(row.weaponSets, sets)
+      assert.ok(row.dps.baseline > 0 && row.dps.candidate > 0 && row.dps.delta !== 0)
+      for (const width of [1440,390,844]) {
+        const view = service.browser.find(item => item.tree === tree && item.width === width)
+        assert.equal(view.sets, sets)
+        assert.equal(view.overflow, false)
+        if (sets === 3) assert.equal(view.exportChecked, true)
+      }
+    }
+    for (const game of ['wow','poe2']) {
+      const chat = service.chat.find(item => item.game === game)
+      assert.equal(chat.status, 'succeeded')
+      assert.equal(chat.event, 'completed')
+      assert.equal(chat.revision, receipt.model.revision)
+      assert.ok(chat.deltas > 0 && chat.tools.some(([, state]) => state === 'completed'))
+    }
+  }
+  assert.equal(units.size, state.currentDelivery.codex.verifiedProcesses)
+  assert.equal(receipt.publicWebFilesMatched, Object.keys(delivery.production).length)
+  assert.equal(receipt.publicEntryPointsMatched, 3)
+  assert.equal(receipt.publicReadiness.status, 'ready')
+  assert.equal(receipt.publicReadiness.stale, false)
+  assert.equal(receipt.publicReadiness.cacheControlNoStore, true)
+  for (const component of ['worker_chat', 'worker_simc', 'worker_poe2', 'worker_poe2_import']) {
+    assert.equal(receipt.publicReadiness.components[component], 'ready')
+  }
+  for (const route of ['/', '/simc', '/poe2']) assert.equal(receipt.routes[route], 200)
+  for (const route of ['/poe2-candidate/', '/poe2-candidate/api/v2/poe2/builds']) assert.equal(receipt.routes[route], 404)
+  for (const route of ['/test/', '/web-candidate/', '/api/v2-candidate/']) assert.equal(receipt.routes[route], 410)
+  assert.equal(receipt.publicWebFilesMatched, record.publicWebFilesMatched)
+  assert.equal(Object.keys(delivery.web).length, record.runtimeFilesMatched)
+  assert.equal(Object.keys(delivery.qqbot).length, state.qqOfficialBot.cloudRuntimeFilesVerified)
+  assert.ok(receipt.drill.workerOffline && receipt.drill.previousVerified && receipt.drill.idempotentReplay)
+  assert.deepEqual(receipt.drill.resumedAttempts, { import: 1, calculation: 1 })
+  assert.ok(Date.parse(receipt.targets.candidate.observed.observedAt) < Date.parse(receipt.targets.production.activatedAt))
+  assert.equal(receipt.manualPostReleaseAcceptance, 'not_claimed')
 })
 
 test('project state records the accepted production boundary and completed local/cloud cleanup', () => {

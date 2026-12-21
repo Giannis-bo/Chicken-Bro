@@ -39,6 +39,7 @@
 
 | 日期 | 已交付内容 | 批次证据 |
 | --- | --- | --- |
+| 2026-12-21 | 双游戏队列、SimC 终态、POE2 异步导入、历史分页及官方 QQBot 监测 | [复审、验收与恢复](../artifacts/verification/2026-12-21-architecture/README.md) |
 | 2026-12-18 | Web 复审修复、构筑导出一致性和隔离站回退演练 | [复审记录](../artifacts/verification/2026-12-18-game-review/README.md) |
 | 2026-12-18 | 魔兽世界多版本问答、SimC 71535、POE2 双引擎、Codex 0.179.0、GPT-6.3 Astra xhigh 与 www 证书 | [版本与恢复记录](../artifacts/verification/2026-12-18-game-refresh/README.md) |
 | 2026-10-16 | SimC `12.1.5.70391`、绑定目录与多线程动作采样修复 | [升级与修复](../artifacts/verification/2026-10-16-simc-update/repair/README.md) |
@@ -52,9 +53,33 @@
 
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
-## 双游戏运行环境（2026-12-18）
+## 当前双游戏和官方渠道（2026-12-21）
 
-旧验收服务下线后，现役模型进程为正式站、双游戏验收站、官方机器人各两个。下面的只读核验覆盖这三组、制品和两站回退目标。原 `v6` 的普通 `verify` 仍依赖已退役的两组服务，按当时版本归档。原 `check-recovery` 和针对单站的回退路径已独立核对。
+正式站和双游戏验收站共用后端 `/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a`，两套 H5 分别使用正式站和验收站的路径前缀。官方 QQBot 运行于 `/opt/chickenbro-qq-official-releases/arch-20261221-b98c825f666801c5-a`，仍限两个已授权群。对照[上线记录](../artifacts/verification/2026-12-21-architecture/release.json)和[逐文件清单](../artifacts/verification/2026-12-21-architecture/delivery.json)核对实际指针、配置、进程和摘要。
+
+以下只读命令默认核验正式站的恢复条件。目标可选 `production`、`candidate` 或 `qqbot`。在执行器和清单均匹配时，将动作改为 `verify` 可核对激活记录和服务身份。该动作会检测中途的进程更换。
+
+```bash
+set -eu
+runner=/var/lib/chickenbro-architecture-20261221/exec-886de7df1f5a4125/chb-arch-prepare-29fd3a6495.py
+echo "d57f3d808e8133da11db7a2e4c9c51672ae3197d3d22ddb620b0cf152735386d  $runner" | sudo sha256sum -c -
+target=production
+label=arch-20261221-b98c825f666801c5-a
+pin=9a90ec453e688a4d16f368a3d7ad8fa66ee6a7b325c91ade5f4e7eb31f5ade15
+sudo /opt/chickenbro-runtime/bin/python -I -B "$runner" check-recovery "$label" "$pin" "$target"
+```
+
+经授权回退时，先决定本次目标，在同一条命令中将 `check-recovery` 换为 `rollback`。切换中断、服务已停和有待处理任务时都应先核验指针与原配置。脚本在双锁内先停入口，再停消费者，核实退出和租约后接续已知格式的工作。遇到未知格式、指针漂移或持续活跃的租约时，保留现场排查。其他站点可独立恢复。已回退同包再次发布时按[操作说明](../artifacts/verification/2026-12-21-architecture/README.md)在目标名后追加对应的 `retryN`。
+
+Web 保留增量迁移 0022 和上线后的业务写入。回退目标为旧 H5 与 `arch-20261221-b98c825f666801c5-a-compat`。兼容包保留本版 POE2 模块以接续异步导入和重放键，该模块自身故障须另行修复。官方渠道回退到 `/opt/chickenbro-qq-official-releases/refresh-20261218`，保留官方数据库和撤群记录。禁止将 Web 迁移应用到官方库，禁止补发未确认的消息。
+
+若官方渠道切换期间发生撤群，常规切换会中止。保留撤群记录与禁用状态。仅在确认原授权的另一群仍有效时，按[单群恢复说明](../artifacts/verification/2026-12-21-architecture/README.md#切换时发生撤群)执行专用检查与恢复。
+
+常规恢复后执行 `previous` 核对相应服务、H5 和指针，再读取已知账号的历史记录、正数模拟指标及实际构筑，核对排队请求和重放键。独立恢复库仅供检查，禁止将旧备份覆盖到现网。历史发布命令仅适用于对应版本。
+
+## 历史双游戏运行环境（2026-12-18）
+
+旧验收服务下线后，当时的模型进程为正式站、双游戏验收站、官方机器人各两个。下面的只读核验覆盖这三组、制品和两站回退目标。原 `v6` 的普通 `verify` 仍依赖已退役的两组服务，按当时版本归档。原 `check-recovery` 和针对单站的回退路径已独立核对。
 
 ```bash
 set -eu
@@ -63,11 +88,11 @@ echo "7758df291fff37b27bf2be489f63b330dbe3ed93a98836869cc0ba91ab41abe5  $checker
 sudo /usr/bin/python3 -E -s -B "$checker"
 ```
 
-当前 Web 与 POE2 隔离站共用后端 `review-20261218-baa9feeb576e7cf2` 和分开的 H5。直接恢复目标为 `review-20261218-92b6dfe7ebc712d4`，此前 `refresh-20261218-d9bf0ad1e1fe6fd8` 也保留。两个复审批次使用相同 H5，v6 只调整天赋树读取与引擎排队预算。参见[本轮清单](../artifacts/verification/2026-12-18-game-review/release.json)与[执行器](../artifacts/verification/2026-12-18-game-review/run_review.sh)。
+当时 Web 与 POE2 隔离站共用后端 `review-20261218-baa9feeb576e7cf2` 和分开的 H5。直接恢复目标为 `review-20261218-92b6dfe7ebc712d4`，此前 `refresh-20261218-d9bf0ad1e1fe6fd8` 也保留。两个复审批次使用相同 H5，v6 只调整天赋树读取与引擎排队预算。参见[本轮清单](../artifacts/verification/2026-12-18-game-review/release.json)与[执行器](../artifacts/verification/2026-12-18-game-review/run_review.sh)。
 
 双锁范围内先核验目标版本、服务及环境文件、队列、数据库和运行身份，停止入口后再次排空工作。回退可处理已停服务。systemd 等待自动重启时仍要显式停止并核实主进程与控制进程均已退出。环境文件发生变化时先核对变更来源和目标库，禁止按未知绑定启动。回退仅恢复所选站点的 API、Worker 和 H5，保留新写入。其他站点、模拟引擎、模型、证书和 QQBot 保持原状。
 
-以下命令适用于本次 `v6`，默认只核验正式站。按目标环境改用 `candidate` 或 `production`。确认需要恢复时，在同一份已核验脚本上将 `check-recovery` 改为 `rollback`。恢复后核对 `v5` 运行目录、目标站 H5、就绪状态、历史构筑和已知正数模拟结果。
+以下命令仅适用于当时的 `v6`，默认只核验正式站。按目标环境改用 `candidate` 或 `production`。确认需要恢复时，在同一份已核验脚本上将 `check-recovery` 改为 `rollback`。恢复后核对 `v5` 运行目录、目标站 H5、就绪状态、历史构筑和已知正数模拟结果。
 
 ```bash
 set -eu

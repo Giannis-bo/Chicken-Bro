@@ -12,6 +12,8 @@ async function check() {
   const browser = await chromium.launch({
     executablePath: runtime + '/chrome-headless-shell-linux64/chrome-headless-shell',
     headless: true,
+    env: {...process.env, LD_LIBRARY_PATH: runtime + '/root/usr/lib/x86_64-linux-gnu',
+      FONTCONFIG_FILE: runtime + '/fonts.conf'},
     args: ['--no-sandbox', '--disable-background-networking', '--host-resolver-rules=MAP www.chickenbro.cloud 127.0.0.1']
   })
   try {

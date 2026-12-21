@@ -1,0 +1,704 @@
+{
+  "recordedAt": "2026-12-21 06:55:08 UTC",
+  "label": "arch-20261221-b98c825f666801c5-a",
+  "sourceCommit": "5311e7584ddf991928ed0fb9c6cfa82ac7cc0cbc",
+  "firstReviewedPush": "0bcc6f1e21d5754dc24d42e28b80be4a4ac665b7",
+  "pushedBeforeDeployment": "770e4d52867429adc124e9018be2ca2ddb3f6630",
+  "parentManifest": "26d73c62702a208dcd9a9cbcb21355b0c6cbe352dcd41412749ab15a43f201cf",
+  "deliveryPin": "b98c825f666801c570c0b851477d1653e4dd629b2d447cb9712f295095bc7cff",
+  "releasePin": "9a90ec453e688a4d16f368a3d7ad8fa66ee6a7b325c91ade5f4e7eb31f5ade15",
+  "toolManifestSha256": "886de7df1f5a41256ab3364d8dd11dd2c88e717b1c98ccec430e8b880c8a1bdf",
+  "executor": {
+    "path": "/var/lib/chickenbro-architecture-20261221/exec-886de7df1f5a4125/chb-arch-prepare-29fd3a6495.py",
+    "sha256": "d57f3d808e8133da11db7a2e4c9c51672ae3197d3d22ddb620b0cf152735386d"
+  },
+  "browserHarness": {
+    "originalSha256": "57c537cbe0409ef0bb20556c4dd5aec90139dc43fb19231c3105e0634e902109",
+    "driverSha256": "9f1a012d3a03bb444f6171406882688a6ac225f1d831ff6f08fb821759d8ea39",
+    "executor": {
+      "path": "/var/lib/chickenbro-architecture-20261221/exec-886de7df1f5a4125/chb-arch-browser-87e8264490.py",
+      "sha256": "5e9dd0fecc86b76ee1f2a8d2e166a8b2e01cf4f9e3622ee2238ab228c186d427"
+    },
+    "reason": "use_existing_cloud_chromium_libraries_and_font_config"
+  },
+  "guidanceHarness": {
+    "originalSha256": "b58454e07ccb07c78345e88911c8acf2910c7781154bedbc09e9b6ba689af1ab",
+    "driverSha256": "e334e015f66d7b803657d4d483bc35125a34c6d26e39066b7d6c313e4ff20552",
+    "executor": {
+      "path": "/var/lib/chickenbro-architecture-20261221/exec-886de7df1f5a4125/chb-arch-guidance-ac7b2528df.py",
+      "sha256": "4f50507160f3dd4a4b3a71dc91359a84f31b54bc0f7234422d62358ac05c9bec"
+    },
+    "samples": [
+      {
+        "completedAt": "2026-12-21 06:47:05 UTC",
+        "release": "current",
+        "configuredProxyFlags": false,
+        "timeoutSeconds": 20,
+        "kind": "diagnostic",
+        "status": "check_failed"
+      },
+      {
+        "completedAt": "2026-12-21 06:47:48 UTC",
+        "release": "current",
+        "configuredProxyFlags": false,
+        "timeoutSeconds": 20,
+        "kind": "diagnostic",
+        "version": "bounded-model-guidance-v2",
+        "status": "fallback",
+        "errorCode": "CodexTimeout",
+        "modelCalls": 1,
+        "seconds": 20.03
+      },
+      {
+        "completedAt": "2026-12-21 06:48:22 UTC",
+        "release": "current",
+        "configuredProxyFlags": false,
+        "timeoutSeconds": 20,
+        "kind": "diagnostic",
+        "status": "check_failed"
+      },
+      {
+        "completedAt": "2026-12-21 06:49:05 UTC",
+        "release": "previous",
+        "configuredProxyFlags": false,
+        "timeoutSeconds": 20,
+        "kind": "control",
+        "version": "bounded-model-guidance-v2",
+        "status": "fallback",
+        "errorCode": "CodexStreamError",
+        "modelCalls": 1,
+        "seconds": 19.25
+      },
+      {
+        "completedAt": "2026-12-21 06:49:51 UTC",
+        "release": "current",
+        "configuredProxyFlags": false,
+        "timeoutSeconds": 20,
+        "kind": "diagnostic",
+        "version": "bounded-model-guidance-v2",
+        "status": "fallback",
+        "errorCode": "CodexStreamError",
+        "modelCalls": 1,
+        "seconds": 19.86
+      },
+      {
+        "completedAt": "2026-12-21 06:50:31 UTC",
+        "release": "current",
+        "configuredProxyFlags": false,
+        "timeoutSeconds": 20,
+        "kind": "diagnostic",
+        "version": "bounded-model-guidance-v2",
+        "status": "fallback",
+        "errorCode": "CodexStreamError",
+        "modelCalls": 1,
+        "seconds": 17.82,
+        "classification": "upstream_error"
+      },
+      {
+        "completedAt": "2026-12-21 06:51:28 UTC",
+        "release": "current",
+        "configuredProxyFlags": true,
+        "timeoutSeconds": 20,
+        "kind": "diagnostic",
+        "version": "bounded-model-guidance-v2",
+        "status": "fallback",
+        "errorCode": "CodexTimeout",
+        "modelCalls": 1,
+        "seconds": 20.02
+      },
+      {
+        "completedAt": "2026-12-21 06:52:50 UTC",
+        "release": "current",
+        "configuredProxyFlags": true,
+        "timeoutSeconds": 75,
+        "kind": "diagnostic",
+        "version": "bounded-model-guidance-v2",
+        "status": "ready",
+        "modelCalls": 1,
+        "seconds": 60.49
+      },
+      {
+        "completedAt": "2026-12-21 06:53:11 UTC",
+        "release": "current",
+        "configuredProxyFlags": true,
+        "timeoutSeconds": 20,
+        "kind": "acceptance",
+        "status": "ready",
+        "modelCalls": 1
+      }
+    ]
+  },
+  "servicesRechecked": {
+    "production": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "candidate": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "qqbot": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "time": "2026-12-21T06:55:02.106564+00:00"
+  },
+  "model": {
+    "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+    "slug": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "version": "0.179.0"
+  },
+  "recoveryPreparation": {
+    "initialAttempt": "isolated_restore_missing_grantee",
+    "liveMutationDuringFirstAttempt": false,
+    "verifiedRestores": 2,
+    "credentialTransfer": false
+  },
+  "publicReadiness": {
+    "status": "ready",
+    "stale": false,
+    "cacheControlNoStore": true,
+    "components": {
+      "database": "ready",
+      "worker": "ready",
+      "codex": "ready",
+      "simc": "ready",
+      "worker_chat": "ready",
+      "worker_poe2": "ready",
+      "worker_poe2_import": "ready",
+      "worker_simc": "ready",
+      "qq_connect": "ready"
+    },
+    "at": "2026-12-21 06:55:07 UTC"
+  },
+  "publicEntryPointsMatched": 3,
+  "publicWebFilesMatched": 21,
+  "routes": {
+    "/": 200,
+    "/poe2": 200,
+    "/simc": 200,
+    "/poe2-candidate/": 404,
+    "/poe2-candidate/api/v2/poe2/builds": 404,
+    "/test/": 410,
+    "/web-candidate/": 410,
+    "/api/v2-candidate/": 410
+  },
+  "targets": {
+    "candidate": {
+      "target": "candidate",
+      "mode": "candidate",
+      "backend": "/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a",
+      "services": [
+        "chickenbro-poe2-candidate-api",
+        "chickenbro-poe2-candidate-worker"
+      ],
+      "activatedAt": "2026-12-21T06:27:34.568868+00:00",
+      "observed": {
+        "target": "candidate",
+        "samples": 11,
+        "durationSeconds": 61.78,
+        "maxLatencyMs": 142.7,
+        "latencyMs": [
+          116.15,
+          115.08,
+          101.71,
+          96.38,
+          116.5,
+          95.31,
+          124.68,
+          107.61,
+          142.7,
+          133.18,
+          122.2
+        ],
+        "errorsSinceStart": 0,
+        "observedAt": "2026-12-21T06:36:28.574707+00:00"
+      },
+      "sameProcesses": true,
+      "emptyQueues": true,
+      "noRestarts": true,
+      "migration0022": 1,
+      "recovery": {
+        "tables": 26,
+        "verified": true,
+        "installedBefore": false,
+        "migrations": 1
+      },
+      "h5": "/var/www/chickenbro-web/releases/arch-20261221-b98c825f666801c5-a-candidate",
+      "previousH5": "/var/www/chickenbro-web/releases/review-20261218-baa9feeb576e7cf2-candidate",
+      "retainedPrevious": "/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a-compat",
+      "simc": [
+        {
+          "case": "single",
+          "metric": 292460.6231317755,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "partial"
+        },
+        {
+          "case": "multi",
+          "metric": 1017959.9351900442,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "partial"
+        },
+        {
+          "case": "talent",
+          "metric": 283864.85708131496,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "partial"
+        }
+      ],
+      "pob": [
+        {
+          "tree": "0_5",
+          "weaponSets": 2,
+          "engine": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+          "nodes": 4544,
+          "dps": {
+            "baseline": 124.92202899364,
+            "candidate": 49.05,
+            "delta": -75.87202899364,
+            "percent": -60.73550806439654
+          }
+        },
+        {
+          "tree": "1_0",
+          "weaponSets": 3,
+          "engine": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+          "nodes": 4987,
+          "dps": {
+            "baseline": 149.23420746794,
+            "candidate": 49.05,
+            "delta": -100.18420746794,
+            "percent": -67.1322005643127
+          }
+        }
+      ],
+      "browser": [
+        {
+          "width": 1440,
+          "height": 1000,
+          "tree": "1_0",
+          "sets": 3,
+          "nodes": 4987,
+          "exportChecked": true,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "tree": "0_5",
+          "sets": 2,
+          "nodes": 4544,
+          "exportChecked": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "tree": "1_0",
+          "sets": 3,
+          "nodes": 4987,
+          "exportChecked": true,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "tree": "0_5",
+          "sets": 2,
+          "nodes": 4544,
+          "exportChecked": false,
+          "overflow": false
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "tree": "1_0",
+          "sets": 3,
+          "nodes": 4987,
+          "exportChecked": true,
+          "overflow": false
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "tree": "0_5",
+          "sets": 2,
+          "nodes": 4544,
+          "exportChecked": false,
+          "overflow": false
+        }
+      ],
+      "sessionsRevoked": true,
+      "secondOwnerDenied": true,
+      "previousHistory": true,
+      "chat": [
+        {
+          "game": "wow",
+          "event": "completed",
+          "status": "succeeded",
+          "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+          "count": 3,
+          "deltas": 1,
+          "tools": [
+            [
+              "simc.get",
+              "completed"
+            ]
+          ]
+        },
+        {
+          "game": "poe2",
+          "event": "completed",
+          "status": "succeeded",
+          "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+          "count": 3,
+          "deltas": 1,
+          "tools": [
+            [
+              "poe2.get",
+              "completed"
+            ],
+            [
+              "poe2.job_get",
+              "completed"
+            ]
+          ]
+        }
+      ],
+      "overlapSeconds": [
+        12.845,
+        7.269,
+        12.838,
+        7.329
+      ]
+    },
+    "production": {
+      "target": "production",
+      "mode": "production",
+      "backend": "/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a",
+      "services": [
+        "chickenbro-api",
+        "chickenbro-worker"
+      ],
+      "activatedAt": "2026-12-21T06:37:33.476301+00:00",
+      "observed": {
+        "target": "production",
+        "samples": 11,
+        "durationSeconds": 61.92,
+        "maxLatencyMs": 158.41,
+        "latencyMs": [
+          99.05,
+          117.76,
+          122.97,
+          146.76,
+          131.93,
+          146.5,
+          158.41,
+          113.02,
+          121.01,
+          135.55,
+          117.3
+        ],
+        "errorsSinceStart": 0,
+        "observedAt": "2026-12-21T06:45:39.043404+00:00"
+      },
+      "sameProcesses": true,
+      "emptyQueues": true,
+      "noRestarts": true,
+      "migration0022": 1,
+      "recovery": {
+        "tables": 26,
+        "verified": true,
+        "installedBefore": false,
+        "migrations": 1
+      },
+      "h5": "/var/www/chickenbro-web/releases/arch-20261221-b98c825f666801c5-a-production",
+      "previousH5": "/var/www/chickenbro-web/releases/review-20261218-baa9feeb576e7cf2-production",
+      "retainedPrevious": "/opt/chickenbro-releases/review-20261218-baa9feeb576e7cf2",
+      "simc": [
+        {
+          "case": "single",
+          "metric": 298527.7357989834,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "partial"
+        },
+        {
+          "case": "multi",
+          "metric": 1010634.9756386704,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "partial"
+        },
+        {
+          "case": "talent",
+          "metric": 286177.47971924586,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "partial"
+        }
+      ],
+      "pob": [
+        {
+          "tree": "0_5",
+          "weaponSets": 2,
+          "engine": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+          "nodes": 4544,
+          "dps": {
+            "baseline": 124.92202899364,
+            "candidate": 49.05,
+            "delta": -75.87202899364,
+            "percent": -60.73550806439654
+          }
+        },
+        {
+          "tree": "1_0",
+          "weaponSets": 3,
+          "engine": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+          "nodes": 4987,
+          "dps": {
+            "baseline": 149.23420746794,
+            "candidate": 49.05,
+            "delta": -100.18420746794,
+            "percent": -67.1322005643127
+          }
+        }
+      ],
+      "browser": [
+        {
+          "width": 1440,
+          "height": 1000,
+          "tree": "1_0",
+          "sets": 3,
+          "nodes": 4987,
+          "exportChecked": true,
+          "overflow": false
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "tree": "0_5",
+          "sets": 2,
+          "nodes": 4544,
+          "exportChecked": false,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "tree": "1_0",
+          "sets": 3,
+          "nodes": 4987,
+          "exportChecked": true,
+          "overflow": false
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "tree": "0_5",
+          "sets": 2,
+          "nodes": 4544,
+          "exportChecked": false,
+          "overflow": false
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "tree": "1_0",
+          "sets": 3,
+          "nodes": 4987,
+          "exportChecked": true,
+          "overflow": false
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "tree": "0_5",
+          "sets": 2,
+          "nodes": 4544,
+          "exportChecked": false,
+          "overflow": false
+        }
+      ],
+      "sessionsRevoked": true,
+      "secondOwnerDenied": true,
+      "previousHistory": true,
+      "chat": [
+        {
+          "game": "wow",
+          "event": "completed",
+          "status": "succeeded",
+          "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+          "count": 3,
+          "deltas": 1,
+          "tools": [
+            [
+              "simc.get",
+              "completed"
+            ]
+          ]
+        },
+        {
+          "game": "poe2",
+          "event": "completed",
+          "status": "succeeded",
+          "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+          "count": 3,
+          "deltas": 1,
+          "tools": [
+            [
+              "poe2.get",
+              "completed"
+            ],
+            [
+              "poe2.job_get",
+              "completed"
+            ]
+          ]
+        }
+      ]
+    },
+    "qqbot": {
+      "target": "qqbot",
+      "mode": "qqbot",
+      "backend": "/opt/chickenbro-qq-official-releases/arch-20261221-b98c825f666801c5-a",
+      "services": [
+        "chickenbro-qq-official",
+        "chickenbro-qq-official-worker"
+      ],
+      "activatedAt": "2026-12-21T06:46:23.379468+00:00",
+      "observed": {
+        "target": "qqbot",
+        "samples": 11,
+        "durationSeconds": 61.14,
+        "maxLatencyMs": 75.6,
+        "latencyMs": [
+          51.13,
+          67.98,
+          66.86,
+          48.17,
+          64.06,
+          55.06,
+          75.6,
+          53.72,
+          50.11,
+          50.44,
+          53.37
+        ],
+        "errorsSinceStart": 0,
+        "observedAt": "2026-12-21T06:54:34.072474+00:00"
+      },
+      "sameProcesses": true,
+      "emptyQueues": true,
+      "noRestarts": true,
+      "migration0022": 0,
+      "recovery": {
+        "tables": 39,
+        "verified": true,
+        "installedBefore": false,
+        "migrations": 0
+      },
+      "approvedGroupCount": 2,
+      "queryOnly": true,
+      "retainedPrevious": "/opt/chickenbro-qq-official-releases/refresh-20261218",
+      "toolFreeGuidance": true,
+      "testMessagesSent": false
+    }
+  },
+  "drill": {
+    "workerOffline": true,
+    "previousVerified": true,
+    "idempotentReplay": true,
+    "resumedAttempts": {
+      "import": 1,
+      "calculation": 1
+    }
+  },
+  "manualPostReleaseAcceptance": "not_claimed",
+  "checksCompletedUTC": {
+    "prepare-final": "2026-12-21 06:24:33 UTC",
+    "ctrl12a": "2026-12-21 06:23:33 UTC",
+    "recovery-trial-r1": "2026-12-21 06:23:04 UTC",
+    "candidate-preflight": "2026-12-21 06:27:17 UTC",
+    "candidate-apply": "2026-12-21 06:27:47 UTC",
+    "candidate-verify": "2026-12-21 06:27:54 UTC",
+    "candidate-static": "2026-12-21 06:28:08 UTC",
+    "candidate-simc": "2026-12-21 06:28:44 UTC",
+    "candidate-poe2": "2026-12-21 06:29:48 UTC",
+    "candidate-roundtrip": "2026-12-21 06:30:37 UTC",
+    "candidate-chat-wow": "2026-12-21 06:31:24 UTC",
+    "candidate-chat-poe2": "2026-12-21 06:31:59 UTC",
+    "candidate-browser": "2026-12-21 06:35:08 UTC",
+    "candidate-observe": "2026-12-21 06:36:34 UTC",
+    "candidate-check-recovery": "2026-12-21 06:36:39 UTC",
+    "production-preflight": "2026-12-21 06:37:17 UTC",
+    "production-apply": "2026-12-21 06:37:46 UTC",
+    "production-verify": "2026-12-21 06:37:53 UTC",
+    "production-static": "2026-12-21 06:38:07 UTC",
+    "production-simc": "2026-12-21 06:38:55 UTC",
+    "production-poe2": "2026-12-21 06:40:01 UTC",
+    "production-roundtrip": "2026-12-21 06:40:36 UTC",
+    "production-chat-wow": "2026-12-21 06:41:14 UTC",
+    "production-chat-poe2": "2026-12-21 06:42:17 UTC",
+    "production-browser": "2026-12-21 06:44:28 UTC",
+    "production-observe": "2026-12-21 06:45:46 UTC",
+    "production-check-recovery": "2026-12-21 06:45:51 UTC",
+    "qqbot-preflight": "2026-12-21 06:46:11 UTC",
+    "qqbot-apply": "2026-12-21 06:46:38 UTC",
+    "qqbot-verify": "2026-12-21 06:46:41 UTC",
+    "qqbot-guidance": "2026-12-21 06:53:11 UTC",
+    "qqbot-observe": "2026-12-21 06:54:36 UTC",
+    "qqbot-check-recovery": "2026-12-21 06:54:39 UTC",
+    "candidate-drill-preflight": "2026-12-21 06:24:49 UTC",
+    "candidate-drill-apply": "2026-12-21 06:25:21 UTC",
+    "candidate-drill-verify": "2026-12-21 06:25:27 UTC",
+    "candidate-drill-seed": "2026-12-21 06:25:54 UTC",
+    "candidate-drill-check-recovery": "2026-12-21 06:25:59 UTC",
+    "candidate-drill-outage-drill": "2026-12-21 06:26:37 UTC",
+    "candidate-drill-previous": "2026-12-21 06:26:42 UTC",
+    "candidate-drill-read-old": "2026-12-21 06:27:02 UTC",
+    "production-public": "2026-12-21 06:38:17 UTC",
+    "public-routes": "2026-12-21 06:38:19 UTC"
+  },
+  "toolSources": {
+    "artifacts/verification/2026-12-18-game-refresh/stage_release.py": "b14bc05c965a62028ce0833cd139f4a575e9a119a4c1403e90c891c1c8abed6c",
+    "artifacts/verification/2026-12-18-game-refresh/release_common.py": "560499d21172276693fede74f506a3b46ea1525d6e08728c758523a1f54fb78a",
+    "artifacts/verification/2026-12-18-game-refresh/activate_candidate.py": "d7b2e4ea7ffc2194dbc8a71fa8296e39d6247487b05b0677c0441ba458753a8e",
+    "artifacts/verification/2026-12-18-game-refresh/activate_web.py": "45db23414d8fed56ea7536e1e15c5f5cd4620d0de89fd077157e8d6f74c1cc51",
+    "artifacts/verification/2026-12-18-game-refresh/stage_official.py": "b156307cc89e6ffb6ec045dd8ccf30aa0fffdb9e5e8bc5b7ab35f2c022b67e4e",
+    "artifacts/verification/2026-12-18-game-refresh/accept_web.py": "7ce424db6cea77973c5a632ac3c09a00ca3db50df23f9eb5f2949c2eb7311bdd",
+    "artifacts/verification/2026-12-18-game-refresh/accept_simc.py": "c93a819e1c5c51718e5cc69f4e266a64cf31801c1f2a0fc89691b84e8cc8853d",
+    "artifacts/verification/2026-12-18-game-refresh/accept_guidance.py": "b560bb247d609e585b36c4de3c988d5b4aecdeb9d47b07700e23552a695a0d45",
+    "artifacts/verification/2026-12-18-game-review/review_guard.py": "e44af0cdc4ba8587bd780201e05455298a952b3383483538ddee743e55bc76d2",
+    "artifacts/verification/2026-12-18-game-review/stage_review.py": "a03be3c5679398a4ccfcabaecb5b24c7ed7567ec71558eddfbdc7a300c89a881",
+    "artifacts/verification/2026-12-18-game-review/review_pob.py": "28e7539387c3e96a48f7adf4c23e17a8e6c14dc1a27a08586cc021b4c8295e52",
+    "artifacts/verification/2026-12-18-game-review/activate_review.py": "8041502b61c5eae1cefceab0c00ca1be55d33d86abbd5adaf528e2d7f57a71f0",
+    "artifacts/verification/2026-12-18-game-review/test_recovery.py": "6aa8878fcdb0eb92caf9dcbd3984148de9a842cae639eba23e9af734ed0cc1d8",
+    "artifacts/verification/2026-12-21-architecture/recover_databases.py": "ffe32f04c5032545994d7de49fb70e2e27b9bbc56701d6818526b076b3ab9a1d",
+    "artifacts/verification/2026-12-21-architecture/deploy.py": "df91775e0621b4cbc79d43c666f2315f0ec4c8632051c9a8dc2b7ff731a5c367",
+    "artifacts/verification/2026-12-21-architecture/accept_release.py": "b58454e07ccb07c78345e88911c8acf2910c7781154bedbc09e9b6ba689af1ab",
+    "artifacts/verification/2026-12-21-architecture/test_deploy.py": "acfc130b9f6b83dc1e17c6cf7334954c1683d2c226b315eba09118cb9a3054f6",
+    "artifacts/verification/2026-12-18-game-review/review_history.py": "7310551cd23014019d54afd847389709950c11326b68d876a6723c9480ef9ab1",
+    "artifacts/verification/2026-12-21-architecture/browser_release.cjs": "57c537cbe0409ef0bb20556c4dd5aec90139dc43fb19231c3105e0634e902109"
+  }
+}

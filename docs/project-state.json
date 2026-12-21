@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-21",
   "activeMilestone": "chickenbro_web_only_qq",
   "status": "delivered_with_followups",
   "qqGroupChannel": {
@@ -802,6 +802,35 @@
     "productionRollbackDrill": "not_run"
   },
   "currentDelivery": {
+    "asOf": "2026-12-21",
+    "scope": "web_dual_game_and_official_qq_reliability",
+    "status": "live_verified_for_recorded_release",
+    "evidence": "artifacts/verification/2026-12-21-architecture/README.md",
+    "manualPostReleaseAcceptance": "not_claimed",
+    "sourceDelivery": "git_main_with_pinned_web_and_official_bundles",
+    "wow": {
+      "questions": "all_editions",
+      "simulation": "retail_only",
+      "editionContext": "explicit_player_selection_and_scoped_followups",
+      "reportReuse": "same_owner_conversation_and_research"
+    },
+    "codex": {
+      "version": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "xhigh",
+      "runtimeRevision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+      "verifiedProcesses": 6
+    },
+    "poe2": {
+      "verifyJobSource": true,
+      "exportOriginalAndCandidate": true,
+      "verifyBothEngines": true,
+      "shareInflightTreeReadsWithinOwner": true,
+      "queuedBuildImports": true,
+      "verifiedPagedBaseline": true
+    }
+  },
+  "delivery20261218Final": {
     "asOf": "2026-12-18",
     "scope": "web_dual_game_review_and_runtime_validation",
     "status": "live_verified_for_recorded_release",
@@ -1159,6 +1188,30 @@
     "evidence": "artifacts/verification/2026-12-18-test-retirement/README.md"
   },
   "currentProduction": {
+    "recordedAt": "2026-12-21",
+    "scope": "Web/API/Worker and official QQBot",
+    "url": "https://www.chickenbro.cloud/",
+    "database": "chickenbro_prod",
+    "status": "production_verified",
+    "baseGit": "770e4d52867429adc124e9018be2ca2ddb3f6630",
+    "implementationCommit": "5311e7584ddf991928ed0fb9c6cfa82ac7cc0cbc",
+    "releaseDirectory": "arch-20261221-b98c825f666801c5-a",
+    "receiptSha256": "817fdaf19fde6e28120773d55aca88908de026c057f18c59f4a9857c83188987",
+    "deliveryPin": "b98c825f666801c570c0b851477d1653e4dd629b2d447cb9712f295095bc7cff",
+    "manifestSha256": "9a90ec453e688a4d16f368a3d7ad8fa66ee6a7b325c91ade5f4e7eb31f5ade15",
+    "evidence": "artifacts/verification/2026-12-21-architecture/README.md",
+    "candidateDataMigrated": false,
+    "webProductionMigration": "0022_poe2_worker_reliability",
+    "publicWebFilesMatched": 21,
+    "runtimeFilesMatched": 196,
+    "sourceBinding": "clean_git_checkout_and_sha256_per_file",
+    "readinessSamples": 11,
+    "observationSeconds": 61.92,
+    "maxReadinessSeconds": 0.15841,
+    "webRollbackAndReadback": "candidate_worker_outage_verified_production_recovery_checked",
+    "directParent": "production20261218Final"
+  },
+  "production20261218Final": {
     "recordedAt": "2026-12-18",
     "scope": "Web/API/Worker dual-game review",
     "url": "https://www.chickenbro.cloud/",
@@ -1282,17 +1335,17 @@
       "name": "炸鸡队长 Web",
       "status": "production_active",
       "url": "https://www.chickenbro.cloud/",
-      "releaseId": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557",
-      "previousReleaseId": "92b6dfe7ebc712d4cac3a889fbb58f7a380563c081443bf163fabfc315b376fc"
+      "releaseId": "b98c825f666801c570c0b851477d1653e4dd629b2d447cb9712f295095bc7cff",
+      "previousReleaseId": "baa9feeb576e7cf25afaeba59c6bad95556a3d84630e2b6212d36365fb5d6557"
     },
     "officialQqBot": {
       "name": "炸鸡 QQBot",
       "status": "approved_groups_candidate_active",
       "sourceDelivery": "tracked_with_independent_runtime_manifest",
       "sourceEvidence": "artifacts/verification/2026-12-21-architecture/qq-source.md",
-      "cloudDirectory": "/opt/chickenbro-qq-official-releases/refresh-20261218",
-      "previousCloudDirectory": "/opt/chickenbro-qq-official-candidate-20261014",
-      "evidence": "artifacts/verification/2026-12-18-game-refresh/README.md",
+      "cloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-b98c825f666801c5-a",
+      "previousCloudDirectory": "/opt/chickenbro-qq-official-releases/refresh-20261218",
+      "evidence": "artifacts/verification/2026-12-21-architecture/README.md",
       "retirementEvidence": "artifacts/verification/2026-10-16-retire-legacy-qq/cloud-final.json"
     },
     "legacyQq": {
@@ -1305,7 +1358,10 @@
     "status": "candidate_approved_groups_verified",
     "scope": "explicit_two_group_allowlist",
     "activeGroupCount": 2,
-    "authorizedGroupNumbers": ["1127827451", "699343722"],
+    "authorizedGroupNumbers": [
+      "1127827451",
+      "699343722"
+    ],
     "additionalGroupAuthorizedAt": "2026-10-22",
     "allowlistEvidence": "artifacts/verification/2026-12-21-architecture/qq-source.md",
     "testGroupNumber": "1127827451",
@@ -1322,8 +1378,9 @@
       "tool_free_guidance_v2"
     ],
     "manualAcceptance": "699343722_reply_received_confirmed_by_user_20261022_original_group_historical",
-    "cloudRuntimeFilesVerified": 37,
+    "cloudRuntimeFilesVerified": 63,
     "legacyCandidateFilesQuarantined": 45,
-    "recoveryVerified": true
+    "recoveryVerified": true,
+    "currentReleaseEvidence": "artifacts/verification/2026-12-21-architecture/README.md"
   }
 }

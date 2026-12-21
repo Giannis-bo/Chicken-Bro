@@ -390,6 +390,11 @@ def guidance(release):
             'unexpected guidance runtime')
     env = {k: proc[k] for k in ('HOME','WOW_CODEX_BIN','WOW_CODEX_HOME','CODEX_HOME',
              'WOW_CHICKENBRO_CODEX_ENABLED','WOW_CODEX_PROFILE','WOW_CODEX_JOBS_DIR','WOW_CODEX_RUNTIME_REVISION')}
+    # Use the same network settings the deployed adapter allows. Keep QQ
+    # credentials and the database environment out of the isolated process.
+    network = ('HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY',
+               'http_proxy','https_proxy','all_proxy','no_proxy')
+    env.update({k:proc[k] for k in network if k in proc})
     env.update(PATH='/usr/local/bin:/usr/bin:/bin', USER='ubuntu', LANG='C.UTF-8')
     result = subprocess.run(['/usr/sbin/runuser', '-u', 'ubuntu', '--preserve-environment', '--',
                              '/opt/chickenbro-qq-official-runtime/bin/python','-I','-B','-'],
