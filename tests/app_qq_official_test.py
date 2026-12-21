@@ -50,6 +50,62 @@ class OfficialPolicyTest(unittest.TestCase):
         with self.assertRaises(ValueError): self.policy.OfficialConfig('bad', ('group_A',))
 
 
+class ApprovedGroupScopeTest(unittest.TestCase):
+    def setUp(self):
+        from server.app.channels.qq_official.policy import require_test_group
+        self.validate = require_test_group
+        self.raw = {
+            'testGroupNumber': '1127827451',
+            'allowedGroupOpenIds': ['group_A', 'group_B'],
+            'approvedGroupBindings': {'1127827451': 'group_A', '699343722': 'group_B'},
+        }
+
+    def test_explicitly_bound_new_group_is_allowed_alongside_original_group(self):
+        self.validate(self.raw)
+
+    def test_original_single_group_configuration_remains_valid(self):
+        self.validate({'testGroupNumber': '1127827451', 'allowedGroupOpenIds': ['group_A']})
+
+    def test_unbound_or_unapproved_expansion_is_rejected(self):
+        for bindings in (None, {}, {'1127827451': 'group_A', '123456789': 'group_B'},
+                         {'1127827451': 'group_A', '699343722': 'group_B', '123456789': 'group_C'}):
+            with self.subTest(bindings=bindings), self.assertRaises(ValueError):
+                self.validate({**self.raw, 'approvedGroupBindings': bindings})
+
+    def test_incomplete_mismatched_duplicate_or_invalid_ids_are_rejected(self):
+        for ids in ([], ['group_B'], ['group_A', 'group_C'], ['group_A', 'group_A'],
+                    ['group_A', 'group_B', 'group_C'], ['group_A', 'bad id'], 'group_A'):
+            with self.subTest(ids=ids), self.assertRaises(ValueError):
+                self.validate({**self.raw, 'allowedGroupOpenIds': ids})
+        for bindings in ({'1127827451': 'group_A', '699343722': 'group_A'},
+                         {'1127827451': 'group_A', '699343722': ''},
+                         {'1127827451': 'group_A', '699343722': ['group_B']}):
+            with self.subTest(bindings=bindings), self.assertRaises(ValueError):
+                self.validate({**self.raw, 'approvedGroupBindings': bindings})
+
+    def test_new_group_does_not_replace_original_group(self):
+        with self.assertRaises(ValueError):
+            self.validate({**self.raw, 'testGroupNumber': '699343722'})
+
+    def test_two_group_admission_preserves_unknown_group_and_private_message_rejection(self):
+        from server.app.channels.qq_official.policy import OfficialConfig, parse_event
+        self.validate(self.raw)
+        config = OfficialConfig('102828220', tuple(self.raw['allowedGroupOpenIds']))
+        packet = {'op': 0, 't': 'GROUP_AT_MESSAGE_CREATE', 'd': {
+            'id': 'msg_B', 'timestamp': '2026-10-22T14:00:00+00:00',
+            'group_openid': 'group_B', 'author': {'member_openid': 'member_B'},
+            'content': '<@!bot_id> /帮助'}}
+        now = datetime(2026, 10, 22, 14, 0, 1, tzinfo=timezone.utc).timestamp()
+        for group in ('group_A', 'group_B'):
+            packet['d']['group_openid'] = group
+            self.assertEqual(parse_event(packet, config, now=now).group, group)
+        packet['d']['group_openid'] = 'group_C'
+        self.assertIsNone(parse_event(packet, config, now=now))
+        packet['d']['group_openid'] = 'group_B'
+        for event in ('GROUP_MESSAGE_CREATE', 'C2C_MESSAGE_CREATE'):
+            self.assertIsNone(parse_event({**packet, 't': event}, config, now=now))
+
+
 class OfficialClientTest(unittest.TestCase):
     def setUp(self):
         from server.app.channels.qq_official.client import OfficialClient, OfficialError

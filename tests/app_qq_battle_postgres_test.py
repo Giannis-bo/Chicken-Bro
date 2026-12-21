@@ -75,7 +75,7 @@ class BattlePostgresTest(unittest.TestCase):
         self.admit(self.event(text='/战斗详情-大腿'))
         self.assertEqual(self.repo.claim_query()['battle_context']['fightId'],5)
 
-    def test_single_battle_reply_and_status_recover_the_same_summary(self):
+    def test_single_battle_reply_and_status_include_the_saved_conclusion(self):
         job=self.finish_battle()
         with self.connect() as c:
             rows=c.execute('SELECT content FROM qq_channel.outbox WHERE inbox_id=%s',(job['id'],)).fetchall()
@@ -83,7 +83,8 @@ class BattlePostgresTest(unittest.TestCase):
         e=self.event(text='/状态');self.admit(e)
         with self.connect() as c:
             content=c.execute('SELECT o.content FROM qq_channel.outbox o JOIN qq_channel.inbox i ON i.id=o.inbox_id WHERE i.bot_id=%s AND i.message_id=%s',(self.bot,e.message_id)).fetchone()[0]
-        self.assertEqual(content,'Alice摘要')
+        self.assertIn('结论：Alice摘要',content)
+        self.assertIn('状态：已完成',content)
 
     def test_service_dispatches_battle_and_persists_packet_without_ai(self):
         from server.app.channels.qq_official.query_service import QueryService

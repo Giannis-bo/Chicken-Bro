@@ -1287,9 +1287,9 @@
     },
     "officialQqBot": {
       "name": "炸鸡 QQBot",
-      "status": "single_test_group_candidate_active",
-      "sourceDelivery": "uncommitted_not_pushed_not_integrated",
-      "sourceWorktree": "/Users/boyuan/.codex/worktrees/qq-official/wow_mini_program",
+      "status": "approved_groups_candidate_active",
+      "sourceDelivery": "tracked_with_independent_runtime_manifest",
+      "sourceEvidence": "artifacts/verification/2026-12-21-architecture/qq-source.md",
       "cloudDirectory": "/opt/chickenbro-qq-official-releases/refresh-20261218",
       "previousCloudDirectory": "/opt/chickenbro-qq-official-candidate-20261014",
       "evidence": "artifacts/verification/2026-12-18-game-refresh/README.md",
@@ -1302,9 +1302,12 @@
     }
   },
   "qqOfficialBot": {
-    "status": "candidate_test_group_verified",
-    "scope": "existing_single_test_group_only",
-    "activeGroupCount": 1,
+    "status": "candidate_approved_groups_verified",
+    "scope": "explicit_two_group_allowlist",
+    "activeGroupCount": 2,
+    "authorizedGroupNumbers": ["1127827451", "699343722"],
+    "additionalGroupAuthorizedAt": "2026-10-22",
+    "allowlistEvidence": "artifacts/verification/2026-12-21-architecture/qq-source.md",
     "testGroupNumber": "1127827451",
     "productionExpansionAuthorized": false,
     "freeChatEnabled": false,
@@ -1318,7 +1321,7 @@
       "battle_narrative_v8",
       "tool_free_guidance_v2"
     ],
-    "manualAcceptance": "historical_test_group_only_no_new_acceptance_claimed",
+    "manualAcceptance": "699343722_reply_received_confirmed_by_user_20261022_original_group_historical",
     "cloudRuntimeFilesVerified": 37,
     "legacyCandidateFilesQuarantined": 45,
     "recoveryVerified": true

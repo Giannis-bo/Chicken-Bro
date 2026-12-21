@@ -109,6 +109,6 @@ Web 角色来源支持 Raider.IO 链接，或名称、服务器、地区三项�
 
 ## 官方 QQBot 测试群
 
-官方 WoW QQBot 独立于 Web 身份、Chat、SimC 与 POE2，源码为 `server/app/channels/qq_official/`，配置范围维持原单群。角色最近三场查询、WCL 战斗 v8 与无工具引导 v2 是当前能力。模型仅接收限定证据或引导规则，强制禁用继承工具与 MCP。发送使用消息时效、五次预算及不确定状态停发；撤群持久禁用已有和新成员。
+官方 WoW QQBot 独立于 Web 身份、Chat、SimC 与 POE2，源码为 `server/app/channels/qq_official/`，仅允许授权群 `1127827451`、`699343722`（第二群于 2026-10-22 授权并确认收到回复）。角色最近三场查询、WCL 战斗 v8 与无工具引导 v2 是当前能力。模型仅接收限定证据或引导规则，强制禁用继承工具与 MCP。发送使用消息时效、五次预算及不确定状态停发；撤群持久禁用已有和新成员。
 
 云端专用数据库执行 `npm run test:qqbot`；官方 `000`–`004` schema 不进入 Web 迁移。更新前绑定文件清单与 SHA，保留 root 私有文件恢复包及独立恢复数据库，空队列后仅重启官方两项服务。核对原群配置哈希、queryOnly、工具禁用、健康更新时间，以及 Web PIDs／目录／静态文件未变。不得自动扩大群范围或发送验证消息；群端业务验收须另有实际用户消息与回执证据。详见 [本轮记录](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。

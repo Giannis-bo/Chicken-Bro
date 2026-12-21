@@ -1,6 +1,6 @@
 # Chickenbro 路线图
 
-更新于 2026-12-18。炸鸡队长 Web 使用 QQ 登录，提供魔兽世界问答、正式服模拟与 POE2 问答及构筑。官方炸鸡 QQBot 仅在授权群提供限定功能。旧版个人 QQ 已退役。
+更新于 2026-12-18。炸鸡队长 Web 使用 QQ 登录，提供魔兽世界问答、正式服模拟与 POE2 问答及构筑。官方炸鸡 QQBot 仅在两个授权群提供限定功能。旧版个人 QQ 已退役。
 
 ## 已完成
 
@@ -16,7 +16,7 @@
 | 引擎与模型 | GPT-6.3 Astra，推理强度 `xhigh`。正式服 SimulationCraft 对应 `12.1.7.71535`，匹配天赋、装备和中文目录。[升级与验证](../artifacts/verification/2026-12-18-game-refresh/README.md) |
 | POE2 构筑与对话 | 独立游戏会话，正式版支持第三武器组，旧构筑保留原引擎。导入 PoB 分享码查看角色、属性、技能与天赋树，在同一构筑内对比方案，分别导出原始构筑和候选方案，查看对应天赋树。[独立复审与验证](../artifacts/verification/2026-12-18-game-review/README.md) |
 | POE2 研究策略 | 复用已有基线与相同方案；Chat 每轮 12 次新计算、每研究 60 个方案／120 次执行，30 方案软提醒；读取、对比和复用不扣额度，Web 手动计算维持原策略 |
-| 官方炸鸡 QQBot | 原测试群内提供 WoW 角色／团本／大米最近三场查询、WCL 战斗摘要／打得好／菜鸡查询及无工具命令引导；[本轮集成与验证](../artifacts/verification/2026-10-16-qqbot-integration/README.md)，保持原单群范围 |
+| 官方炸鸡 QQBot | 在授权群 `1127827451`、`699343722` 内提供 WoW 角色／团本／大米最近三场查询、WCL 战斗摘要／打得好／菜鸡查询及无工具命令引导；[集成与验证](../artifacts/verification/2026-10-16-qqbot-integration/README.md)、[第二群加白与回复验收](../artifacts/verification/2026-12-21-architecture/qq-source.md) |
 | 旧版个人 QQ 退役 | NapCat／OneBot 旧版源码及云端专属服务、容器、数据库已清理，独立恢复核验通过；Web QQ 登录与官方 QQBot 保留。[退役记录](../artifacts/verification/2026-10-16-retire-legacy-qq/README.md) |
 | 运营与质量 | [魔兽／POE2 独立只读运营统计及对话用户去重](../artifacts/verification/2026-09-21-admin-games/user-cohorts/README.md)、反馈归集、Badcase 通用修复与条件发布流程 |
 

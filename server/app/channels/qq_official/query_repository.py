@@ -66,12 +66,12 @@ class QueryRepository(OfficialRepository):
 
     @staticmethod
     def _status(cur, uid):
-        row = cur.execute('''SELECT i.state,q.result_text FROM qq_channel.official_queries q
+        from .query_status import format_status
+        rows = cur.execute('''SELECT i.state,i.content,i.received_at,q.result_text,q.result_packet->>'status'
+            FROM qq_channel.official_queries q
             JOIN qq_channel.inbox i ON i.id=q.inbox_id WHERE i.user_id=%s AND q.request->>'kind'!='guidance'
-            ORDER BY i.received_at DESC,i.id DESC LIMIT 1''',(uid,)).fetchone()
-        if not row: return '你还没有查询记录。发送 /帮助 查看用法。'
-        if row[1]: return row[1]
-        return '你的查询正在等待处理。' if row[0] == 'pending' else '正在读取角色数据，请稍后使用 /状态 查看结果。'
+            ORDER BY i.received_at DESC,i.id DESC LIMIT 3''',(uid,)).fetchall()
+        return format_status(rows)
 
     def claim_query(self):
         with self.connect() as c:

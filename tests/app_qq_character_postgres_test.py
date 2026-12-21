@@ -53,7 +53,8 @@ class CharacterQueryPostgresTest(unittest.TestCase):
         self.admit(e)
         with self.connect() as c:
             reply=c.execute('SELECT o.content FROM qq_channel.outbox o JOIN qq_channel.inbox i ON i.id=o.inbox_id WHERE i.bot_id=%s AND i.message_id=%s',(self.bot,e.message_id)).fetchone()[0]
-        self.assertEqual(reply,'Alice 结果')
+        self.assertIn('结论：Alice 结果',reply)
+        self.assertNotIn('Bob',reply)
 
     def test_expired_lease_is_reclaimed_and_old_worker_cannot_finish(self):
         self.admit(self.event(text='/角色查询 玩家 服'))
@@ -83,7 +84,96 @@ class CharacterQueryPostgresTest(unittest.TestCase):
         self.assertIsNone(self.repo.claim_query())
         while item := self.repo.claim_send(): self.repo.finish_send(item['id'],'test_receipt')
         e=self.event(text='/状态');self.admit(e)
-        self.assertEqual(self.repo.claim_send()['text'],'结果已保存')
+        self.assertIn('结论：结果已保存',self.repo.claim_send()['text'])
+
+    def status_reply(self):
+        event = self.event(text='/状态')
+        self.assertTrue(self.admit(event))
+        with self.connect() as c:
+            rows = c.execute('''SELECT o.content FROM qq_channel.outbox o
+                JOIN qq_channel.inbox i ON i.id=o.inbox_id
+                WHERE i.bot_id=%s AND i.message_id=%s ORDER BY o.part''',
+                (self.bot,event.message_id)).fetchall()
+        self.assertEqual(len(rows),1)
+        return rows[0][0]
+
+    def test_status_lists_three_latest_actions_and_excludes_guidance_and_commands(self):
+        for name in ('Oldest','Second','Third'):
+            self.admit(self.event(text='/角色查询 '+name+' 服'))
+            self.repo.finish_query(self.repo.claim_query(),name+' 查询结论')
+        self.admit(self.event(text='你能做啥'))
+        self.repo.finish_query(self.repo.claim_query(),'功能引导')
+        self.admit(self.event(text='/帮助'))
+        self.admit(self.event(text='/角色大米查询 Newest 服 诸王+12'))
+        reply = self.status_reply()
+        self.assertIn('最近 3 条查询',reply)
+        self.assertNotIn('Oldest',reply)
+        self.assertNotIn('功能引导',reply)
+        self.assertIn(r'/角色大米查询 Newest 服 诸王\+12',reply)
+        self.assertLess(reply.index('Newest'),reply.index('Third'))
+        self.assertLess(reply.index('Third'),reply.index('Second'))
+        self.assertIn('状态：等待中',reply)
+        self.assertIn('结论：等待处理，暂无结论。',reply)
+        self.assertEqual(reply.count('状态：已完成'),2)
+        self.assertIn('结论：Third 查询结论',reply)
+        self.assertEqual(self.status_reply(),reply)
+
+    def test_status_distinguishes_running_failed_and_missing_results(self):
+        self.admit(self.event())
+        job = self.repo.claim_query()
+        with self.connect() as c:
+            c.execute("UPDATE qq_channel.inbox SET received_at='2026-10-19 17:30:00+00' WHERE id=%s",(job['id'],))
+        reply = self.status_reply()
+        self.assertIn('10-20 01:30',reply)
+        self.assertIn('状态：查询中',reply)
+        self.assertIn('结论：正在查询，暂无结论。',reply)
+        self.repo.finish_query(job,'数据查询失败，请稍后重试。',failed=True)
+        reply = self.status_reply()
+        self.assertIn('状态：失败',reply)
+        self.assertIn('结论：数据查询失败，请稍后重试。',reply)
+        with self.connect() as c:
+            c.execute("UPDATE qq_channel.official_queries SET result_text='' WHERE inbox_id=%s",(job['id'],))
+        self.assertIn('结论：查询未完成，请重新发送查询命令。',self.status_reply())
+
+    def test_status_does_not_call_missing_or_blocked_battle_results_completed(self):
+        for packet_status, result in (
+            ('missing_context','请先发送 /战斗分析 WCL报告链接。'),
+            ('stale_context','请重新分析当前战斗。'),
+            ('blocked','当前报告或场次不可分析。'),
+        ):
+            self.admit(self.event(text='/战斗详情-大腿'))
+            self.repo.finish_query(self.repo.claim_query(),result,packet={'status':packet_status})
+        reply = self.status_reply()
+        self.assertEqual(reply.count('状态：未完成'),3)
+        self.assertNotIn('状态：已完成',reply)
+        self.assertIn('结论：当前报告或场次不可分析。',reply)
+
+    def test_status_shows_brief_battle_conclusion_and_selection_state(self):
+        url = 'https://www.warcraftlogs.com/reports/ABCDEFGHIJKLMNOP'
+        self.admit(self.event(text='/战斗分析 '+url+' 场次=5'))
+        job = self.repo.claim_query()
+        text = '# 诸王之眠 · 战斗分析\n**大秘境+12｜已完成｜22:15｜5人**\n\n本场完成，死亡1次。\n\n🏆 扛住场面的\n'+'人物分析。'*500
+        self.repo.finish_query(job,text,packet={'status':'ready'})
+        reply = self.status_reply()
+        self.assertIn('/战斗分析 WCL报告 场次=5',reply)
+        self.assertIn('结论：本场完成，死亡1次。',reply)
+        self.assertNotIn('人物分析',reply)
+        self.assertLessEqual(len(reply),1500)
+        self.admit(self.event(text='/战斗分析 '+url))
+        self.repo.finish_query(self.repo.claim_query(),'# 请选择战斗场次\n\n**第5场 · 诸王之眠**\n发送：/战斗分析 '+url+' 场次=编号',
+                               packet={'status':'selection'})
+        reply = self.status_reply()
+        self.assertIn('状态：待选择',reply)
+        self.assertIn('结论：请选择战斗场次后重新查询。',reply)
+
+    def test_status_remains_one_message_with_long_formatted_results(self):
+        for name in ('First','Second','Third'):
+            self.admit(self.event(text='/角色查询 '+name+' 服'))
+            self.repo.finish_query(self.repo.claim_query(),'# '+name+'\n\n'+r'中文\_\*'*600)
+        reply = self.status_reply()
+        self.assertIn('最近 3 条查询',reply)
+        self.assertLessEqual(len(reply),1500)
+        self.assertEqual(reply.count('结论：'),3)
 
     def test_two_source_reads_do_not_block_gateway_thread(self):
         from server.app.channels.qq_official.query_service import QueryService

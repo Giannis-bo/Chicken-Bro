@@ -107,7 +107,8 @@ class DynamicGuidancePostgresTest(unittest.TestCase):
                     JOIN qq_channel.inbox i ON i.id=o.inbox_id
                     WHERE i.bot_id=%s AND i.message_id=%s ORDER BY o.part''',
                     (self.bot, event.message_id)).fetchone()[0]
-            self.assertEqual(text(status), 'Alice 结果')
+            self.assertIn('结论：Alice 结果', text(status))
+            self.assertNotIn('功能引导', text(status))
             self.assertIn('## 角色查询', text(help_event))
         self.assertIsNone(self.repo.claim_query())
 

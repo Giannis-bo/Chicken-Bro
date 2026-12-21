@@ -28,10 +28,23 @@ def valid_message_id(value):
 
 
 def require_test_group(raw):
+    groups = raw.get('allowedGroupOpenIds')
+    bindings = raw.get('approvedGroupBindings')
     if (raw.get('testGroupNumber') != '1127827451'
-        or not isinstance(raw.get('allowedGroupOpenIds'),list)
-        or len(raw['allowedGroupOpenIds']) != 1):
-        raise ValueError('official query release requires the single approved test group')
+        or not isinstance(groups, list) or not groups
+        or any(not valid_id(group) for group in groups)
+        or len(set(groups)) != len(groups)):
+        raise ValueError('explicit approved official group configuration required')
+    # Preserve the original single-group configuration. Expansion requires an
+    # explicit number-to-OpenID binding for exactly the two authorized groups.
+    if bindings is None and len(groups) == 1:
+        return
+    if (not isinstance(bindings, dict)
+        or set(bindings) != {'1127827451', '699343722'}
+        or any(not valid_id(group) for group in bindings.values())
+        or len(set(bindings.values())) != 2
+        or set(groups) != set(bindings.values())):
+        raise ValueError('official group expansion requires both approved group bindings')
 
 
 @dataclass(frozen=True)

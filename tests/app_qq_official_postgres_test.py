@@ -57,7 +57,30 @@ class OfficialPostgresTest(unittest.TestCase):
         old=self.event();self.admit(old,age=400)
         self.assertTrue(self.repo.finish_query(self.repo.claim_query(),'本人旧结果'))
         self.assertIsNone(self.repo.claim_send())
-        self.admit(self.event(text='/状态'));self.assertEqual(self.repo.claim_send()['text'],'本人旧结果')
+        self.admit(self.event(text='/状态'));self.assertIn('结论：本人旧结果',self.repo.claim_send()['text'])
+
+    def test_recent_status_does_not_expose_other_group_or_bot_queries(self):
+        for group, sender, result in (
+            ('group_A','member_A','当前群本人结果'),
+            ('group_B','member_A','其他群本人结果'),
+            ('group_A','member_B','其他群友结果'),
+        ):
+            self.admit(self.event(group=group,sender=sender))
+            self.repo.finish_query(self.repo.claim_query(),result)
+        from server.app.channels.qq_official.query_repository import QueryRepository
+        other = QueryRepository(self.connect,self.bot+'_other',('group_A',))
+        from datetime import datetime, timezone
+        event = Trigger(other.bot,'group_A','member_A','other_message','/角色查询 Other 服')
+        self.assertTrue(other.accept_official(event,datetime.now(timezone.utc)))
+        other.finish_query(other.claim_query(),'其他机器人结果')
+        event = self.event(text='/状态')
+        self.admit(event)
+        with self.connect() as c:
+            reply = c.execute('''SELECT o.content FROM qq_channel.outbox o
+                JOIN qq_channel.inbox i ON i.id=o.inbox_id
+                WHERE i.bot_id=%s AND i.message_id=%s''',(self.bot,event.message_id)).fetchone()[0]
+        self.assertIn('结论：当前群本人结果',reply)
+        self.assertNotIn('其他',reply)
 
     def test_uncertain_sends_are_not_replayed_after_restart(self):
         self.admit(self.event(text='/帮助'));item=self.repo.claim_send();self.assertIsNotNone(item)
