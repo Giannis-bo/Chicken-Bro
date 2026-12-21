@@ -54,29 +54,6 @@
       ]
     },
     {
-      "id": "archived-release-proofs",
-      "disposition": "keep",
-      "category": "archived-verification",
-      "owner": "control_and_cleanup",
-      "reason": "Preserve dated evidence with its scripts and readbacks. Archived material does not authorize another deployment.",
-      "prefixes": [
-        "artifacts/releases/2026-09-07-mini-simc-parity/",
-        "artifacts/releases/2026-09-07-mini-ui-refinement/",
-        "artifacts/releases/2026-09-08-web-theme-cdn/",
-        "artifacts/verification/2026-09-08-mini-keyboard/",
-        "artifacts/verification/2026-09-09-badcase-workflow/",
-        "artifacts/verification/2026-09-09-first-chat-release/",
-        "artifacts/verification/2026-09-12-badcase-g15/",
-        "artifacts/verification/2026-09-14-g15-decoder/",
-        "artifacts/verification/2026-09-14-g16-answer-quality/",
-        "artifacts/verification/2026-09-16-github-header/",
-        "artifacts/verification/2026-09-16-github-owner/",
-        "artifacts/verification/2026-09-21-wow-chat-context/",
-        "artifacts/verification/2026-09-23-badcase-wcl-window/",
-        "artifacts/verification/2026-10-09-badcase-wcl-locale/"
-      ]
-    },
-    {
       "id": "architecture-reliability-20261221",
       "disposition": "keep",
       "category": "current-release-evidence",
@@ -1631,6 +1608,29 @@
       "reason": "Every remaining document is superseded history or describes a removed product, process, evidence set, or deployment owner.",
       "prefixes": [
         "docs/"
+      ]
+    },
+    {
+      "id": "archived-release-proofs",
+      "disposition": "keep",
+      "category": "archived-verification",
+      "owner": "control_and_cleanup",
+      "reason": "Preserve dated evidence with its scripts and readbacks. Archived material does not authorize another deployment.",
+      "prefixes": [
+        "artifacts/releases/2026-09-07-mini-simc-parity/",
+        "artifacts/releases/2026-09-07-mini-ui-refinement/",
+        "artifacts/releases/2026-09-08-web-theme-cdn/",
+        "artifacts/verification/2026-09-08-mini-keyboard/",
+        "artifacts/verification/2026-09-09-badcase-workflow/",
+        "artifacts/verification/2026-09-09-first-chat-release/",
+        "artifacts/verification/2026-09-12-badcase-g15/",
+        "artifacts/verification/2026-09-14-g15-decoder/",
+        "artifacts/verification/2026-09-14-g16-answer-quality/",
+        "artifacts/verification/2026-09-16-github-header/",
+        "artifacts/verification/2026-09-16-github-owner/",
+        "artifacts/verification/2026-09-21-wow-chat-context/",
+        "artifacts/verification/2026-09-23-badcase-wcl-window/",
+        "artifacts/verification/2026-10-09-badcase-wcl-locale/"
       ]
     },
     {
