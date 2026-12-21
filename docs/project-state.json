@@ -8,7 +8,8 @@
     "retiredByUserAt": "2026-10-16",
     "selectedTransport": "personal_qq_napcat_onebot11",
     "businessEnabled": false,
-    "replacement": "official_qqbot_existing_single_test_group",
+    "replacementAtRetirement": "official_qqbot_existing_single_test_group",
+    "replacement": "official_qqbot_explicit_two_group_allowlist",
     "evidence": "artifacts/verification/2026-10-16-retire-legacy-qq/README.md",
     "historicalEvidence": "artifacts/verification/2026-09-24-qq-badcase/README.md",
     "containerRunning": false,
@@ -832,6 +833,54 @@
   },
   "currentDelivery": {
     "asOf": "2026-12-21",
+    "scope": "web_candidate_isolation_and_deployment_maintenance",
+    "status": "live_verified_for_recorded_release",
+    "evidence": "artifacts/verification/2026-12-21-maintenance/README.md",
+    "manualPostReleaseAcceptance": "not_claimed",
+    "sourceDelivery": "git_main_with_pinned_web_and_official_bundles",
+    "wow": {
+      "questions": "all_editions",
+      "simulation": "retail_only",
+      "editionContext": "explicit_player_selection_and_scoped_followups",
+      "reportReuse": "same_owner_conversation_and_research"
+    },
+    "codex": {
+      "version": "0.179.0",
+      "model": "gpt-6.3-astra",
+      "reasoningEffort": "xhigh",
+      "runtimeRevision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+      "verifiedProcesses": 6
+    },
+    "poe2": {
+      "verifyJobSource": true,
+      "exportOriginalAndCandidate": true,
+      "verifyBothEngines": true,
+      "shareInflightTreeReadsWithinOwner": true,
+      "queuedBuildImports": true,
+      "verifiedPagedBaseline": true
+    },
+    "simcReport": {
+      "locale": "zhCN",
+      "catalogRevision": "5dd37b9a14abc1b733eaa9a45636d8a4b192a3b876d371162e85d921812a64c0",
+      "verifiedHistoricalBuilds": 5
+    },
+    "officialGuidance": {
+      "version": "bounded-model-guidance-v3",
+      "replyBudgetSeconds": 10,
+      "upstreamBudgetSeconds": 20,
+      "transportTested": false
+    },
+    "maintenance": {
+      "publicTestLaunchers": "retired",
+      "testLoginDatabase": "chickenbro_poe2_candidate",
+      "testLoginPublicStatus": 404,
+      "legacyLocations": 410,
+      "configurationSource": "verified_host_snapshot_and_units",
+      "automationFixturesAfterRun": 0
+    }
+  },
+  "delivery20261221Guidance": {
+    "asOf": "2026-12-21",
     "scope": "official_qq_guidance_and_simc_chinese_reports",
     "status": "live_verified_for_recorded_release",
     "evidence": "artifacts/verification/2026-12-21-guidance-localization/README.md",
@@ -1255,6 +1304,33 @@
   },
   "currentProduction": {
     "recordedAt": "2026-12-21",
+    "scope": "Maintained Web and two-group QQBot services, retained H5 and cleaned service configuration",
+    "url": "https://www.chickenbro.cloud/",
+    "database": "chickenbro_prod",
+    "status": "production_verified",
+    "baseGit": "642873a743c00d6fc17cb6db4c577be337d381c0",
+    "implementationCommit": "ef3c4e196fcc312b5cdd84d2d3d6cc48afa934b6",
+    "releaseDirectory": "arch-20261221-456a9464bce445b6-m",
+    "receiptSha256": "5ad2b49fbf664e05740b592c08e98b20cf40913d0b8862ca4c4518bbd6a476f1",
+    "deliveryPin": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125",
+    "manifestSha256": "48e4f17b569de6823d290166865b228aad1192c732abd939c5f39f5a6252babe",
+    "evidence": "artifacts/verification/2026-12-21-maintenance/README.md",
+    "candidateDataMigrated": false,
+    "webProductionMigration": "0022_poe2_worker_reliability",
+    "publicWebFilesMatched": 21,
+    "runtimeFilesMatched": 200,
+    "sourceBinding": "clean_git_checkout_and_sha256_per_file",
+    "readinessSamples": 11,
+    "observationSeconds": 61.65,
+    "maxReadinessSeconds": 0.13056,
+    "webRollbackAndReadback": "isolated_restore_and_recovery_checks_verified_no_live_rollback",
+    "directParent": "production20261221Guidance",
+    "previousReleaseId": "8ae8eb63a653bfd407f3c436b4d18835139aa7519a9770e5d4dba548046a0035",
+    "officialRuntimeFilesMatched": 63,
+    "retainedH5Parent": "arch-20261221-b98c825f666801c5-a"
+  },
+  "production20261221Guidance": {
+    "recordedAt": "2026-12-21",
     "scope": "Web API and worker, official two-group QQBot, unchanged H5",
     "url": "https://www.chickenbro.cloud/",
     "database": "chickenbro_prod",
@@ -1404,6 +1480,30 @@
       "name": "炸鸡队长 Web",
       "status": "production_active",
       "url": "https://www.chickenbro.cloud/",
+      "releaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125",
+      "previousReleaseId": "8ae8eb63a653bfd407f3c436b4d18835139aa7519a9770e5d4dba548046a0035"
+    },
+    "officialQqBot": {
+      "name": "炸鸡 QQBot",
+      "status": "approved_groups_candidate_active",
+      "sourceDelivery": "tracked_with_independent_runtime_manifest",
+      "sourceEvidence": "artifacts/verification/2026-12-21-maintenance/delivery.json",
+      "cloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-456a9464bce445b6-m",
+      "previousCloudDirectory": "/opt/chickenbro-qq-official-releases/arch-20261221-8ae8eb63a653bfd4-q",
+      "evidence": "artifacts/verification/2026-12-21-maintenance/README.md",
+      "retirementEvidence": "artifacts/verification/2026-10-16-retire-legacy-qq/cloud-final.json"
+    },
+    "legacyQq": {
+      "name": "炸鸡 QQ（旧版）",
+      "status": "retired_removed_recovery_verified",
+      "evidence": "artifacts/verification/2026-10-16-retire-legacy-qq/README.md"
+    }
+  },
+  "surfaces20261221Guidance": {
+    "web": {
+      "name": "炸鸡队长 Web",
+      "status": "production_active",
+      "url": "https://www.chickenbro.cloud/",
       "releaseId": "8ae8eb63a653bfd407f3c436b4d18835139aa7519a9770e5d4dba548046a0035",
       "previousReleaseId": "b98c825f666801c570c0b851477d1653e4dd629b2d447cb9712f295095bc7cff"
     },
@@ -1450,6 +1550,6 @@
     "cloudRuntimeFilesVerified": 63,
     "legacyCandidateFilesQuarantined": 45,
     "recoveryVerified": true,
-    "currentReleaseEvidence": "artifacts/verification/2026-12-21-guidance-localization/README.md"
+    "currentReleaseEvidence": "artifacts/verification/2026-12-21-maintenance/README.md"
   }
 }

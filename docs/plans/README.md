@@ -15,6 +15,7 @@
 
 | 能力 | 设计与交付记录 |
 | --- | --- |
+| 部署环境维护、旧站入口和清理规则 | [验证与恢复](../../artifacts/verification/2026-12-21-maintenance/README.md) |
 | QQBot 引导时限与 SimC 中文报告 | [验证与恢复](../../artifacts/verification/2026-12-21-guidance-localization/README.md) |
 | 双游戏任务可靠性、历史读取和渠道状态 | [P1 修复](../../artifacts/verification/2026-12-21-p1-reliability/README.md)、[独立复审与部署](../../artifacts/verification/2026-12-21-architecture/README.md) |
 | 两个公开测试站下线，保留 SSH 隧道验收站 | [封存记录](../../artifacts/verification/2026-12-18-test-retirement/README.md)、[当前访问方式](../test-account-login.md) |

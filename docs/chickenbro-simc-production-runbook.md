@@ -39,6 +39,7 @@
 
 | 日期 | 已交付内容 | 批次证据 |
 | --- | --- | --- |
+| 2026-12-21 | 旧测试入口停用、配置合并、可恢复归档和三组服务更新 | [维护与核验](../artifacts/verification/2026-12-21-maintenance/README.md) |
 | 2026-12-21 | 官方 QQBot 引导回复时限、SimC 中文名称和阶段报告读回 | [验证与回退](../artifacts/verification/2026-12-21-guidance-localization/README.md) |
 | 2026-12-21 | 双游戏队列、SimC 终态、POE2 异步导入、历史分页及官方 QQBot 监测 | [复审、验收与恢复](../artifacts/verification/2026-12-21-architecture/README.md) |
 | 2026-12-18 | Web 复审修复、构筑导出一致性和隔离站回退演练 | [复审记录](../artifacts/verification/2026-12-18-game-review/README.md) |
@@ -55,6 +56,30 @@
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
 ## 当前双游戏和官方渠道（2026-12-21）
+
+Web 正式站和验收站共用 `/opt/chickenbro-releases/arch-20261221-456a9464bce445b6-m`。官方 QQBot 使用 `/opt/chickenbro-qq-official-releases/arch-20261221-456a9464bce445b6-m`。两套 H5 保留 `arch-20261221-b98c825f666801c5-a` 的独立构建。对照[发布回执](../artifacts/verification/2026-12-21-maintenance/release.json)、[逐文件清单](../artifacts/verification/2026-12-21-maintenance/delivery.json)和[维护记录](../artifacts/verification/2026-12-21-maintenance/README.md)核对运行身份。
+
+- 正式站 API 和 Worker 的基础单元与仓库 `server/chickenbro-api.service`、`server/chickenbro-worker.service` 一致。核对有效的持久化、QQ、代理、管理、引擎和模型配置时，还要检查 systemd 加载顺序。只检查字段是否存在和受保护的指纹，禁止将环境内容附在记录里。
+- 验收站使用 `chickenbro-poe2-candidate-api` 和 `chickenbro-poe2-candidate-worker`。主机要求发布覆盖文件存在，由它绑定源码路径和 PYTHONPATH。仓库里的 `server/chickenbro-poe2-candidate-*.service` 是模板，`@RELEASE@` 须由已验证的版本名替换。现有主机保留受控的覆盖文件。旧站的服务屏蔽、数据库连接禁用与 410 路由继续保留。
+- 运行时依赖仍使用 `/opt/chickenbro-candidates/poe2-20260918/runtime`。云端已有的构建依赖、双引擎样例和源码输入见维护记录。核对进程、定时器、符号链接、构建脚本和回退链后才可判断旧目录的用途。
+
+下面的命令只核验恢复条件。目标可选 `production`、`candidate` 或 `qqbot`。把 `check-recovery` 换成 `verify` 可核验当前进程和制品。
+
+```bash
+set -eu
+runner=/var/lib/chickenbro-architecture-20261221/exec-4899754012475cd6/chb-arch-prepare-3e52a96d94.py
+echo "0bade398ce59656c42b689aa958c8822f750f7ba6b467831d4668d848caec80b  $runner" | sudo sha256sum -c -
+target=production
+label=arch-20261221-456a9464bce445b6-m
+pin=48e4f17b569de6823d290166865b228aad1192c732abd939c5f39f5a6252babe
+sudo /opt/chickenbro-runtime/bin/python -I -B "$runner" check-recovery "$label" "$pin" "$target"
+```
+
+经授权并核验目标、空队列和恢复条件后，可对该目标执行 `rollback`，再运行 `previous`。代码恢复到 `arch-20261221-8ae8eb63a653bfd4-q`，保留整理后的服务配置、两套 H5 和所有业务新写入。复核会话隔离、任务历史、报告指标和渠道状态。单群撤销须先确认另一群仍获授权，仅走 `check-recovery-remaining`、`rollback-remaining` 和 `previous-remaining`，保留已撤销状态。旧配置和旧目录的恢复另见[维护记录](../artifacts/verification/2026-12-21-maintenance/README.md)，不得直接覆盖运行目录。
+
+## 历史引导与中文报告发布（2026-12-21）
+
+以下身份与命令对应配置整理之前的版本，仅供追溯。
 
 正式站与验收站共用后端 `/opt/chickenbro-releases/arch-20261221-8ae8eb63a653bfd4-q`。官方 QQBot 使用 `/opt/chickenbro-qq-official-releases/arch-20261221-8ae8eb63a653bfd4-q`，仍限原两个授权群。两套 H5 保持上一批的独立路径，未新增迁移。对照[运行记录](../artifacts/verification/2026-12-21-guidance-localization/release.json)与[制品清单](../artifacts/verification/2026-12-21-guidance-localization/delivery.json)核实服务和源码。
 
@@ -74,9 +99,9 @@ sudo /opt/chickenbro-runtime/bin/python -I -B "$runner" check-recovery "$label" 
 
 若切换期间发生单群撤销，须先确认原另一授权群有效，按顺序使用 `check-recovery-remaining`、`rollback-remaining`、`previous-remaining` 核验和恢复官方服务，持久保留撤群状态。禁止使用单群恢复命令部署新版本。
 
-## 上一批双游戏和官方渠道（2026-12-21）
+## 历史架构发布（2026-12-21）
 
-以下记录仅适用于前一批服务身份。
+以下记录仅适用于当时的服务身份。
 
 正式站和双游戏验收站共用后端 `/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a`，两套 H5 分别使用正式站和验收站的路径前缀。官方 QQBot 运行于 `/opt/chickenbro-qq-official-releases/arch-20261221-b98c825f666801c5-a`，仍限两个已授权群。对照[上线记录](../artifacts/verification/2026-12-21-architecture/release.json)和[逐文件清单](../artifacts/verification/2026-12-21-architecture/delivery.json)核对实际指针、配置、进程和摘要。
 
