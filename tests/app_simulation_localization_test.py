@@ -31,6 +31,108 @@ def sample_catalog():
         'creatureAliases': {'primal_fire_elemental': '原始火元素'}}, 'a' * 64)
 
 
+class SimulationReportNamesTest(unittest.TestCase):
+    build = '12.1.7.71535'
+    commit = '5f60698efee2d4fa245d35ddf6c5bb450e71667c'
+
+    def localized(self, *, source='ancestor', npc=221177, action='lava_burst', spell=447419,
+                  actor='Shaman', build=None, commit=None, buff=False):
+        from server.app.simulation.localization import catalog_for_build
+        build = build or self.build
+        runtime = f'simc:managed:{commit or self.commit}:' + 'd' * 64
+        report = {'engine': {'gameVersion': build}, 'actor': {'className': actor},
+                  'abilities': [], 'buffs': []}
+        raw = {}
+        group = 'buffs' if buff else 'abilities'
+        if buff:
+            raw['buffs'] = [{'name': action, 'spell': spell, 'uptime': 50}]
+            report[group].append({'name': action, 'uptime': 50})
+        else:
+            raw['stats_pets'] = {source: [{'name': action, 'id': spell, 'type': 'damage', 'compound_amount': 7}]}
+            report[group].append({'name': f'{source}: {action}', 'amount': 7})
+        identity = extract_report_identity({'sim': {'players': [raw]}}, report, {source: npc})
+        before = copy.deepcopy((report, identity))
+        loc = localize_report(report, identity, catalog_for_build(build), engine_revision=runtime)
+        self.assertEqual((report, identity), before)
+        label = loc[group][0]
+        self.assertEqual((label['spellId'], label['sourceNpcId']), (spell, None if buff else npc))
+        return loc['status'], label
+
+    def test_source_rules_keep_verified_spell_and_npc_identifiers(self):
+        for source, npc, token, spell, expected in (
+            ('ancestor', 221177, 'lava_burst', 447419, '先祖：熔岩爆裂'),
+            ('ancestor', 221177, 'chain_lightning', 447425, '先祖：闪电链'),
+            ('primal_fire_elemental', 61029, 'fire_blast', 57984, '原始火元素：火焰冲击'),
+            ('primal_storm_elemental', 77942, 'wind_gust', 157331, '原始风暴元素：呼啸狂风'),
+        ):
+            with self.subTest(source=source, action=token):
+                status, row = self.localized(source=source, npc=npc, action=token, spell=spell)
+                self.assertEqual((status, row['method'], row['text']), ('complete', 'engine_rule', expected))
+
+    def test_missing_wrong_or_unbound_identity_is_not_guessed(self):
+        for changes in ({'npc': None}, {'npc': 1999999999}, {'actor': 'Mage'}, {'commit': 'b' * 40},
+                        {'source': 'ancestor_extra'}, {'spell': 1999999999}):
+            with self.subTest(changes=changes):
+                status, row = self.localized(**changes)
+                self.assertEqual(status, 'partial')
+                self.assertIn('未匹配', row['text'])
+        self.assertEqual(self.localized(build='12.1.0.69299')[0], 'partial')
+        self.assertEqual(self.localized(build='12.1.0.69299',
+            commit='f50a2121bf894570146507496f3e113bff68e445')[0], 'complete')
+
+    def test_augmentation_source_without_a_game_npc_stays_scoped_to_evokers(self):
+        for actor, expected in (('Evoker', 'complete'), ('Mage', 'partial')):
+            status, row = self.localized(actor=actor, source='duplicate', npc=None,
+                                         action='eruption', spell=1259172)
+            self.assertEqual(status, expected)
+            if actor == 'Evoker':
+                self.assertEqual(row['text'], '复制：喷发')
+
+    def test_same_source_token_for_two_demon_variants_requires_exact_npc(self):
+        for npc, name in ((226268, '阴暗恶犬'), (226269, '灼焦恶犬')):
+            status, row = self.localized(actor='Warlock', source='vilefiend', npc=npc,
+                                        action='bile_spit', spell=267997)
+            self.assertEqual((status, row['text']), ('complete', name + '：胆汁喷吐'))
+
+    def test_engine_only_buffs_cannot_claim_an_unknown_spell_or_another_class(self):
+        for actor, token, spell, expected in (
+            ('Warlock', 'pet_movement', None, '宠物移动'),
+            ('Death Knight', 'mid1_4pc_buff', 1269322, '冰霜死亡骑士'),
+        ):
+            status, row = self.localized(actor=actor, buff=True, action=token, spell=spell)
+            self.assertEqual((status, row['method']), ('complete', 'engine_rule'))
+            self.assertIn(expected, row['text'])
+            self.assertEqual(self.localized(actor=actor, buff=True, action=token, spell=1999999999)[0], 'partial')
+            self.assertEqual(self.localized(actor='Priest', buff=True, action=token, spell=spell)[0], 'partial')
+
+    def test_report_rule_digest_version_and_unique_keys_are_validated(self):
+        root = Path('server/app/simulation/data/localization') / self.build
+        rules = json.loads((root / 'report-rules.json').read_bytes())
+        self.assertTrue(rules['sources'])
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            data = sample_catalog().data
+            data['build'] = self.build
+            data['engineRules'] = {'build': self.build, 'sourceCommit': self.commit,
+                                   'syntheticAbilities': {}, 'legacyAliases': {}}
+            packed = gzip.compress(json.dumps(data).encode(), mtime=0)
+            (folder / 'catalog.json.gz').write_bytes(packed)
+            manifest = {'build': self.build, 'locale': 'zhCN', 'sha256': hashlib.sha256(packed).hexdigest()}
+            def load(obj, corrupt=False):
+                raw = json.dumps(obj).encode()
+                manifest['reportRulesSha256'] = hashlib.sha256(raw).hexdigest()
+                (folder / 'manifest.json').write_text(json.dumps(manifest))
+                (folder / 'report-rules.json').write_bytes(raw + (b' ' if corrupt else b''))
+                return LocalizationCatalog.load(folder, self.build)
+            self.assertNotEqual(load(rules).revision, manifest['sha256'])
+            with self.assertRaises(ValueError):
+                load(rules, corrupt=True)
+            for changes in ({'build': '12.1.0.69299'}, {'sourceCommit': 'a' * 40},
+                            {'sources': rules['sources'] * 2}, {'buffs': [['Warlock', 'abc', True, '测试']]}):
+                with self.assertRaises(ValueError):
+                    load({**rules, **changes})
+
+
 class SimulationLocalizationTest(unittest.TestCase):
     def test_coverage_rejects_changed_html_and_mismatched_runtime_identity(self):
         import contextlib

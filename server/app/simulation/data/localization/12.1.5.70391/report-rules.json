@@ -1,0 +1,10 @@
+{
+  "build": "12.1.5.70391",
+  "sourceCommit": "76f8118cf3f7f41dad20708e8328e1f4ab2deebc",
+  "sources": [
+    ["Shaman", "ancestor", 221177, "先祖"],
+    ["Shaman", "primal_fire_elemental", 61029, "原始火元素"],
+    ["Shaman", "primal_storm_elemental", 77942, "原始风暴元素"]
+  ],
+  "buffs": []
+}

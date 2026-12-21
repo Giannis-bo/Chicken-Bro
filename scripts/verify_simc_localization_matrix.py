@@ -13,7 +13,7 @@ import subprocess
 import tarfile
 
 
-def collect(archive: Path, binary: Path, output: Path):
+def collect(archive: Path, binary: Path, output: Path, *, default_talents=False):
     if os.name == 'nt' or not str(binary.resolve()).startswith('/opt/wow-simc/'):
         raise ValueError('requires existing managed cloud runtime')
     from server.app.simulation.readiness import inspect_managed_simc_runtime
@@ -34,6 +34,12 @@ def collect(archive: Path, binary: Path, output: Path):
             # Corpus must be self-contained and may not ask for remote characters.
             if re.search(r'(?m)^\s*(?:input|armory|guild|copy|profileset\..*)\s*=', profile):
                 raise ValueError('unsupported profile directive')
+            original_sha = hashlib.sha256(profile.encode()).hexdigest()
+            if default_talents:
+                # Separate corpus, never overwrite or reclassify a rejected original.
+                profile, replaced = re.subn(r'(?m)^talents=[^\n]*$', 'load_default_talents=1', profile)
+                if replaced != 1:
+                    raise ValueError('expected one talent string')
             for targets in (1, 5):
                 stem = Path(member.name).stem + f'-{targets}'
                 report = output / f'{stem}.json'; html = output / f'{stem}.html'
@@ -53,6 +59,8 @@ def collect(archive: Path, binary: Path, output: Path):
                     record = {'profile': member.name, 'targets': targets, 'returnCode': None, 'diagnostic': 'timeout'}
                 if inspect_managed_simc_runtime({'WOW_SIMC_BIN': str(binary)}) != identity:
                     raise ValueError('managed runtime changed during collection')
+                record['talentMode'] = 'engine_default' if default_talents else 'profile'
+                record['originalProfileSha256'] = original_sha
                 record['runtimeRevision'] = identity.runtime_revision
                 record['html'] = html.name
                 record['htmlStatus'] = 'present' if html.is_file() and html.stat().st_size <= 16 * 1024 * 1024 else 'missing_or_oversized'
@@ -133,6 +141,8 @@ if __name__ == '__main__':
     parser.add_argument('--archive', type=Path)
     parser.add_argument('--binary', type=Path)
     parser.add_argument('--analyze', action='store_true')
+    parser.add_argument('--default-talents', action='store_true',
+                        help='collect a separate corpus using SimC starter talents')
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     if args.analyze:
@@ -140,6 +150,6 @@ if __name__ == '__main__':
         if any('analysisError' in row for row in result['records']):
             raise SystemExit(1)
     elif args.archive and args.binary:
-        collect(args.archive, args.binary, args.output)
+        collect(args.archive, args.binary, args.output, default_talents=args.default_talents)
     else:
         parser.error('--archive and --binary are required for cloud collection')

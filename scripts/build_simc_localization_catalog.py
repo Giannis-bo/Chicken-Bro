@@ -73,7 +73,14 @@ def build_catalog(source: Path, output: Path):
     raw = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
     packed = gzip.compress(raw, mtime=0)
     digest = hashlib.sha256(packed).hexdigest()
-    LocalizationCatalog(data, digest)
+    catalog = LocalizationCatalog(data, digest)
+    report_path = output / 'report-rules.json'
+    report_digest = None
+    if report_path.exists():
+        if report_path.stat().st_size > 65536:
+            raise ValueError('report rules too large')
+        report_digest = hashlib.sha256(report_path.read_bytes()).hexdigest()
+        catalog.add_report_rules(report_path, report_digest)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'catalog.json.gz').write_bytes(packed)
     result = {'schemaVersion': 1, 'build': build, 'locale': 'zhCN', 'sha256': digest,
@@ -82,6 +89,8 @@ def build_catalog(source: Path, output: Path):
               'ambiguousOrUntranslatedAliases': sum(value is None for value in spell_aliases.values())}
     if rules_path.exists():
         result['engineRulesSha256'] = hashlib.sha256(rules_path.read_bytes()).hexdigest()
+    if report_digest:
+        result['reportRulesSha256'] = report_digest
     (output / 'manifest.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return result
 

@@ -1,0 +1,29 @@
+{
+  "build": "12.1.0.69814",
+  "sourceCommit": "ac0f3a3c7ff9e521137c0ca1760d548330c697f3",
+  "sources": [
+    ["Hunter", "animal_companion", null, "动物伙伴"],
+    ["Hunter", "bear", null, "熊"],
+    ["Hunter", "dire_beast", null, "凶暴野兽"],
+    ["Hunter", "duck", null, "鸭子"],
+    ["Hunter", "natures_ally_pet", null, "自然之友"],
+    ["Shaman", "ancestor", 221177, "先祖"],
+    ["Shaman", "primal_fire_elemental", 61029, "原始火元素"],
+    ["Shaman", "primal_storm_elemental", 77942, "原始风暴元素"],
+    ["Warlock", "antoran_jailer", 255147, "安托兰狱卒"],
+    ["Warlock", "grand_warlock_alythess", 260077, "高阶术士奥蕾塞丝"],
+    ["Warlock", "lady_sacrolash", 260076, "萨洛拉丝女王"],
+    ["Warlock", "mother_of_chaos", 228576, "混沌之母"],
+    ["Warlock", "overlord", 228575, "主宰"],
+    ["Warlock", "pit_lord", 228574, "深渊领主"],
+    ["Warlock", "vilefiend", 226269, "灼焦恶犬"]
+  ],
+  "buffs": [
+    ["Warlock", "dreadstalkers", null, "恐惧猎犬"],
+    ["Warlock", "pet_movement", null, "宠物移动"],
+    ["Warlock", "tyrant", null, "恶魔暴君"],
+    ["Warlock", "vilefiend", null, "邪犬"],
+    ["Warlock", "wild_imps", null, "野生小鬼"],
+    ["Warrior", "charge_movement", null, "冲锋移动"]
+  ]
+}

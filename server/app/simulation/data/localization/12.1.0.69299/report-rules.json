@@ -1,0 +1,18 @@
+{
+  "build": "12.1.0.69299",
+  "sourceCommit": "f50a2121bf894570146507496f3e113bff68e445",
+  "sources": [
+    ["Death Knight", "dance_of_midnight", null, "午夜舞步"],
+    ["Death Knight", "everlasting_bond", null, "长久羁绊"],
+    ["Hunter", "animal_companion", null, "动物伙伴"],
+    ["Hunter", "bear", null, "熊"],
+    ["Hunter", "dire_beast", null, "凶暴野兽"],
+    ["Hunter", "duck", null, "鸭子"],
+    ["Hunter", "natures_ally_pet", null, "自然之友"],
+    ["Mage", "arcane_phoenix", null, "奥术凤凰"],
+    ["Shaman", "ancestor", 221177, "先祖"],
+    ["Shaman", "primal_fire_elemental", 61029, "原始火元素"],
+    ["Shaman", "primal_storm_elemental", 77942, "原始风暴元素"]
+  ],
+  "buffs": []
+}

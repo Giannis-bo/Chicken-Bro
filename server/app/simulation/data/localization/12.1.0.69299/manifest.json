@@ -47,5 +47,6 @@
     "items": 32082
   },
   "ambiguousOrUntranslatedAliases": 69108,
-  "engineRulesSha256": "9fe287fecbf71c4cea557a91dc4ff2e3b90f773ed70bbeff37cfd3be5a0a8c9c"
+  "engineRulesSha256": "9fe287fecbf71c4cea557a91dc4ff2e3b90f773ed70bbeff37cfd3be5a0a8c9c",
+  "reportRulesSha256": "ca25d8195a8ada14dd117d934b64667a4942e6ab46e54879e7a45c11a05fe150"
 }

@@ -34,6 +34,8 @@ class LocalizationCatalog:
                     raise ValueError('SIMC_CATALOG_INVALID')
         self.data = data
         self.revision = revision
+        self.sources = {}
+        self.buffs = {}
         tokens = data.get('spellTokens', {})
         if not isinstance(tokens, dict) or len(tokens) > 1000000 or not all(isinstance(key, str) and key.isdigit() and isinstance(token, str) and len(token) <= 160 for key, token in tokens.items()):
             raise ValueError('SIMC_CATALOG_INVALID')
@@ -49,6 +51,41 @@ class LocalizationCatalog:
                     raise ValueError('SIMC_CATALOG_INVALID')
             if not all(isinstance(key, str) and len(key) <= 160 and isinstance(value, str) and len(value) <= 160 and re.search('[\u3400-\u9fff]', value) for key, value in rules['legacyAliases'].items()):
                 raise ValueError('SIMC_CATALOG_INVALID')
+
+    def add_report_rules(self, path: Path, expected_digest: str):
+        """Index reviewed SimC labels without changing the game's DB2 identities."""
+        if path.stat().st_size > 65536:
+            raise ValueError('SIMC_CATALOG_INVALID')
+        raw = path.read_bytes()
+        if hashlib.sha256(raw).hexdigest() != expected_digest:
+            raise ValueError('SIMC_CATALOG_INVALID')
+        rules = json.loads(raw)
+        engine = self.data.get('engineRules')
+        if (not engine or not isinstance(rules, dict)
+                or set(rules) != {'build', 'sourceCommit', 'sources', 'buffs'}
+                or rules['build'] != self.data['build'] or rules['sourceCommit'] != engine['sourceCommit']):
+            raise ValueError('SIMC_CATALOG_INVALID')
+
+        def index(rows):
+            if not isinstance(rows, list) or len(rows) > 512:
+                raise ValueError('SIMC_CATALOG_INVALID')
+            result = {}
+            for row in rows:
+                if not isinstance(row, list) or len(row) != 4:
+                    raise ValueError('SIMC_CATALOG_INVALID')
+                actor, token, number, text = row
+                if (not isinstance(actor, str) or not re.fullmatch(r'[A-Za-z ]{1,32}', actor)
+                        or not isinstance(token, str) or not re.fullmatch(r'[a-z0-9_]{1,160}', token)
+                        or not (number is None or type(number) is int and 0 < number < 2**31)
+                        or not isinstance(text, str) or not re.fullmatch(r'[\u3400-\u9fff0-9（）·.]{1,80}', text)
+                        or (actor, token, number) in result):
+                    raise ValueError('SIMC_CATALOG_INVALID')
+                result[actor, token, number] = text
+            return result
+
+        self.sources, self.buffs = index(rules['sources']), index(rules['buffs'])
+        # Identify both inputs, including changes limited to display rules.
+        self.revision = hashlib.sha256(bytes.fromhex(self.revision + expected_digest)).hexdigest()
 
     @classmethod
     def load(cls, root: Path, build: str):
@@ -75,6 +112,8 @@ class LocalizationCatalog:
             catalog = cls(json.loads(raw), digest)
             if catalog.data['build'] != build:
                 raise ValueError('SIMC_CATALOG_INVALID')
+            if 'reportRulesSha256' in manifest:
+                catalog.add_report_rules(root / 'report-rules.json', manifest['reportRulesSha256'])
             return catalog
         except (OSError, EOFError, KeyError, TypeError, RecursionError, zlib.error) as error:
             raise ValueError('SIMC_CATALOG_INVALID') from error
@@ -100,11 +139,15 @@ def localize_report(report: dict, identity: dict | None, catalog: LocalizationCa
     runtime = re.fullmatch(r'simc:[^:\s]{1,32}:([a-f0-9]{40}):[a-f0-9]{64}', engine_revision)
     if not runtime or runtime[1] != rules.get('sourceCommit'):
         rules = {}
+    reviewed = bool(rules and engine_revision.startswith('simc:managed:') and identity)
+    actor = report.get('actor', {}).get('className')
 
     def label(row, descriptor, kind, index):
         spell_id = descriptor['spellId'] if descriptor else None
         source_id = descriptor['sourceNpcId'] if descriptor else None
         source = descriptor['sourceToken'] if descriptor else ''
+        if source and (kind != '技能' or not row['name'].startswith(source + ': ')):
+            raise ValueError('SIMC_IDENTITY_INVALID')
         token = row['name'][len(source) + 2:] if source else row['name']
         text = None; method = 'unresolved'; status = 'unresolved'
         if available:
@@ -128,6 +171,11 @@ def localize_report(report: dict, identity: dict | None, catalog: LocalizationCa
                     method = 'exact_name'; status = 'resolved' if descriptor else 'legacy'
                 elif key in aliases:
                     status = 'ambiguous'
+            if (reviewed and kind == '增益' and not text and not descriptor['itemId']
+                    and not source_id and (actor, token, spell_id) in catalog.buffs):
+                text = catalog.buffs[actor, token, spell_id]
+                method = 'engine_rule'
+                status = 'resolved'
         if not text:
             text = f'{kind}名称未匹配（编号 {spell_id}）' if spell_id else f'{kind}名称未匹配（条目 {index + 1}）'
         elif rules and spell_id and kind == '增益':
@@ -144,6 +192,10 @@ def localize_report(report: dict, identity: dict | None, catalog: LocalizationCa
         if source:
             source_name = (data.get('creatures', {}).get(str(source_id)) if source_id else
                            data.get('creatureAliases', {}).get(alias_token(source)))
+            if reviewed and not source_name:
+                source_name = catalog.sources.get((actor, source, source_id))
+                if source_name and status == 'resolved':
+                    method = 'engine_rule'
             if source_name:
                 text = f'{source_name}：{text}'
             else:

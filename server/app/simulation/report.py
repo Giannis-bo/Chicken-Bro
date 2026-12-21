@@ -108,10 +108,30 @@ def _set_compound_portions(abilities: list[dict]) -> None:
         row['portion'] = _percent(row['amount'] / total * 100) if total > 0 else None
 
 
+def _augmentation_cohorts(actor):
+    # sc_evoker.cpp changed both lists between ac0f3a3c and eed90915.
+    dbc = _object(actor.get('dbc'))
+    live = _object(dbc.get('Live'))
+    version = _text(live.get('wow_version'))
+    if (dbc.get('version_used') != 'Live' or not version
+            or str(live.get('build_level')) != version.rsplit('.', 1)[-1]):
+        return ()
+    if version in ('12.1.0.69299', '12.1.0.69814'):
+        return (
+            {'Bob FDK', 'Bob Shadow', 'Bob BDK', 'Bob Healer'},
+            {'Bob Shadow1', 'Bob Shadow2', 'Bob FDK', 'Bob BM', 'Bob Flat1', 'Bob Demo', 'Bob Healer1', 'Bob BDK'},
+        )
+    if version in ('12.1.0.69933', '12.1.5.70391', '12.1.7.71535'):
+        return (
+            {'Bob Arcane', 'Bob Demo', 'Bob BDK', 'Bob Healer'},
+            {'Bob Shadow1', 'Bob Shadow2', 'Bob Arcane', 'Bob BM', 'Bob Flat1', 'Bob Demo', 'Bob Healer1', 'Bob BDK'},
+        )
+    return ()
+
+
 def select_report_actor(players: object, expected_actor: str) -> dict:
     """Select one real character; allow only the engine's known Augmentation cohort.
 
-    Names and metadata match sc_evoker.cpp at managed f50a2121 (12.1.0).
     Never sum teammates' DPS into the requested character's metric.
     """
     if not isinstance(players, list) or not 1 <= len(players) <= 9:
@@ -123,13 +143,9 @@ def select_report_actor(players: object, expected_actor: str) -> dict:
     actor = matching[0]
     if len(players) > 1:
         allies = [p for p in players if p is not actor]
-        cohorts = (
-            {'Bob FDK', 'Bob Shadow', 'Bob BDK', 'Bob Healer'},
-            {'Bob Shadow1', 'Bob Shadow2', 'Bob FDK', 'Bob BM', 'Bob Flat1', 'Bob Demo', 'Bob Healer1', 'Bob BDK'},
-        )
         names = {_text(_object(p).get('name')) for p in allies}
         if (actor.get('specialization') != 'Augmentation Evoker'
-                or len(names) != len(allies) or names not in cohorts
+                or len(names) != len(allies) or names not in _augmentation_cohorts(actor)
                 or any(_object(p).get('specialization') != 'Unknown' or _object(p).get('race') != 'none' for p in allies)):
             raise SimulationReportError('SIMC_ACTOR_INVALID')
     return actor

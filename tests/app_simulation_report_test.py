@@ -36,6 +36,41 @@ def report_fixture():
 
 
 class SimulationReportTest(unittest.TestCase):
+    def test_current_augmentation_matches_only_the_exact_dungeon_or_raid_cohort(self):
+        for cohort in (('Bob Arcane', 'Bob Demo', 'Bob BDK', 'Bob Healer'),
+                       ('Bob Shadow1', 'Bob Shadow2', 'Bob Arcane', 'Bob BM',
+                        'Bob Flat1', 'Bob Demo', 'Bob Healer1', 'Bob BDK')):
+            payload = report_fixture()
+            owner = payload['sim']['players'][0]
+            owner['specialization'] = 'Augmentation Evoker'
+            owner['dbc']['Live'] = {'wow_version': '12.1.7.71535', 'build_level': 71535}
+            allies = [{'name': name, 'specialization': 'Unknown', 'race': 'none',
+                       'collected_data': {'dps': {'mean': 999999}}} for name in cohort]
+            payload['sim']['players'] = allies + [owner]
+            identity = {}
+            report = normalize_simc_report(json.dumps(payload), expected_actor='Stormsample', identity_sink=identity)
+            self.assertEqual(report['metric']['value'], 10000)
+            self.assertEqual(identity['abilities'][0]['token'], 'lightning_bolt')
+            for case in ('old', 'unexpected', 'mismatch', 'mixed', 'duplicate', 'extra', 'real_player'):
+                changed = json.loads(json.dumps(payload))
+                players = changed['sim']['players']
+                if case == 'old':
+                    players[-1]['dbc']['Live'] = {'wow_version': '12.1.0.69299', 'build_level': 69299}
+                if case == 'unexpected':
+                    players[-1]['dbc']['Live'] = {'wow_version': '12.2.0.99999', 'build_level': 99999}
+                if case == 'mismatch':
+                    players[-1]['dbc']['Live']['build_level'] = 69299
+                if case == 'mixed':
+                    players[cohort.index('Bob Arcane')]['name'] = 'Bob FDK'
+                if case == 'duplicate':
+                    players[0]['name'] = players[1]['name']
+                if case == 'extra':
+                    players.append(dict(players[0], name='unknown'))
+                if case == 'real_player':
+                    players[0]['specialization'] = 'Arcane Mage'
+                with self.subTest(case=case, size=len(cohort)), self.assertRaises(SimulationReportError):
+                    normalize_simc_report(json.dumps(changed), expected_actor='Stormsample')
+
     def test_augmentation_selects_owner_not_simplified_teammates_and_preserves_identity(self):
         payload = report_fixture()
         actor = payload['sim']['players'][0]
