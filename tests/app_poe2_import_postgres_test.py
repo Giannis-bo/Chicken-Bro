@@ -3,7 +3,8 @@ import unittest
 from uuid import uuid4
 from unittest.mock import Mock, patch
 from server.app.identity.domain import Principal
-from server.app.poe2.application import Poe2Error
+from server.app.poe2.application import Poe2Application, Poe2Error
+from server.app.poe2.domain import job_fingerprint
 from server.app.poe2.imports.application import ImportApplication,packet_json
 from server.app.poe2.imports.repository import PostgresImportRepository
 from server.app.poe2.imports.worker import ImportWorker
@@ -77,6 +78,36 @@ class ImportPostgresTest(unittest.TestCase):
         self.assertFalse(worker.run_once())
         self.assertNotIn('source_xml',packet_json(p))
 
+    def test_character_baseline_new_and_historical_reuse_without_charge(self):
+        x = self.create()
+        self.app.supply_source(self.a, x.id, XML, 'source')
+        self.assertTrue(ImportWorker(self.repo, FakeEngine()).run_once())
+        ready = self.app.read(self.a, x.id)
+        stored = PostgresPoe2Repository(self.connect)
+        app = Poe2Application(stored, FakeEngine())
+        build = stored.get_build(self.a.user_id, ready.build_id)
+        original = stored.get_job(self.a.user_id, ready.baseline_job_id)
+        self.assertEqual(app.build_detail(self.a, build.id)['baselineJobId'], str(original.id))
+        self.assertEqual(original.request_hash, job_fingerprint(build.id, {}, build.engine_version))
+        with self.admin() as c:
+            c.execute('UPDATE poe2.jobs SET request_hash=%s WHERE id=%s', (build.input_sha256, original.id))
+        self.assertEqual(app.job_history(self.a, build.id)['baselineJobId'], str(original.id))
+        charge = Mock()
+        reused = app.submit_job(self.a, build.id, {}, 'chat-read', reuse=True, admit=charge)
+        self.assertEqual(reused.id, original.id)
+        charge.assert_not_called()
+        self.assertIsNone(stored.reusable_job(self.b.user_id, build.id, {}, build.engine_version))
+
+        # A matching input digest alone cannot identify a historical character baseline.
+        with self.admin() as c:
+            c.execute('UPDATE poe2.jobs SET idempotency_key=%s WHERE id=%s',
+                      (f'character-import:{uuid4()}', original.id))
+        self.assertIsNone(app.baseline_job(self.a, build.id))
+        with self.admin() as c:
+            c.execute('UPDATE poe2.jobs SET idempotency_key=%s, request_hash=%s WHERE id=%s',
+                      (original.idempotency_key, '0'*64, original.id))
+        self.assertIsNone(app.baseline_job(self.a, build.id))
+
     def test_retry_budget_and_retry_key(self):
         x=self.create('wegame')
         worker=ImportWorker(self.repo,FakeEngine(),collect=Mock(side_effect=TimeoutError),map=Mock(),convert=Mock())
@@ -100,6 +131,50 @@ class ImportPostgresTest(unittest.TestCase):
         claim=self.repo.claim('w')
         with self.assertRaises(Poe2Error):self.repo.complete(x.id,'w',claim.attempt,{'status':'ready'})
         self.assertIsNone(self.app.read(self.a,x.id).build_id)
+
+    def test_expiry_while_waiting_for_import_row_fences_stage_and_finish(self):
+        import time
+        from concurrent.futures import ThreadPoolExecutor
+        x = self.create('wegame')
+        claim = self.repo.claim('same')
+        self.assertEqual(claim.id, x.id)
+        for action in (lambda: self.repo.stage(x.id, 'same', claim.attempt, 'mapping'),
+                       lambda: self.repo.complete(x.id, 'same', claim.attempt, {'status':'blocked'})):
+            with self.admin() as db:
+                db.execute("""UPDATE poe2.character_imports SET lease_expires_at=clock_timestamp()+interval '1 second'
+                              WHERE id=%s""", (x.id,))
+            with ThreadPoolExecutor(1) as pool, self.admin() as db:
+                db.execute('SELECT id FROM poe2.character_imports WHERE id=%s FOR UPDATE', (x.id,))
+                task = pool.submit(action)
+                limit = time.monotonic() + 3
+                while not db.execute("""SELECT EXISTS(SELECT 1 FROM pg_stat_activity WHERE
+                        pg_backend_pid()=ANY(pg_blocking_pids(pid)))""").fetchone()[0]:
+                    db.execute('SELECT pg_stat_clear_snapshot()')
+                    self.assertLess(time.monotonic(), limit, 'worker did not reach row lock')
+                    time.sleep(.01)
+                db.execute("""SELECT pg_sleep(greatest(0,extract(epoch FROM lease_expires_at-clock_timestamp())+.02))
+                             FROM poe2.character_imports WHERE id=%s""", (x.id,))
+                db.commit()
+                self.assertFalse(task.result(timeout=4))
+        self.assertEqual(self.app.read(self.a, x.id).status.value, 'fetching')
+
+    def test_expiry_after_validation_rolls_back_build_and_baseline(self):
+        x = self.create()
+        self.app.supply_source(self.a,x.id,XML,'source')
+        claim = self.repo.claim('w')
+        with self.admin() as db:
+            db.execute("""UPDATE poe2.character_imports SET lease_expires_at=clock_timestamp()+interval '1 second'
+                          WHERE id=%s""", (x.id,))
+        def finish_after_deadline(result):
+            with self.admin() as db:
+                db.execute("""SELECT pg_sleep(greatest(0,extract(epoch FROM lease_expires_at-clock_timestamp())+.02))
+                             FROM poe2.character_imports WHERE id=%s""", (x.id,))
+        with patch('server.app.poe2.imports.repository.validate_result', side_effect=finish_after_deadline) as hook:
+            self.assertFalse(self.repo.complete(x.id,'w',claim.attempt,{'status':'ready'},
+                                               xml=XML,result=FakeEngine().calculate(XML)))
+            hook.assert_called_once()
+        self.assertFalse(PostgresPoe2Repository(self.connect).list_builds(self.a.user_id))
+        self.assertIsNone(self.app.read(self.a, x.id).baseline_job_id)
 
     def test_atomic_rollback_after_build_insert(self):
         x=self.create();self.app.supply_source(self.a,x.id,XML,'source')

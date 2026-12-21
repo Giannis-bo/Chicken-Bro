@@ -3,6 +3,11 @@ import json
 from types import SimpleNamespace
 from uuid import UUID, uuid5, NAMESPACE_URL
 from server.app.poe2.application import Poe2Error, validate_result
+from server.app.poe2.domain import job_fingerprint
+
+class _ExpiredClaim(Exception):
+    """Force transaction rollback if the lease expires after provisional inserts."""
+
 
 ACTIVE=('queued','fetching','mapping','validating')
 
@@ -119,41 +124,59 @@ class PostgresImportRepository:
                 FROM chosen WHERE t.id=chosen.id RETURNING row_to_json(t) AS data""",(lease_owner,lease_seconds))
             return self._row(c)
 
+    @staticmethod
+    def _lock_claim(c, id, lease_owner, attempt):
+        c.execute("""SELECT id FROM poe2.character_imports WHERE id=%s AND lease_owner=%s AND attempt=%s
+                     AND status IN ('fetching','mapping','validating') FOR UPDATE""", (id, lease_owner, attempt))
+        return c.fetchone() is not None
+
     def complete(self,id,lease_owner,attempt,data,*,xml=None,result=None):
-        with self._connect() as conn,conn.cursor() as c:
-            c.execute("""SELECT row_to_json(t) AS data FROM poe2.character_imports t WHERE id=%s AND lease_owner=%s AND attempt=%s
-                AND status IN ('fetching','mapping','validating') AND lease_expires_at>now() AND expires_at>now() FOR UPDATE""",(id,lease_owner,attempt))
-            row=self._row(c)
-            if row is None:return False
-            status=data['status'];build_id=job_id=None
-            if status=='ready':
-                if xml is None or result is None:raise Poe2Error('POE2_IMPORT_READY_RESULT_REQUIRED')
-                validate_result(result)
-                import hashlib
-                if result['inputSha256']!=hashlib.sha256(xml.encode()).hexdigest():raise Poe2Error('POE2_RESULT_INPUT_MISMATCH')
-                build_id=uuid5(NAMESPACE_URL,f'poe2-import:{id}:build');job_id=uuid5(NAMESPACE_URL,f'poe2-import:{id}:baseline')
-                c.execute('''INSERT INTO poe2.builds(id,user_id,title,source_xml,game_version,league,input_sha256,engine_version,export_code,summary_json)
-                    VALUES(%s,%s,%s,%s,%s,'',%s,%s,%s,%s::jsonb)''',(build_id,row.user_id,'Imported character',xml,str(result.get('summary',{}).get('treeVersion','unknown')),result['inputSha256'],result['engineVersion'],result['exportCode'],json.dumps(result.get('summary',{}))))
-                c.execute('''INSERT INTO poe2.jobs(id,user_id,build_id,idempotency_key,request_hash,changes_json,status,result_json,attempt_count)
-                    VALUES(%s,%s,%s,%s,%s,'{}','succeeded',%s::jsonb,1)''',(job_id,row.user_id,build_id,f'character-import:{id}',result['inputSha256'],json.dumps(result)))
-            elif status not in ('blocked','needs_input','failed','queued'):raise ValueError('POE2_IMPORT_STATE_INVALID')
-            if status=='queued':
-                if row.infrastructure_failures>=2:status='failed'
-                c.execute('UPDATE poe2.character_imports SET infrastructure_failures=infrastructure_failures+1 WHERE id=%s',(id,))
-            c.execute('''UPDATE poe2.character_imports SET status=%s,stage=%s,issues=%s::jsonb,next_action=%s,
-                build_id=%s,baseline_job_id=%s,lease_owner=NULL,lease_expires_at=NULL,updated_at=now(),
-                source_xml=CASE WHEN %s='ready' THEN NULL ELSE source_xml END WHERE id=%s''',
-                (status,status,json.dumps(data.get('issues',[])),data.get('next_action'),build_id,job_id,status,id))
-            return True
+        try:
+            with self._connect() as conn, conn.cursor() as c:
+                if not self._lock_claim(c, id, lease_owner, attempt):
+                    return False
+                c.execute("""SELECT row_to_json(t) AS data FROM poe2.character_imports t WHERE id=%s
+                    AND lease_expires_at>clock_timestamp() AND expires_at>clock_timestamp()""", (id,))
+                row = self._row(c)
+                if row is None:
+                    return False
+                status=data['status'];build_id=job_id=None
+                if status=='ready':
+                    if xml is None or result is None:raise Poe2Error('POE2_IMPORT_READY_RESULT_REQUIRED')
+                    validate_result(result)
+                    import hashlib
+                    if result['inputSha256']!=hashlib.sha256(xml.encode()).hexdigest():raise Poe2Error('POE2_RESULT_INPUT_MISMATCH')
+                    build_id=uuid5(NAMESPACE_URL,f'poe2-import:{id}:build');job_id=uuid5(NAMESPACE_URL,f'poe2-import:{id}:baseline')
+                    c.execute('''INSERT INTO poe2.builds(id,user_id,title,source_xml,game_version,league,input_sha256,engine_version,export_code,summary_json)
+                        VALUES(%s,%s,%s,%s,%s,'',%s,%s,%s,%s::jsonb)''',(build_id,row.user_id,'Imported character',xml,str(result.get('summary',{}).get('treeVersion','unknown')),result['inputSha256'],result['engineVersion'],result['exportCode'],json.dumps(result.get('summary',{}))))
+                    c.execute('''INSERT INTO poe2.jobs(id,user_id,build_id,idempotency_key,request_hash,changes_json,status,result_json,attempt_count)
+                        VALUES(%s,%s,%s,%s,%s,'{}','succeeded',%s::jsonb,1)''',(job_id, row.user_id, build_id, f'character-import:{id}',
+                        job_fingerprint(build_id, {}, result['engineVersion']), json.dumps(result)))
+                elif status not in ('blocked','needs_input','failed','queued'):raise ValueError('POE2_IMPORT_STATE_INVALID')
+                if status=='queued':
+                    if row.infrastructure_failures>=2:status='failed'
+                    c.execute('UPDATE poe2.character_imports SET infrastructure_failures=infrastructure_failures+1 WHERE id=%s',(id,))
+                c.execute('''UPDATE poe2.character_imports SET status=%s,stage=%s,issues=%s::jsonb,next_action=%s,
+                    build_id=%s,baseline_job_id=%s,lease_owner=NULL,lease_expires_at=NULL,updated_at=now(),
+                    source_xml=CASE WHEN %s='ready' THEN NULL ELSE source_xml END WHERE id=%s
+                    AND lease_expires_at>clock_timestamp() AND expires_at>clock_timestamp() RETURNING id''',
+                    (status,status,json.dumps(data.get('issues',[])),data.get('next_action'),build_id,job_id,status,id))
+                if c.fetchone() is None:
+                    raise _ExpiredClaim()
+                return True
+        except _ExpiredClaim:
+            return False
 
     def stage(self,id,lease_owner,attempt,status,*,snapshot=None,preview=None):
         if status not in ('mapping','validating'):raise ValueError('POE2_IMPORT_STAGE_INVALID')
         with self._connect() as conn,conn.cursor() as c:
+            if not self._lock_claim(c, id, lease_owner, attempt):
+                return False
             c.execute("""UPDATE poe2.character_imports SET status=%s,stage=%s,updated_at=now(),
                 snapshot=COALESCE(%s::jsonb,snapshot),preview=COALESCE(%s::jsonb,preview),
                 source_relation=CASE WHEN %s THEN 'collected' ELSE source_relation END
                 WHERE id=%s AND lease_owner=%s AND attempt=%s AND status IN ('fetching','mapping','validating')
-                AND lease_expires_at>now() AND expires_at>now() RETURNING id""",
+                AND lease_expires_at>clock_timestamp() AND expires_at>clock_timestamp() RETURNING id""",
                 (status,status,json.dumps(snapshot) if snapshot is not None else None,
                  json.dumps(preview) if preview is not None else None,snapshot is not None,id,lease_owner,attempt))
             return c.fetchone() is not None

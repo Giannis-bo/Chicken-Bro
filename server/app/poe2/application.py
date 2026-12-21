@@ -177,8 +177,15 @@ class Poe2Application:
         if build and anchor is None:
             baseline = self._baseline(build)
             result['baselineJobId'] = str(baseline.id) if baseline else None
-            if baseline and all(row.id != baseline.id for row in rows[:limit]):
-                result['baseline'] = job_packet(baseline)
+            if baseline:
+                # A recalculation can finish between the history read and baseline lookup.
+                # Keep the page order and replace its earlier pending version in place.
+                for index, row in enumerate(rows[:limit]):
+                    if row.id == baseline.id:
+                        result['items'][index] = job_packet(baseline)
+                        break
+                else:
+                    result['baseline'] = job_packet(baseline)
         return result
 
     def submit_job(self, principal: Principal, build_id: UUID, changes: dict | None, idempotency_key: str,

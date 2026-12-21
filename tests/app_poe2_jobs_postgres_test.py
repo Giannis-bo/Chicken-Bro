@@ -21,10 +21,13 @@ class FakeEngine:
             raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
 
     def calculate(self, source, changes=None):
-        import hashlib
+        import base64, hashlib, zlib
+        exported = (source + '\n').encode()
         return {'stats':{'Life':100+(changes or {}).get('level',0)},'summary':{'className':'Test','treeVersion':'0_5'},
-            'inputSha256':hashlib.sha256(source.encode()).hexdigest(),'outputSha256':'b'*64,
-            'exportCode':'export','engineVersion':LEGACY_VERSION,'changes':changes or {}}
+            'inputSha256':hashlib.sha256(source.encode()).hexdigest(),'outputSha256':hashlib.sha256(exported).hexdigest(),
+            'exportCode':base64.urlsafe_b64encode(zlib.compress(exported)).decode(),
+            'engineVersion':LEGACY_VERSION,'changes':changes or {}, 'scope':'test', 'effectiveConfig':{},
+            'unsupported':[], 'skills':[], 'allocatedNodes':[]}
 
 
 class BusyEngine(FakeEngine):
@@ -74,6 +77,86 @@ class Poe2PostgresTests(unittest.TestCase):
         with self.assertRaises(Poe2Error):self.app.read_build(other,b.id)
         with self.assertRaises(Poe2Error):self.app.read_job(other,first.id)
         self.assertEqual([x.id for x in self.app.list_jobs(owner,b.id)],[first.id])
+
+    def test_valid_baseline_and_inflight_work_survive_newer_damaged_result(self):
+        from unittest.mock import Mock
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        baseline = self.app.baseline_job(owner, build.id)
+        worker = Poe2Worker(self.repo, FakeEngine())
+        charge = Mock()
+        for changes, prefix in (({}, 'base'), ({'level': 86}, 'changed')):
+            broken = self.app.submit_job(owner, build.id, changes, prefix)
+            self.assertTrue(worker.run_once())
+            with self.admin_connect() as db:
+                db.execute("""UPDATE poe2.jobs SET result_json=jsonb_set(result_json,'{stats,Life}','0')
+                    WHERE id=%s""", (broken.id,))
+            first = self.app.submit_job(owner, build.id, changes, prefix+'-1', reuse=True, admit=charge)
+            replay = self.app.submit_job(owner, build.id, changes, prefix+'-2', reuse=True, admit=charge)
+            self.assertEqual(first.id, replay.id)
+            if not changes:
+                self.assertEqual(first.id, baseline.id)
+                self.assertEqual(self.app.baseline_job(owner, build.id).id, baseline.id)
+                charge.assert_not_called()
+            else:
+                self.assertEqual(first.status.value, 'queued')
+                charge.assert_called_once()
+
+    def test_history_quarantines_bad_exports_and_shapes_but_preserves_old_exact_bytes(self):
+        from psycopg.types.json import Jsonb
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        original = self.app.baseline_job(owner, build.id)
+        other = self.app.submit_job(owner, build.id, {'level':85}, 'valid')
+        self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+        for key, invalid in (('outputSha256', None), ('outputSha256', 'a'*64), ('exportCode', 'invalid'),
+                             ('scope', ''), ('unsupported', [1]), ('effectiveConfig', []), ('allocatedNodes', {}),
+                             ('skills', None), ('changes', []), ('skillSetup', ['bad']), ('userId', 'hidden')):
+            with self.subTest(key=key), self.admin_connect() as db:
+                bad = {**original.result, key:invalid}
+                if invalid is None:
+                    del bad[key]
+                db.execute("UPDATE poe2.jobs SET result_json=%s WHERE id=%s", (Jsonb(bad), original.id))
+                db.commit()
+                page = self.app.job_history(owner, build.id)
+                self.assertIsNone(page['baselineJobId'])
+                rows = {row['id']:row for row in page['items']}
+                self.assertEqual(rows[str(other.id)]['status'], 'succeeded')
+                self.assertEqual(rows[str(original.id)]['status'], 'failed')
+                self.assertIsNone(rows[str(original.id)]['result'])
+        with self.admin_connect() as db:
+            db.execute("UPDATE poe2.jobs SET result_json=%s WHERE id=%s", (Jsonb(original.result), original.id))
+        self.assertEqual(self.app.baseline_job(owner, build.id).id, original.id)
+
+    def test_history_replaces_same_page_pending_baseline_with_its_verified_terminal_record(self):
+        from unittest.mock import patch
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        pending = self.app.submit_job(owner, build.id, {}, 'recalculate')
+        read = self.repo.job_page
+        def finish_between_queries(*args):
+            page = read(*args)
+            self.assertEqual(page[0].status.value, 'queued')
+            self.assertTrue(Poe2Worker(self.repo, FakeEngine()).run_once())
+            return page
+        with patch.object(self.repo, 'job_page', side_effect=finish_between_queries):
+            result = self.app.job_history(owner, build.id)
+        self.assertEqual(result['baselineJobId'], str(pending.id))
+        self.assertNotIn('baseline', result)
+        self.assertEqual(result['items'][0]['status'], 'succeeded')
+
+    def test_conflicting_direct_and_alias_keys_fail_closed(self):
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        first = self.app.submit_job(owner, build.id, {'level': 80}, 'original')
+        with self.admin_connect() as db:
+            db.execute("""INSERT INTO poe2.jobs(id,user_id,build_id,idempotency_key,request_hash,changes_json,status)
+                        SELECT %s,user_id,build_id,'alias',request_hash,changes_json,status FROM poe2.jobs WHERE id=%s""",
+                       (uuid4(), first.id))
+            db.execute("INSERT INTO poe2.job_replays(user_id,request_key,job_id,request_hash) VALUES(%s,'alias',%s,%s)",
+                       (owner.user_id,first.id,first.request_hash))
+        with self.assertRaisesRegex(Poe2Error, 'POE2_IDEMPOTENCY_CONFLICT'):
+            self.app.submit_job(owner, build.id, {'level': 80}, 'alias')
 
     def test_history_paginates_51_candidates_without_recomputing_or_charging(self):
         from unittest.mock import patch

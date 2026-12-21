@@ -222,7 +222,11 @@ class PostgresPoe2Repository:
 
     def _reusable_job(self, cur, user_id, build_id, changes, engine_version, *,
                       reuse_pending=False, reuse_success=True):
-        cur.execute("""SELECT id,user_id,build_id,idempotency_key,request_hash,changes_json,status,
+        # Fetch lazily so one bad result cannot mask valid history or a live claim,
+        # and a long history of matching exports need not be copied into memory.
+        with cur.connection.cursor(name='reusable_' + uuid4().hex) as rows:
+            rows.itersize = 2
+            rows.execute("""SELECT id,user_id,build_id,idempotency_key,request_hash,changes_json,status,
             result_json,public_error_code,attempt_count,lease_owner,lease_expires_at,created_at,updated_at
             FROM poe2.jobs WHERE user_id=%s AND build_id=%s AND changes_json=%s::jsonb
             AND EXISTS (SELECT 1 FROM poe2.builds b
@@ -231,19 +235,28 @@ class PostgresPoe2Repository:
                       OR b.input_sha256=poe2.jobs.result_json->>'inputSha256'))
             AND ((%s AND status='succeeded' AND result_json->>'engineVersion'=%s)
                 OR (%s AND status IN ('queued','running')))
-            ORDER BY (status='succeeded') DESC,created_at DESC,id DESC LIMIT 1""",
+            ORDER BY (status='succeeded') DESC,created_at DESC,id DESC""",
             (user_id, build_id, _json(changes), engine_version, reuse_success, engine_version, reuse_pending))
-        row = cur.fetchone()
-        if row is None:
-            return None
-        job = self._job(row)
-        if not job.matches_recorded_hash(job.request_hash, engine_version):
-            return None
-        if job.status == Poe2JobStatus.SUCCEEDED and (
-                not isinstance(job.result, Mapping) or
-                job.for_source(job.result.get('inputSha256'), engine_version).status != Poe2JobStatus.SUCCEEDED):
-            return None
-        return job
+            for row in rows:
+                job = self._job(row)
+                if not job.matches_recorded_hash(job.request_hash, engine_version):
+                    # Before the shared fingerprint, a ready character import stored the XML digest.
+                    # Require the owning import's exact baseline link as well as the build checks above.
+                    if (job.status != Poe2JobStatus.SUCCEEDED or job.changes
+                            or not isinstance(job.result, Mapping) or job.request_hash != job.result.get('inputSha256')
+                            or not job.idempotency_key.startswith('character-import:')):
+                        continue
+                    cur.execute("""SELECT 1 FROM poe2.character_imports WHERE status='ready' AND user_id=%s
+                        AND build_id=%s AND baseline_job_id=%s AND 'character-import:' || id::text = %s""",
+                        (user_id, build_id, job.id, job.idempotency_key))
+                    if cur.fetchone() is None:
+                        continue
+                if job.status == Poe2JobStatus.SUCCEEDED and (
+                        not isinstance(job.result, Mapping) or
+                        job.for_source(job.result.get('inputSha256'), engine_version).status != Poe2JobStatus.SUCCEEDED):
+                    continue
+                return job
+        return None
 
     @staticmethod
     def previous_configs(cur, build: Poe2Build, changes: Mapping):
@@ -278,6 +291,8 @@ class PostgresPoe2Repository:
                 (_json(job.changes), job.idempotency_key, job.user_id, job.idempotency_key))
             row = cur.fetchone()
             if row is not None:
+                if cur.fetchone() is not None:
+                    raise IdempotencyConflict()
                 original = self._job(row)
                 bound = _v(row, 'bound_hash', 14)
                 if (original.build_id != job.build_id or not _v(row, 'same_changes', 15)
@@ -405,7 +420,11 @@ class PostgresPoe2Repository:
     def _job(r):
         changes=_v(r,'changes_json',5); result=_v(r,'result_json',7)
         if isinstance(changes,str):changes=json.loads(changes)
-        if isinstance(result,str):result=json.loads(result)
+        if isinstance(result, str):
+            try:
+                result = json.loads(result)
+            except ValueError:
+                result = None
         return Poe2Job(UUID(str(_v(r,'id',0))),UUID(str(_v(r,'user_id',1))),UUID(str(_v(r,'build_id',2))),
             _v(r,'idempotency_key',3),_v(r,'request_hash',4),changes,Poe2JobStatus(_v(r,'status',6)),result,
             _v(r,'public_error_code',8),int(_v(r,'attempt_count',9)),_v(r,'lease_owner',10),
