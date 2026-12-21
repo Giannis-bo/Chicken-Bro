@@ -11,6 +11,23 @@ from tests.app_chickenbro_codex_adapter_test import FakeProcess, answer
 ROOT = Path(__file__).resolve().parents[1]
 
 class OfficialIntegrationTests(unittest.TestCase):
+    def test_official_worker_never_constructs_a_web_consumer_even_with_durable_chat_enabled(self):
+        from server.app.worker import main
+        from server.app.platform.config import AppSettings
+        settings = AppSettings.from_env({
+            "WOW_APP_ENV": "candidate", "WOW_WORKER_V2_SCOPE": "qq_official",
+            "WOW_DATABASE_URL": "postgresql://wow_app@localhost/chickenbro_qq_official_candidate",
+            "WOW_CHAT_DURABLE_ENABLED": "1",
+        })
+        with self.assertRaisesRegex(ValueError, "Web"):
+            main.build_worker(settings=settings, worker_id="test", lease_seconds=30)
+        with patch.object(main.AppSettings, "from_env", return_value=settings), \
+             patch.object(main, "build_worker", side_effect=AssertionError), \
+             patch("server.app.channels.qq_official.queue_health.monitor", return_value=0) as monitor:
+            for once in (True, False):
+                self.assertEqual(main.main(["--worker-id", "official"] + (["--once"] if once else [])), 0)
+                monitor.assert_called_with(settings, "official", once=once)
+
     def test_policy_and_repository_import_without_retired_package(self):
         self.assertFalse((ROOT / 'server/app/channels/qq').exists())
         policy = importlib.import_module('server.app.channels.qq_official.policy')

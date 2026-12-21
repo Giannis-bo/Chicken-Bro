@@ -1,5 +1,5 @@
 [Unit]
-Description=Chickenbro official QQ isolated Chat and game worker
+Description=Chickenbro official QQ isolated queue monitor
 After=network-online.target postgresql.service
 Wants=network-online.target
 

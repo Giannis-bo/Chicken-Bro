@@ -9,10 +9,6 @@ from threading import Event, Thread
 from server.app.platform.config import AppSettings
 from server.app.platform.postgres import PostgresConnectionFactory
 from server.app.platform.worker_heartbeat import WorkerHeartbeatWriter
-from server.app.simulation.compiler import SimcProfileCompiler
-from server.app.simulation.readiness import SimcReadinessValidator, SimcRuntimeCapabilities
-from server.app.simulation.repository import PostgresSimulationRepository
-from server.app.simulation.worker import LocalSimulationCraftPort, SimulationResultParser, SimulationWorker
 from server.app.worker.handlers import HandlerRegistry, RetryableJobError, UnknownJobHandler
 from server.app.worker.leases import JobLease, LostLeaseError, PostgresJobQueue
 from server.app.worker.monitor import WorkerLaneMonitor
@@ -178,6 +174,13 @@ class Worker:
 def build_worker(*, worker_id: str, lease_seconds: int, settings: AppSettings | None = None,
                  monitor_lanes: bool = False) -> Worker:
     settings = settings or AppSettings.from_env(os.environ)
+    if settings.worker_scope != "web":
+        raise ValueError("Web consumers require Web worker scope")
+    from server.app.simulation.compiler import SimcProfileCompiler
+    from server.app.simulation.readiness import SimcReadinessValidator, SimcRuntimeCapabilities
+    from server.app.simulation.repository import PostgresSimulationRepository
+    from server.app.simulation.worker import LocalSimulationCraftPort, SimulationResultParser, SimulationWorker
+
     connection_factory = PostgresConnectionFactory(settings).connection
     repository = PostgresSimulationRepository(connection_factory)
     queue = PostgresJobQueue(connection_factory, on_terminal_failure=repository.close_failed_queue_jobs)
@@ -199,7 +202,7 @@ def build_worker(*, worker_id: str, lease_seconds: int, settings: AppSettings | 
         worker_id=worker_id,
     )
     monitor = None
-    if monitor_lanes and settings.worker_scope == "web":
+    if monitor_lanes:
         monitor = WorkerLaneMonitor(connection_factory, heartbeat_writer, durable=settings.chat_durable_enabled)
     return Worker(
         queue=queue,
@@ -208,9 +211,9 @@ def build_worker(*, worker_id: str, lease_seconds: int, settings: AppSettings | 
         lease_seconds=lease_seconds,
         poll_seconds=settings.worker_poll_seconds,
         # A one-shot SimC command must not replace the managed web worker's multi-lane evidence.
-        service_heartbeat=heartbeat_writer.write if settings.worker_scope != "web" else None,
+        service_heartbeat=None,
         monitor=monitor,
-        reconcile=repository.reconcile_failed_jobs if settings.worker_scope == "web" else None,
+        reconcile=repository.reconcile_failed_jobs,
     )
 
 
@@ -226,6 +229,9 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         settings = AppSettings.from_env(os.environ)
+        if settings.worker_scope == "qq_official":
+            from server.app.channels.qq_official.queue_health import monitor
+            return monitor(settings, args.worker_id, once=args.once)
         worker = build_worker(worker_id=args.worker_id, lease_seconds=args.lease_seconds,
                               settings=settings, monitor_lanes=not args.once)
     except ValueError as error:

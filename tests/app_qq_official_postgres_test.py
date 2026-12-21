@@ -33,6 +33,18 @@ class OfficialPostgresTest(unittest.TestCase):
         from datetime import datetime, timezone, timedelta
         return self.repo.accept_official(event, datetime.now(timezone.utc)-timedelta(seconds=age))
 
+    def test_official_monitor_counts_work_without_claiming_any_messages(self):
+        from server.app.channels.qq_official.queue_health import pending_counts
+        event = self.event()
+        self.assertTrue(self.admit(event))
+        with self.connect() as conn:
+            conn.execute('SET ROLE wow_app')
+            before = pending_counts(conn)
+            self.assertGreaterEqual(before[0], 1)
+            self.assertEqual(pending_counts(conn), before)
+            row = conn.execute("SELECT state FROM qq_channel.inbox WHERE bot_id=%s", (self.bot,)).fetchone()
+            self.assertEqual(row, ('pending',))
+
     def test_fixed_queries_are_idempotent_and_sender_group_scoped_without_chat_runs(self):
         event=self.event();self.assertTrue(self.admit(event));self.assertFalse(self.admit(event))
         self.admit(self.event(sender='member_B'));self.admit(self.event(group='group_B'))
