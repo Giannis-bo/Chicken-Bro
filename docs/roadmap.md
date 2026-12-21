@@ -20,14 +20,13 @@
 | POE2 研究策略 | 复用已有基线与相同方案；Chat 每轮 12 次新计算、每研究 60 个方案／120 次执行，30 方案软提醒；读取、对比和复用不扣额度，Web 手动计算维持原策略 |
 | 官方炸鸡 QQBot | 在授权群 `1127827451`、`699343722` 内提供 WoW 角色／团本／大米最近三场查询、WCL 战斗摘要／打得好／菜鸡查询及无工具命令引导。明确用法直接答复，动态引导超时或线程满载时给出本地说明。[验证记录](../artifacts/verification/2026-12-21-guidance-localization/README.md) · [集成与验证](../artifacts/verification/2026-10-16-qqbot-integration/README.md)、[第二群加白与回复验收](../artifacts/verification/2026-12-21-architecture/qq-source.md) |
 | 旧版个人 QQ 退役 | NapCat／OneBot 旧版源码及云端专属服务、容器、数据库已清理，独立恢复核验通过；Web QQ 登录与官方 QQBot 保留。[退役记录](../artifacts/verification/2026-10-16-retire-legacy-qq/README.md) |
-| 运营与质量 | [魔兽／POE2 独立只读运营统计及对话用户去重](../artifacts/verification/2026-09-21-admin-games/user-cohorts/README.md)、反馈归集、Badcase 通用修复与条件发布流程 |
+| 运营与质量 | [魔兽／POE2 独立只读运营统计及对话用户去重](../artifacts/verification/2026-09-21-admin-games/user-cohorts/README.md)、反馈归集、Badcase 通用修复与条件发布流程。[9 月联合发布私有副本已对账](badcase-workflow-operations.md#保留与独立处置对账) |
 
 当前部署和恢复步骤见[维护记录](../artifacts/verification/2026-12-21-maintenance/README.md)，历次发布见[项目状态](project-state.json)，功能合同见[架构](chickenbro-simc-architecture.md)。
 
 ## 正在推进
 
 - [Badcase 持续改进](plans/2026-09-08-badcase-workflow.md)：根据实际反馈定位通用问题，完成限定验证后按授权发布。
-- [私有副本保留与到期处置](badcase-workflow-operations.md#保留与独立处置对账)：按现有登记核对到期时间、哈希、活动引用与恢复条件。
 
 ## 后续
 

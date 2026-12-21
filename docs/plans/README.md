@@ -7,7 +7,6 @@
 | 状态 | 范围 | 入口 |
 | --- | --- | --- |
 | 正在推进 | Badcase 通用修复、限定验证与条件发布 | [工作流](2026-09-08-badcase-workflow.md)、[执行说明](../badcase-workflow-operations.md) |
-| 正在推进 | 已登记私有副本的保留与到期处置 | [保留流程](../badcase-workflow-operations.md#保留与独立处置对账) |
 | 后续 | 模拟资料与机制证据补齐 | [跟进条件](2026-09-11-remaining-issues-status.md) |
 | 后续 | 复杂研究读取往返与缓存成本核对 | [配对评测](2026-09-12-agent-performance-benchmark.md) |
 
@@ -15,6 +14,7 @@
 
 | 能力 | 设计与交付记录 |
 | --- | --- |
+| 9 月联合发布的私有副本到期对账 | [清单复核](../../artifacts/verification/2026-12-21-maintenance/retention.json)、[保留流程](../badcase-workflow-operations.md#保留与独立处置对账) |
 | 部署环境维护、旧站入口和清理规则 | [验证与恢复](../../artifacts/verification/2026-12-21-maintenance/README.md) |
 | QQBot 引导时限与 SimC 中文报告 | [验证与恢复](../../artifacts/verification/2026-12-21-guidance-localization/README.md) |
 | 双游戏任务可靠性、历史读取和渠道状态 | [P1 修复](../../artifacts/verification/2026-12-21-p1-reliability/README.md)、[独立复审与部署](../../artifacts/verification/2026-12-21-architecture/README.md) |

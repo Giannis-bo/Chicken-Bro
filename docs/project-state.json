@@ -980,7 +980,10 @@
     "previousBlockingDefect": "durable_subscription_marked_policy_refusal_retryable",
     "candidateRecheck": "artifacts/verification/2026-09-11-persistent-research/candidate-recheck.json",
     "privateCopyRetention": {
-      "status": "existing_automation_connected_expiry_pending",
+      "status": "all_registered_files_already_absent",
+      "statusAtRegistration": "existing_automation_connected_expiry_pending",
+      "lastReconciliation": "artifacts/verification/2026-12-21-maintenance/retention.json",
+      "reconciliationSha256": "26decf968f8f117c3c125bc963351cb0547eca8efe16d1450d38c16b733f825c",
       "localManifest": "/Users/boyuan/.codex/badcase/chickenbro/persistent-research-20260911/retention.json",
       "remoteManifest": "/var/lib/chickenbro-joint-research-20260911/retention.json",
       "manifestSha256": "2446de8c65b7a441e2312397db81e4e08c1869ab65ff561a457877066f1e1902",
@@ -1008,7 +1011,7 @@
       "remoteInventorySha256": "f58f8100463de5e01837cc38246c82e7a0db0123281496e89afaff4d802a0aba"
     }
   },
-  "statusScope": "Authorized Web/QQ delivery complete; data evidence and external operations followups remain open.",
+  "statusScope": "Web, POE2, SimC and the two-group official QQBot are deployed. Refer to the roadmap for ongoing work.",
   "closure": {
     "asOf": "2026-09-11",
     "userClosureAuthorized": true,
@@ -1016,7 +1019,8 @@
     "scope": "status_retention_scheduling_safe_git_cleanup",
     "evidence": "artifacts/verification/2026-09-11-project-closure/README.md",
     "productRedeployment": "not_required_no_product_diff",
-    "remainingWork": "expiry_pending_simulation_facts_and_retained_local_evidence"
+    "remainingWork": "expiry_pending_simulation_facts_and_retained_local_evidence",
+    "historicalScope": "As of 2026-09-11. For the later retention check see jointRelease.privateCopyRetention.lastReconciliation."
   },
   "researchCompletion": {
     "status": "live_verified",

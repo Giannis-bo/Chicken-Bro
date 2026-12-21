@@ -595,6 +595,22 @@ test('project state records the accepted production boundary and completed local
   })
 })
 
+test('the September retention check separates already-absent files from newly removed data', () => {
+  const entry = readJson('docs/project-state.json').jointRelease.privateCopyRetention
+  const bytes = fs.readFileSync(path.join(repositoryRoot, entry.lastReconciliation))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.reconciliationSha256)
+  const receipt = JSON.parse(bytes)
+  assert.equal(receipt.manifestSha256, entry.manifestSha256)
+  assert.equal(receipt.status, entry.status)
+  assert.equal(receipt.filesRemovedByThisCheck, 0)
+  for (const scope of ['local', 'remote']) {
+    const side = receipt[scope]
+    assert.equal(side.inventorySha256, entry[scope + 'InventorySha256'])
+    assert.equal(side.absentTargets + side.emptyTargets, side.targets)
+    assert.equal(side.alreadyAbsent, side.registeredFiles)
+  }
+})
+
 test('all execution authorities and refactor evidence are explicit existing files', () => {
   const state = readJson('docs/project-state.json')
   const authorities = Object.values(state.executionAuthority)

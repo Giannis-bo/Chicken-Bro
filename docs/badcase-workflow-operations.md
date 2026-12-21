@@ -68,7 +68,7 @@ python3 scripts/badcase_workflow.py --root /绝对私有路径 release --batch B
 - 只处置完全匹配的到期文件，空目录可 rmdir。缺失仅记 already_absent；失败保留目标并报告，执行中断按逐文件结果续办。
 - 生产记录、源码、rollback metadata、恢复快照、发布 manifest 与原清单独立保留；结果脱敏读回，全部完成后幂等无操作。
 
-现存登记及恢复入口按需查[保留记录](badcase-workflow-operations-history-20260911.md#2026-09-11-联合发布私有副本保留登记)、[处置凭据](badcase-workflow-operations-history-20260911.md#联合私有副本到期处置)和[独立交付映射](badcase-workflow-operations-history-20260911.md#独立交付与旧cli状态对账)。这些记录保留精确路径和哈希，不是本次已删除的证明。
+历史登记及恢复入口按需查[保留记录](badcase-workflow-operations-history-20260911.md#2026-09-11-联合发布私有副本保留登记)、[处置凭据](badcase-workflow-operations-history-20260911.md#联合私有副本到期处置)和[独立交付映射](badcase-workflow-operations-history-20260911.md#独立交付与旧cli状态对账)。2026-12-21 [清单复核](../artifacts/verification/2026-12-21-maintenance/retention.json)确认这一批 29 份已到期副本均已不存在，登记为 `already_absent`。本次未删除文件，未变更调度。原到期时间保留，无法据此确定实际删除时间。
 
 ## 调度与检查
 

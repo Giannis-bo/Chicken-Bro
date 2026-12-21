@@ -1,0 +1,26 @@
+{
+  "recheckedAt": "2026-12-21 10:34:49 UTC",
+  "scope": "2026-09-11-joint-release-only",
+  "status": "all_registered_files_already_absent",
+  "manifestSha256": "2446de8c65b7a441e2312397db81e4e08c1869ab65ff561a457877066f1e1902",
+  "local": {
+    "inventorySha256": "92b4e38c4b10ead032385ecdc7f831d68326d9cb6d36b41fc039ec34f9d0aeeb",
+    "targets": 6,
+    "absentTargets": 3,
+    "emptyTargets": 3,
+    "registeredFiles": 10,
+    "alreadyAbsent": 10
+  },
+  "remote": {
+    "inventorySha256": "f58f8100463de5e01837cc38246c82e7a0db0123281496e89afaff4d802a0aba",
+    "targets": 7,
+    "absentTargets": 4,
+    "emptyTargets": 3,
+    "registeredFiles": 19,
+    "alreadyAbsent": 19
+  },
+  "filesRemovedByThisCheck": 0,
+  "deletedAt": "unknown",
+  "retentionExtended": false,
+  "schedulerChanged": false
+}
