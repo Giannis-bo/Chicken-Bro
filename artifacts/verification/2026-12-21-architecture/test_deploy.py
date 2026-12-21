@@ -22,6 +22,10 @@ class Safety(unittest.TestCase):
         root = patch.object(deploy, 'ROOT', self.root)
         root.start()
         self.addCleanup(root.stop)
+        # Never allow any test to reach a serving database.
+        sql = patch.object(deploy,'query',return_value='0')
+        sql.start()
+        self.addCleanup(sql.stop)
         parent = self.root / self.label
         parent.mkdir()
         data = json.dumps({'label': self.label, 'tools': deploy.inventory(deploy.TOOLS),
@@ -284,6 +288,39 @@ class Safety(unittest.TestCase):
         with patch.object(deploy, 'dropin', return_value=path), patch.object(deploy, 'stopped',return_value=True), self.assertRaises(RuntimeError):
             c.restore()
         self.assertEqual(path.read_bytes(), b'unrelated')
+
+    def test_official_heartbeat_requires_fresh_counts_ages_and_no_overdue_lane(self):
+        path = self.root/'monitor'
+        valid = {'schemaVersion':'chickenbro-worker-heartbeat-v2',
+                 'lanes':{k:{'pending':0,'oldestSeconds':0,'overdue':0}
+                          for k in ('qq_inbox','qq_outbox','qq_queries')}}
+        path.write_text(json.dumps(valid))
+        path.chmod(0o600)
+        deploy.official_backlog(path)
+        for invalid in ({}, {'pending':1,'oldestSeconds':300,'overdue':0},
+                        {'pending':1,'oldestSeconds':281,'overdue':1},
+                        {'pending':0,'oldestSeconds':-1,'overdue':0}):
+            with self.subTest(invalid=invalid), self.assertRaises(RuntimeError):
+                path.write_text(json.dumps({**valid, 'lanes':{**valid['lanes'],'qq_inbox':invalid}}))
+                deploy.official_backlog(path)
+        path.write_text(json.dumps(valid))
+        with self.assertRaises(RuntimeError):
+            deploy.official_backlog(path, since=time.time()+2)
+
+    def test_preflight_reports_stranded_simulations_without_implicitly_repairing(self):
+        c = deploy.Release(self.label, self.pin, 'production')
+        c.verify = c.material = Mock()
+        with patch.object(deploy,'query', return_value='1'), patch.object(deploy,'idle', return_value=True), \
+                patch.object(deploy,'pid',return_value=11), patch.object(recovery,'postgres') as execute:
+            with self.assertRaisesRegex(RuntimeError, 'reconcile'):
+                c.run('preflight')
+            execute.assert_not_called()
+            self.assertFalse((c.state/'preflight.json').exists())
+        with patch.object(recovery,'postgres') as execute, self.assertRaises(RuntimeError):
+            try:
+                recovery.reconcile('qqbot',self.root)
+            finally:
+                execute.assert_not_called()
 
     def test_probe_rejects_stale_or_incomplete_worker(self):
         with patch.object(acceptance, 'LoopbackTLS') as tls:

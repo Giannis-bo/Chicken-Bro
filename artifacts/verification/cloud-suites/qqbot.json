@@ -4,12 +4,12 @@
     "run",
     "test:qqbot"
   ],
-  "completedAt": "2026-12-21T05:30:13.133885+00:00",
+  "completedAt": "2026-12-21T05:47:10.950246+00:00",
   "environment": "cloud-isolated-qqbot",
   "errors": 0,
   "failures": 0,
   "files": 154,
-  "logSha256": "3abfb21e199dc8f64d239cb98f233c3e757e6b771ab3fa1a8a7ca63359da1806",
+  "logSha256": "925abea6d2501e7a789fbd81454160abc1e85bf32c4c3ecf0b624fc1985eb086",
   "modules": [
     "tests/app_qq_battle_analysis_test.py",
     "tests/app_qq_battle_commentary_test.py",
@@ -32,11 +32,11 @@
     "tests/app_qq_raid_partitions_test.py",
     "tests/app_qq_recent_queries_test.py"
   ],
-  "passed": 244,
+  "passed": 248,
   "skipped": [],
-  "sourceSha256": "d310119302960a7e2093400c8942d70207013d369ba2b3c5059ada87c57507d2",
+  "sourceSha256": "170f5e8ae84efb0f151fb5f16f5e3df2d2db808367b8452e4ec7c15272f5f2ce",
   "status": "passed",
   "suite": "qqbot",
-  "testedCommit": "61e7a8aa478a7def91bf3d64cc15913b99daf3e2",
+  "testedCommit": "edd0b53d80bbd9f618f55bd7485d5892de2bacc7",
   "version": 1
 }

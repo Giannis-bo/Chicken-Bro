@@ -107,6 +107,33 @@ def postgres(*args, data=None):
     return result.stdout
 
 
+# The old consumer cannot close jobs whose queue entry is already terminal.
+# Use the exact bounded repair from the staged runtime, never claim work here.
+RECONCILE = r"""
+import sys, psycopg
+root, database, host, port = sys.argv[1:]
+sys.path.insert(0, root)
+from server.app.simulation.repository import PostgresSimulationRepository
+with psycopg.connect(dbname=database,host=host,port=port) as connection:
+    assert connection.execute('SELECT current_database()=%s AND inet_server_addr() IS NULL',
+                              (database,)).fetchone()[0]
+    assert connection.execute("SELECT to_regnamespace('qq_channel') IS NULL").fetchone()[0]
+    connection.execute("SET LOCAL lock_timeout='5s'")
+    connection.execute("SET LOCAL statement_timeout='20s'")
+    connection.execute('SET LOCAL ROLE wow_app')
+    with connection.cursor() as cur:
+        repaired = PostgresSimulationRepository.close_failed_queue_jobs(cur, None)
+        assert 0 <= repaired <= 32
+print(repaired)
+"""
+
+
+def reconcile(target, backend):
+    require(target in ('candidate','production'), 'official DB cannot run SimC reconciliation')
+    return int(postgres(RUNTIME, '-I', '-B', '-c', RECONCILE, backend, DB[target],
+                        '/var/run/postgresql', '5432'))
+
+
 def migrate(target, backend, *, socket='/var/run/postgresql', port='5432'):
     require(target in ('candidate', 'production'), 'official DB must never receive Web migrations')
     if port == '5432':

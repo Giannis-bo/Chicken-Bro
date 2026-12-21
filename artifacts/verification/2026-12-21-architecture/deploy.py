@@ -15,7 +15,7 @@ from release_common import (PRIVATE, CLI, CLI_HASH, CODEX_HOME, REVISION, SIMC_H
                             atomic, database, digest, drain, dropin, empty, inventory, pid, process,
                             query, ready, require, service, show)
 from review_guard import fence, locks, pause, stopped
-from recover_databases import DB, migrate, recovery
+from recover_databases import DB, migrate, reconcile, recovery
 
 TOOLS = Path(__file__).resolve().parent
 OFFICIAL_PIN = '9283743591adb0c36a190c10b3986bf2dce38893bca7e39fea9f081441eb1d07'
@@ -77,6 +77,33 @@ def check_old(target):
         data = pinned(PRIVATE / 'v6/manifest.json', WEB_PIN)
         require(inventory(OLD_WEB, True) == data['runtime'], 'previous backend drift')
         require(inventory(OLD_STATIC[target]) == data[target + 'Files'], 'previous H5 drift')
+
+
+def inactive_work(db):
+    if db == DB['qqbot']:
+        return int(query(db, """SELECT count(*) FROM qq_channel.inbox i
+            JOIN qq_channel.official_queries q ON q.inbox_id=i.id
+            WHERE i.state IN ('done','failed') AND q.completed_at IS NULL"""))
+    require(db in (DB['candidate'], DB['production']), 'unexpected database')
+    return int(query(db, """SELECT count(*) FROM ops.job_queue q
+        JOIN simc.simulation_jobs j ON j.id=q.id WHERE q.domain='simc'
+        AND q.command_type='run_simulation' AND q.status='failed'
+        AND j.status IN ('queued','running')"""))
+
+
+def official_backlog(path, since=None):
+    stamp = path.stat().st_mtime
+    require(not path.is_symlink() and path.stat().st_mode & 0o077 == 0
+            and 0 <= time.time()-stamp <= 24 and (since is None or stamp >= since), 'stale official worker')
+    data = json.loads(path.read_bytes())
+    lanes = data.get('lanes')
+    require(data.get('schemaVersion') == 'chickenbro-worker-heartbeat-v2' and isinstance(lanes,dict)
+            and set(lanes) == {'qq_inbox','qq_outbox','qq_queries'}, 'missing official queue monitor')
+    for stats in lanes.values():
+        require(isinstance(stats,dict) and set(stats) == {'pending','oldestSeconds','overdue'}
+                and all(type(n) is int and n >= 0 for n in stats.values())
+                and stats['overdue'] == 0 and stats['oldestSeconds'] < 280, 'overdue or invalid QQ queue')
+    return lanes
 
 
 def idle(db):
@@ -154,7 +181,7 @@ def check_pair(target, backend, static=None, *, since=None, fresh=False):
         ready_official(since if since is not None else time.time() - 24)
         if fresh:
             path = Path('/var/lib/chickenbro/qq-official/worker-heartbeat.json')
-            require(path.stat().st_mtime >= since and time.time() - path.stat().st_mtime <= 24, 'stale official worker')
+            official_backlog(path, since)
     else:
         require(STATIC[target].resolve() == static, 'H5 pointer mismatch')
         if target == 'production':
@@ -500,7 +527,7 @@ class Release:
             self.verify(action == 'verify')
             print(self.target, action, 'verified')
             return
-        require(action in ('preflight', 'apply', 'rollback', 'check-recovery'), 'invalid action')
+        require(action in ('preflight', 'apply', 'rollback', 'check-recovery','reconcile'), 'invalid action')
         rolling = action in ('rollback','check-recovery')
         self.material(rolling)
         if rolling:
@@ -512,7 +539,18 @@ class Release:
             self.verify(False)
             require(not (self.state/'started.json').exists(), 'attempt already recorded')
             gate = self.state / 'preflight.json'
-            if action == 'preflight':
+            if action in ('preflight','reconcile'):
+                count = inactive_work(self.db)
+                print(self.target, 'unsettled terminal records', count, flush=True)
+                if action == 'reconcile':
+                    require(self.target in PORT, 'SimC repair requires a Web target')
+                    if count:
+                        fixed = reconcile(self.target, self.backend)
+                        print(self.target, 'closed simulations', fixed, 'remaining', inactive_work(self.db), flush=True)
+                    return
+                require(count == 0, 'check disabled queries' if self.target == 'qqbot'
+                        else 'reconcile terminal SimC commands before preflight')
+
                 require(idle(self.db), 'active work during preflight')
                 atomic(gate, json.dumps({'pin':self.pin,'time':time.time(),
                        'pids':[pid(u) for u in self.units]}).encode())

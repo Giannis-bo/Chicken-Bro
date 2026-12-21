@@ -12,7 +12,7 @@ from uuid import uuid4
 
 from accept_web import HOST, ORIGIN, LoopbackTLS, Web, now, safe_json, short
 from deploy import (PORT, PRIVATE, REVISION, TOOLS, WEB_PIN, Release, database, locks, old,
-                    pinned, process, ready_official, require, service, show)
+                    official_backlog, pinned, process, ready_official, require, service, show)
 
 
 class SessionMemory:
@@ -406,7 +406,7 @@ def sample(target):
     if target == 'qqbot':
         ready_official(time.time()-24, timeout=4)
         heartbeat = Path('/var/lib/chickenbro/qq-official/worker-heartbeat.json')
-        require(0 <= time.time()-heartbeat.stat().st_mtime <= 24, 'stale queue monitor')
+        official_backlog(heartbeat)
         return
     conn = LoopbackTLS(HOST, timeout=5)
     prefix = '/poe2-candidate' if target == 'candidate' else ''
