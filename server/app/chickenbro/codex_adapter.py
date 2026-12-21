@@ -681,6 +681,10 @@ class NativeCodexChatAdapter:
             errors = _answer_errors(terminal['text'], evidence)
             _diagnostic('validation', validation_codes=errors, deadline=deadline)
             if errors:
+                # Bounded tool-free callers handle invalid output locally.
+                # A Web research repair would start another model turn.
+                if self._tool_free_instructions is not None:
+                    raise CodexStreamError('CODEX_OUTPUT_INVALID')
                 diagnostic=_DIAGNOSTICS.get()
                 if diagnostic is not None and usage_recorder is not None:
                     diagnostic.usage_writer=usage_recorder

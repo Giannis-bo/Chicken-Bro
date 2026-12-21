@@ -50,6 +50,17 @@ class OfficialIntegrationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             NativeCodexChatAdapter(tool_free_instructions='')
 
+    def test_rejected_tool_free_output_never_starts_a_second_model_turn(self):
+        from server.app.chickenbro.codex_adapter import CodexStreamError
+        with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ', {'CODEX_HOME': tmp}):
+            adapter = NativeCodexChatAdapter(jobs_dir=tmp, enabled=True, tool_free_instructions='rules',
+                                             popen=lambda *a, **kw: FakeProcess(answer()))
+            with patch('server.app.chickenbro.codex_adapter._answer_errors', return_value=['untrusted']), \
+                 patch.object(adapter, '_repair_answer') as repair:
+                with self.assertRaises(CodexStreamError):
+                    list(adapter.stream(prompt='hello', timeout_seconds=12))
+                repair.assert_not_called()
+
     def test_tool_free_adapter_uses_trusted_rules_and_disables_inherited_tools(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ', {'CODEX_HOME': tmp}):
             Path(tmp,'config.toml').write_text('model="gpt-6-astra"\n[mcp_servers.untrusted]\ncommand="/bin/false"\n')

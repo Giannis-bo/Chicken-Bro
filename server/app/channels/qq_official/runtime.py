@@ -43,7 +43,7 @@ def main():
     connect = PostgresConnectionFactory(settings).connection
     repository = QueryRepository(connect, config.bot, config.allowed_groups, proactive_enabled=False)
     from .battle_narrative import BattleNarrative
-    from .guidance import DefaultGuidance
+    from .guidance import DefaultGuidance, VERSION as guidance_version
     characters = CharacterQuerySource(graphql=warcraftlogs_graphql, fetch=HttpxSourceGateway(timeout_seconds=12).fetch_json)
     battles = BattleSource(graphql=partial(warcraftlogs_graphql, locale='zhCN'))
     service = QueryService(repository, characters, battle_source=battles, battle_writer=BattleNarrative.configured(),
@@ -62,7 +62,7 @@ def main():
         temp.write_text(json.dumps({'observedAt': time.time(), 'gatewayReady': online,
                                    'allowedGroupCount': len(config.allowed_groups),
                                    'queryOnly': True,
-                                   'defaultReplyPresentation': 'bounded-model-guidance-v2',
+                                   'defaultReplyPresentation': guidance_version,
                                    'guidanceModelEnabled': True,
                                    'guidanceToolAccess': False,
                                    'queryPresentation': 'markdown_recent3_v1',

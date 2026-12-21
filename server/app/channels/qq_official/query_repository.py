@@ -4,7 +4,7 @@ from uuid import uuid4
 from psycopg.types.json import Jsonb
 from .repository import OfficialRepository
 from .query_commands import HELP, GuidanceInput, QueryInputError, parse_query
-from .guidance import GuidanceRequest, fallback_packet
+from .guidance import MODEL_SECONDS, QUERY_WORKERS, GuidanceRequest, command_hint, fallback_packet
 
 
 class QueryRepository(OfficialRepository):
@@ -53,13 +53,20 @@ class QueryRepository(OfficialRepository):
                 elif event.text == '/状态': response = self._status(cur,uid)
                 else:
                     try: request = parse_query(event.text)
-                    except GuidanceInput: request = GuidanceRequest(event.text)
+                    except GuidanceInput:
+                        response = command_hint(event.text)
+                        if response is None:
+                            request = GuidanceRequest(event.text)
                     except QueryInputError as error: response = str(error)
             if request:
                 count = cur.execute("SELECT count(*) FROM qq_channel.inbox WHERE bot_id=%s AND state IN ('pending','running')",(self.bot,)).fetchone()[0]
                 busy = cur.execute("SELECT 1 FROM qq_channel.inbox WHERE user_id=%s AND state IN ('pending','running') LIMIT 1",(uid,)).fetchone()
                 if count >= 10 or busy:
                     response = '已有查询等待或正在处理，请稍后再试；/状态 可查看自己的结果。'
+                    request = None
+                elif isinstance(request, GuidanceRequest) and count >= QUERY_WORKERS:
+                    # Do not let two long battle reads hold up a help message.
+                    response = fallback_packet('busy', request.message)['text']
                     request = None
             iid = uuid4()
             cur.execute('''INSERT INTO qq_channel.inbox
@@ -90,13 +97,14 @@ class QueryRepository(OfficialRepository):
         with self.connect() as c:
             cur = c.cursor()
             self._close_ineligible_queries(cur)
-            expired = cur.execute('''SELECT i.id,q.attempts,q.request->>'kind' FROM qq_channel.inbox i
+            expired = cur.execute('''SELECT i.id,q.attempts,q.request->>'kind',q.request->>'message' FROM qq_channel.inbox i
                 JOIN qq_channel.official_queries q ON q.inbox_id=i.id
                 WHERE i.bot_id=%s AND i.state='running' AND q.lease_expires_at<=now()
                 FOR UPDATE OF i,q SKIP LOCKED''',(self.bot,)).fetchall()
-            for iid, attempts, kind in expired:
+            for iid, attempts, kind, message in expired:
                 if kind == 'guidance':
-                    packet = fallback_packet('lease_expired')
+                    packet = fallback_packet('lease_expired', message)
+                    packet['modelCalls'] = None  # The expired worker's progress is unknown.
                     cur.execute('''UPDATE qq_channel.official_queries SET result_text=%s,result_packet=%s,
                         completed_at=now(),lease_token=NULL,lease_expires_at=NULL WHERE inbox_id=%s''',
                         (packet['text'],Jsonb(packet),iid))
@@ -109,7 +117,8 @@ class QueryRepository(OfficialRepository):
                     text = '角色查询超时，请稍后重新发送查询命令。'
                     cur.execute('UPDATE qq_channel.official_queries SET result_text=%s,completed_at=now() WHERE inbox_id=%s',(text,iid))
                     self._reply(cur,iid,'answer',text)
-            row = cur.execute('''SELECT i.id,i.user_id,q.request FROM qq_channel.inbox i
+            row = cur.execute('''SELECT i.id,i.user_id,q.request,
+                    greatest(0,extract(epoch FROM clock_timestamp()-i.received_at)) FROM qq_channel.inbox i
                 JOIN qq_channel.official_queries q ON q.inbox_id=i.id
                 JOIN qq_channel.official_messages m ON m.inbox_id=i.id
                 JOIN qq_channel.principals p ON p.user_id=i.user_id JOIN identity.users u ON u.id=i.user_id
@@ -119,7 +128,10 @@ class QueryRepository(OfficialRepository):
             if not row: return None
             token = uuid4()
             cur.execute("UPDATE qq_channel.inbox SET state='running' WHERE id=%s",(row[0],))
-            cur.execute("UPDATE qq_channel.official_queries SET attempts=attempts+1,lease_token=%s,lease_expires_at=now()+interval '150 seconds' WHERE inbox_id=%s",(token,row[0]))
+            lease_seconds = MODEL_SECONDS + 5 if row[2].get('kind') == 'guidance' else 150
+            cur.execute("""UPDATE qq_channel.official_queries SET attempts=attempts+1,lease_token=%s,
+                        lease_expires_at=now()+%s*interval '1 second' WHERE inbox_id=%s""",
+                        (token, lease_seconds, row[0]))
             context=None
             if row[2].get('kind') in ('battle_good','battle_review') and not row[2].get('url'):
                 previous=cur.execute('''SELECT q.result_packet,q.completed_at FROM qq_channel.official_queries q
@@ -146,7 +158,8 @@ class QueryRepository(OfficialRepository):
                         ORDER BY q.completed_at DESC,i.id DESC LIMIT 1''',
                         (row[0],previous[1],context.get('reportCode'),str(context.get('fightId')))).fetchone()
                     if recovered:context=recovered[0]
-            return {'id':row[0],'user_id':row[1],'request':row[2],'lease_token':token,'battle_context':context}
+            return {'id':row[0],'user_id':row[1],'request':row[2],'lease_token':token,'battle_context':context,
+                    'queued_seconds':float(row[3])}
 
     def finish_query(self, job, text, *, failed=False, packet=None):
         # The previous reader interprets selection as a battle and partial as

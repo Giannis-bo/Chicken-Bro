@@ -1,7 +1,11 @@
 """Bounded network reads leave the QQ websocket thread free for heartbeats."""
 from concurrent.futures import ThreadPoolExecutor
+import logging
 import time
+from .guidance import QUERY_WORKERS, REPLY_SECONDS, fallback_packet
 from .query_commands import QueryRequest, format_result
+
+LOG = logging.getLogger(__name__)
 
 
 class QueryService:
@@ -10,12 +14,34 @@ class QueryService:
         self.battle_source = battle_source
         self.battle_writer = battle_writer
         self.guidance_writer = guidance_writer
-        self.pool = ThreadPoolExecutor(max_workers=2,thread_name_prefix='qq-character-query')
+        self.pool = ThreadPoolExecutor(max_workers=QUERY_WORKERS, thread_name_prefix='qq-character-query')
         self.active = {}
+        self._clock = time.monotonic
+
+    @staticmethod
+    def _late(packet):
+        status = 'ready' if packet.get('status') == 'ready' else 'fallback'
+        seconds = packet.get('seconds')
+        elapsed = seconds if type(seconds) in (int, float) else -1
+        LOG.info('official_qq_guidance_late outcome=%s model_seconds=%.2f', status, elapsed)
 
     def advance(self):
         for future, job in list(self.active.items()):
-            if not future.done(): continue
+            if (job is not None and 'reply_by' in job and not future.done()
+                    and self._clock() >= job['reply_by']):
+                # Retain the bounded worker slot until its one invocation ends.
+                # Never publish the late result or keep a second delivery lease.
+                packet = fallback_packet('reply_deadline', job['request']['message'])
+                packet.update(modelCalls=None, seconds=REPLY_SECONDS)
+                self.repository.finish_query(job, packet['text'], packet=packet)
+                self.active[future] = job = None
+            if not future.done():
+                continue
+            if job is None:
+                if future.cancelled() or future.exception() is not None:
+                    LOG.info('official_qq_guidance_late outcome=error')
+                del self.active[future]
+                continue
             packet = None
             try:
                 packet = future.result()
@@ -32,22 +58,40 @@ class QueryService:
                     failed = packet['status'] == 'unavailable'
             except Exception:
                 if job['request']['kind'] == 'guidance':
-                    from .guidance import fallback_packet
-                    packet = fallback_packet(); text = packet['text']; failed = False
+                    packet = fallback_packet('unavailable', job['request']['message'])
+                    text = packet['text']; failed = False
                 else:
                     text = '数据查询失败，请稍后重新发送查询命令。'; failed=True; packet=None
             self.repository.finish_query(job,text,failed=failed,packet=packet)
             del self.active[future]
-        while len(self.active) < 2:
+        while len(self.active) < QUERY_WORKERS:
             job = self.repository.claim_query()
             if not job: break
+            if job['request']['kind'] == 'guidance':
+                remaining = REPLY_SECONDS - job.get('queued_seconds', 0)
+                if remaining <= 0:
+                    packet = fallback_packet('queue_deadline', job['request']['message'])
+                    self.repository.finish_query(job, packet['text'], packet=packet)
+                    continue
+                job['reply_by'] = self._clock() + remaining
             future = self.pool.submit(self._query,job)
             self.active[future] = job
 
     def _query(self,job):
         if job['request']['kind'] == 'guidance':
-            from .guidance import fallback_packet
-            return self.guidance_writer.reply(job['request']['message']) if self.guidance_writer is not None else fallback_packet()
+            message = job['request']['message']
+            if self.guidance_writer is None:
+                return fallback_packet('unavailable', message)
+            if self._clock() >= job['reply_by']:
+                return fallback_packet('queue_deadline', message)
+            result = self.guidance_writer.reply(message)
+            # If the gateway was between polls, use actual completion time.
+            if self._clock() < job['reply_by']:
+                return result
+            self._late(result)
+            packet = fallback_packet('reply_deadline', message)
+            packet.update(modelCalls=result.get('modelCalls'), seconds=REPLY_SECONDS)
+            return packet
         if job['request']['kind'].startswith('battle_'):
             from .battle_commands import BattleRequest
             from .battle_source import BattleSource
