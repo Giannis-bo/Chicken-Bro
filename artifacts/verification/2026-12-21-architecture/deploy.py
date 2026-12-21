@@ -8,7 +8,8 @@ import time
 
 from activate_web import APP, WEB, point, wait_for_role
 from activate_candidate import WEB as CANDIDATE_WEB
-from stage_official import (NEXT as OLD_QQ, UNITS as QQ_UNITS, CHANNEL, check_channel,
+from stage_official import (NEXT as OLD_QQ, UNITS as QQ_UNITS, CHANNEL, CHANNEL_SHA,
+                            HEALTH as QQ_HEALTH, check_channel,
                             ready_official)
 from stage_review import environment
 from release_common import (PRIVATE, CLI, CLI_HASH, CODEX_HOME, REVISION, SIMC_HASH, HTTP,
@@ -52,7 +53,7 @@ def config(target):
     # This record contains private fingerprints only and stays beneath ROOT.
     files = [CODEX_HOME / (PROFILES[target] + '.config.toml')]
     if target == 'qqbot':
-        files.append(CHANNEL)
+        files.extend([CHANNEL, CHANNEL.with_name('credentials.json')])
     else:
         files.extend([Path('/opt/wow-simc') / ('current' if target == 'production' else 'candidate-20261218') / 'simc',
                       Path('/opt/chickenbro-poe2-runtime/3d6df1a6/root/usr/bin/luajit-new'),
@@ -156,7 +157,7 @@ def handoff_safe(db):
     return query(db, 'SELECT count(*) FROM (' + ' UNION ALL '.join(blocked) + ') blocked') == '0'
 
 
-def check_pair(target, backend, static=None, *, since=None, fresh=False):
+def check_pair(target, backend, static=None, *, since=None, fresh=False, official_ready=ready_official):
     profile = PROFILES[target]
     roles = (b'server.app.channels.qq_official.runtime' if target == 'qqbot' else b'server.app.main:app',
              b'server.app.worker.main')
@@ -178,7 +179,7 @@ def check_pair(target, backend, static=None, *, since=None, fresh=False):
             binary = Path(env.get('WOW_SIMC_BIN') or '/opt/wow-simc/current/simc')
             require(digest(binary) == SIMC_HASH, 'SimC binary drift')
     if target == 'qqbot':
-        ready_official(since if since is not None else time.time() - 24)
+        official_ready(since if since is not None else time.time() - 24)
         if fresh:
             path = Path('/var/lib/chickenbro/qq-official/worker-heartbeat.json')
             official_backlog(path, since)
@@ -362,6 +363,12 @@ class Release:
         require(backend in self.allowed_previous(), 'unknown override destination')
         return prior.replace(str(self.initial), str(backend)).encode()
 
+    def validate_channel(self):
+        check_channel()
+
+    def wait_channel(self, since):
+        ready_official(since)
+
     def check_bindings(self):
         require(self.record['bindings'][self.target] == config(self.target), 'runtime binding drift')
         require(show('chickenbro-simc-runtime-update','ActiveState') == 'inactive', 'updater active')
@@ -405,7 +412,7 @@ class Release:
             require(backup['verified'] and digest(self.root/'recovery'/(self.target+'.dump')) == backup['sha256'],
                     'unverified recovery')
         if self.target == 'qqbot':
-            check_channel()
+            self.validate_channel()
 
     def verify(self, new):
         self.check_paths(new)
@@ -416,7 +423,7 @@ class Release:
                     'active identity changed since cutover')
         check_pair(self.target, self.backend if new else self.previous,
                    self.static if new else OLD_STATIC.get(self.target),
-                   since=mark['since'] if new else None, fresh=new)
+                   since=mark['since'] if new else None, fresh=new, official_ready=self.wait_channel)
 
     def start(self, new):
         def validate():
@@ -426,7 +433,7 @@ class Release:
             if self.target == 'production':
                 require(APP.resolve() == (self.backend if new else self.previous), 'unexpected backend before start')
             if self.target == 'qqbot':
-                check_channel()
+                self.validate_channel()
         validate()
         if self.target != 'production':
             service('daemon-reload')
@@ -436,7 +443,7 @@ class Release:
         if self.target in PORT:
             ready(PORT[self.target], partial=self.target == 'candidate')
         else:
-            ready_official(started)
+            self.wait_channel(started)
         return started
 
     def check_recoverable(self):
@@ -463,16 +470,16 @@ class Release:
         # queues, so never wait for a late arrival with the gateway stopped.
         def resume():
             self.check_paths(False)
-            check_channel()
+            self.validate_channel()
             started = time.time()
             service('start', *self.units)
-            ready_official(started)
+            self.wait_channel(started)
             self.verify(False)
 
         for _ in range(3):
             drain(self.db, idle, timeout=300)
             self.check_paths(False)
-            check_channel()
+            self.validate_channel()
             try:
                 service('stop', self.units[0])
                 if idle(self.db):
@@ -622,6 +629,52 @@ class Release:
         require(other == peers(), 'unrelated service changed')
 
 
+class RemainingGroupRecovery(Release):
+    """Operator-only rollback if a provider removal interrupted a two-group cutover."""
+    def run(self, action):
+        require(self.target == 'qqbot' and self.previous == OLD_QQ and
+                action in ('check-recovery', 'rollback', 'previous'), 'only prior official release may recover')
+        super().run(action)
+
+    def validate_channel(self):
+        # The original bindings and credentials are still pinned. Never change a
+        # revocation, re-enable a principal, or pass an identifier on the CLI.
+        bindings = pinned(CHANNEL, CHANNEL_SHA)['approvedGroupBindings']
+        require(set(bindings) == {'1127827451','699343722'}, 'unknown original groups')
+        row = query(self.db, """SELECT json_build_array(r.group_id,min(p.group_id))
+            FROM qq_channel.official_group_revocations r JOIN qq_channel.principals p
+              ON p.bot_id=r.bot_id AND p.enabled AND p.group_id<>r.group_id
+            WHERE (SELECT count(*) FROM qq_channel.official_group_revocations)=1
+              AND NOT EXISTS (SELECT 1 FROM qq_channel.principals x WHERE x.enabled
+                    AND (x.bot_id<>r.bot_id OR x.group_id=r.group_id))
+              AND NOT EXISTS (SELECT 1 FROM qq_channel.inbox i
+                    LEFT JOIN qq_channel.outbox o ON o.inbox_id=i.id
+                    LEFT JOIN qq_channel.official_queries q ON q.inbox_id=i.id
+                    WHERE i.group_id=r.group_id AND (i.state IN ('pending','running')
+                       OR o.state IN ('pending','sending') OR (q.inbox_id IS NOT NULL AND q.completed_at IS NULL)))
+            GROUP BY r.bot_id,r.group_id HAVING count(DISTINCT p.group_id)=1""")
+        pair = json.loads(row or 'null')
+        require(isinstance(pair, list) and len(pair) == 2 and len(set(pair)) == 2 and
+                set(pair) == set(bindings.values()), 'revoked group not isolated or remaining scope unknown')
+
+    def wait_channel(self, since):
+        # The old heartbeat counts configured bindings, not effective access.
+        self.validate_channel()
+        end = time.monotonic() + 80
+        while time.monotonic() < end:
+            info = json.loads(QQ_HEALTH.read_bytes())
+            if (info.get('gatewayReady') is True and info['observedAt'] > since and
+                    0 <= time.time()-info['observedAt'] < 25 and info['runtimeRevision'] == REVISION):
+                require(info['allowedGroupCount'] == 2 and info['queryOnly'] is True and
+                        info['guidanceModelEnabled'] is True and info['guidanceToolAccess'] is False,
+                        'previous official policy mismatch')
+                self.validate_channel()
+                print('qqbot previous policy verified, one effective group, revocation retained')
+                return
+            time.sleep(2)
+        raise RuntimeError('previous gateway not ready after group removal')
+
+
 def main(action, *args):
     require(os.geteuid() == 0 and __debug__, 'root with Python assertions required')
     os.umask(0o077)
@@ -631,6 +684,8 @@ def main(action, *args):
         elif action == 'prepare':
             source, pin, *attempt = args
             prepare(Path(source), pin, *attempt)
+        elif action.endswith('-remaining'):
+            RemainingGroupRecovery(*args).run(action.removesuffix('-remaining'))
         else:
             Release(*args).run(action)
 

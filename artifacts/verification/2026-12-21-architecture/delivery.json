@@ -269,7 +269,7 @@
     "server/app/channels/qq_official/battle_profile.py": "e180abaf20490151c08b2803d26d24f6e3523ce786bfd6d9052d6948561b7117",
     "server/app/channels/qq_official/battle_report.py": "5b14bdfaa698e5848cc710338fce1c0cb53418e41f43aa92dc2002fe5c9395eb",
     "server/app/channels/qq_official/battle_source.py": "66161568250c919a788b6177736d2370b3df203dcf7f26c629132d7649370f2b",
-    "server/app/channels/qq_official/character_source.py": "704792f0a7b9fc01319289e0dddc1b93465165d85e0553e746ced076eb338da9",
+    "server/app/channels/qq_official/character_source.py": "047b40d831e0f3965469d1c18e6e0c0492063dd4d2061dd3626a345845aed89f",
     "server/app/channels/qq_official/client.py": "53cf43f13ffe8d677a637ccb2ac217aacae72a49dfbd15026d670b16f3ce4b83",
     "server/app/channels/qq_official/deployment.py": "54e959d4e84e034eff21abe127e93298d4a5e5e13147e640d8dec11c6b2bf36b",
     "server/app/channels/qq_official/gateway.py": "c121dc82958f6af814e15606c8dd007eca5d29c7ba8467b52a678f180c03dc3b",
@@ -278,7 +278,7 @@
     "server/app/channels/qq_official/policy.py": "4a1fb03448cefc5fdf711ea574fa2f7dafdf7d1ec41fa6173d118ed42e110562",
     "server/app/channels/qq_official/query_commands.py": "a7ed4e557db3ee931f67d4162f50d1badd53660e5fa2669e05cb5c0f7f9dca41",
     "server/app/channels/qq_official/query_labels.py": "198c00adb376d422d14aeef5c773a8146f0a71e4894317e9e87d84b7f747c3c9",
-    "server/app/channels/qq_official/query_repository.py": "0d72f2d15fae9933bc8e29f09b1aa621754343a3adbda0496c1caf11c9b68f39",
+    "server/app/channels/qq_official/query_repository.py": "9f73a516b4cf92e140763355532da691dfe338d0996d2a608ded43e3adf75501",
     "server/app/channels/qq_official/query_service.py": "1a70dd0a256f6716c5e1bf489225211bea06f534ec175b4d50c149f701fa37de",
     "server/app/channels/qq_official/query_status.py": "1f5a2311a0db2d7ec700d95ae56eb04a8eccc8c5b63d01e83bb027704e8c3b88",
     "server/app/channels/qq_official/queue_health.py": "378bfeea0c78de842cd40924aeeaf46fb7ba85da1e4a11eaee416559f4c8c3ab",
@@ -318,7 +318,7 @@
     "server/qq-official/requirements.txt": "06cc8843caba375f54bed43345d7734a3c6c29a4399b1e7dc97d50a649047e00",
     "server/requirements.txt": "a60b20d029ada131b4a3c4a04189b8c8ee63316ea700134684f12de14d2f45d5"
   },
-  "sourceCommit": "251a71a6f89560a3b2718521783d8ab8ca841388",
+  "sourceCommit": "5311e7584ddf991928ed0fb9c6cfa82ac7cc0cbc",
   "web": {
     "packages/domain/src/poe2-terms.1_0.zh-CN.json": "f79a880c2c61f5b9cad772a249fb7c3970e4d7a288f4c8b73aca2d2279e2739a",
     "packages/domain/src/poe2-terms.zh-CN.json": "293fdcde975156b80ef9dec9ec0b68e7121fa18e96e6cd2c45e70ecdd7ba5fbc",

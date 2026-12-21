@@ -206,6 +206,54 @@ class Safety(unittest.TestCase):
         self.assertEqual(self.official_race([False]*3),
                          ['drain', ('stop', gateway), ('start', gateway, monitor)]*3)
 
+    def test_revocation_recovery_has_no_forward_or_web_path(self):
+        with patch.object(deploy.Release,'run') as run:
+            for target, action in (('candidate','rollback'), ('production','previous'),
+                                   ('qqbot','apply'), ('qqbot','preflight'), ('qqbot','verify')):
+                with self.assertRaises(RuntimeError):
+                    deploy.RemainingGroupRecovery(self.label,self.pin,target).run(action)
+            run.assert_not_called()
+            for action in ('check-recovery','rollback','previous'):
+                deploy.RemainingGroupRecovery(self.label,self.pin,'qqbot').run(action)
+                run.assert_called_with(action)
+
+    def test_only_one_disabled_group_and_one_matching_survivor_allow_recovery(self):
+        channel = self.root / 'bindings'
+        channel.write_text(json.dumps({'approvedGroupBindings':{'1127827451':'g1','699343722':'g2'},
+                                       'enabled':True,'allowedGroupOpenIds':['g1','g2']}))
+        c = deploy.RemainingGroupRecovery(self.label,self.pin,'qqbot')
+        with patch.object(deploy, 'CHANNEL', channel), patch.object(deploy, 'CHANNEL_SHA',deploy.digest(channel)), \
+                patch.object(deploy,'query') as query:
+            query.return_value = json.dumps(['g1','g2'])
+            c.validate_channel()
+            self.assertIn('official_group_revocations',query.call_args.args[1])
+            for invalid in (None,[],['g1','g1'],['g1','unknown'],['g1',None]):
+                query.return_value = json.dumps(invalid)
+                with self.assertRaises(RuntimeError):
+                    c.validate_channel()
+            query.return_value = json.dumps(['g2','g1'])
+            channel.write_text('{}')
+            with self.assertRaises(RuntimeError):
+                c.validate_channel()
+
+    def test_remaining_group_rechecks_policy_and_revocation_after_gateway_ready(self):
+        c = deploy.RemainingGroupRecovery(self.label, self.pin, 'qqbot')
+        health = self.root / 'gateway.json'
+        data = {'gatewayReady':True,'observedAt':time.time(),'runtimeRevision':deploy.REVISION,
+                'allowedGroupCount':2,'queryOnly':True,'guidanceModelEnabled':True,'guidanceToolAccess':False}
+        c.validate_channel = Mock()
+        with patch.object(deploy,'QQ_HEALTH',health):
+            health.write_text(json.dumps(data))
+            c.wait_channel(time.time()-5)
+            self.assertEqual(c.validate_channel.call_count, 2)
+            c.validate_channel.side_effect = [None, RuntimeError('revoked during restart')]
+            with self.assertRaisesRegex(RuntimeError,'revoked during restart'):
+                c.wait_channel(time.time()-5)
+            c.validate_channel.side_effect = None
+            health.write_text(json.dumps({**data,'guidanceToolAccess':True}))
+            with self.assertRaisesRegex(RuntimeError,'policy mismatch'):
+                c.wait_channel(time.time()-5)
+
     def test_qq_cannot_be_a_migration_target(self):
         with patch.object(recovery, 'postgres') as execute:
             for db, socket in [('qqbot','/var/run/postgresql'), ('candidate','/tmp')]:
