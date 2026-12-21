@@ -106,6 +106,44 @@ class SimcRecoveryPostgresTest(unittest.TestCase):
         self.assertEqual(self.state(), ("failed", "failed", "SIMC_PERSISTENCE_FAILED", 0, 0))
         self.assertFalse(self.worker.run_once())
 
+    def test_history_uses_one_snapshot_and_bounded_queries_even_without_legacy_commands(self):
+        import psycopg
+        from server.app.identity.domain import Principal
+        from server.app.simulation.application import SimulationApplication, SimulationApplicationError
+        statements, connections = [], []
+        class Meter(psycopg.Cursor):
+            def execute(self, sql, *args, **kwargs):
+                statements.append(sql)
+                return super().execute(sql, *args, **kwargs)
+        def connect():
+            connections.append(1)
+            return psycopg.connect(self.dsn, options='-c role=wow_app', cursor_factory=Meter)
+        app = SimulationApplication(repository=PostgresSimulationRepository(connect), compiler=None,
+            source_router=None, readiness_validator=None, runtime_capabilities=None)
+        owner = Principal(self.job.user_id, 'web_cookie')
+        self.assertTrue(self.worker.run_once())
+        with self.admin() as db:
+            db.execute("""INSERT INTO simc.simulation_jobs (id,user_id,snapshot_id,scenario_hash,compiler_revision,
+                    runtime_revision,idempotency_key,status,created_at,updated_at)
+                SELECT gen_random_uuid(),user_id,snapshot_id,scenario_hash,compiler_revision,
+                    runtime_revision,'legacy-'||g,'failed',created_at,updated_at-interval '1 day'
+                FROM simc.simulation_jobs CROSS JOIN generate_series(1,51) g WHERE id=%s""", (self.job.id,))
+        page = app.list_jobs(owner, limit=50)
+        self.assertEqual(len(connections), 1)
+        self.assertLessEqual(len(statements), 4)
+        self.assertEqual(page.items[0].job.id, self.job.id)
+        self.assertEqual(page.items[0].result.primary_metric_value, 12345)
+        self.assertEqual(page.items[0].scenario['desiredTargets'], 1)
+        self.assertTrue(all(item.scenario is None for item in page.items[1:]))
+        tail = app.list_jobs(owner, page.next_cursor, limit=50)
+        self.assertEqual(len({row.job.id for row in (*page.items, *tail.items)}), 52)
+        self.assertIsNone(tail.next_cursor)
+        self.assertFalse(app.list_jobs(Principal(uuid4(), 'web_cookie'), page.next_cursor).items)
+        with self.admin() as db:
+            db.execute("UPDATE ops.job_queue SET payload_json='{}'::jsonb WHERE id=%s", (self.job.id,))
+        with self.assertRaisesRegex(SimulationApplicationError, 'SIMC_SCENARIO_INVALID'):
+            app.list_jobs(owner)
+
     def test_old_failed_queue_is_reconciled_once_without_reexecuting(self):
         claim = self.claim()
         self.repo.begin_job_attempt(self.job.id, worker_id="same-worker", attempt_number=claim.attempt,

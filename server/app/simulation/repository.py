@@ -18,6 +18,21 @@ from server.app.simulation.domain import (
 from server.app.worker.leases import LostLeaseError, enqueue_job, require_current_lease
 
 
+# Stable column order for the existing row decoders. Distinct aliases also
+# support mapping cursors, where an unqualified second "id" would overwrite one.
+_HISTORY_COLUMNS = (
+    ("j", "id user_id snapshot_id scenario_hash compiler_revision runtime_revision idempotency_key "
+          "status public_error_code created_at updated_at"),
+    ("r", "id job_id user_id profile_sha256 result_json primary_metric_name primary_metric_value "
+          "compiler_revision runtime_revision provenance_json created_at"),
+    ("s", "id user_id provider source_url source_key revision readiness snapshot_json provenance_json "
+          "raw_sha256 fetched_at"),
+)
+_HISTORY_PROJECTION = ", ".join(
+    f"{alias}.{field} AS {alias}_{field}" for alias, fields in _HISTORY_COLUMNS for field in fields.split()
+)
+
+
 def _row_value(row: Any, key: str, index: int) -> Any:
     if isinstance(row, Mapping):
         return row[key]
@@ -267,6 +282,40 @@ class PostgresSimulationRepository:
                     )
                 rows = cursor.fetchall()
         return [self._job_from_row(row) for row in rows]
+
+    def list_job_records(
+        self, user_id: UUID, boundary: tuple[datetime, UUID] | None, limit: int,
+    ) -> Sequence[tuple[SimulationJob, SimulationResult | None, SourceSnapshot | None, object]]:
+        """Read the page and all evidence at one PostgreSQL statement snapshot."""
+        seek = "AND (updated_at, id) < (%s, %s)" if boundary else ""
+        with self._connection_factory() as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(f"""
+                    WITH page AS MATERIALIZED (
+                        SELECT * FROM simc.simulation_jobs
+                        WHERE user_id = %s {seek}
+                        ORDER BY updated_at DESC, id DESC LIMIT %s
+                    )
+                    SELECT {_HISTORY_PROJECTION}, q.payload_json
+                    FROM page j
+                    LEFT JOIN simc.simulation_results r ON r.job_id = j.id AND r.user_id = j.user_id
+                    LEFT JOIN simc.source_snapshots s ON s.id = j.snapshot_id AND s.user_id = j.user_id
+                    LEFT JOIN ops.job_queue q ON q.id = j.id AND q.aggregate_id = j.id
+                        AND q.domain = 'simc' AND q.command_type = 'run_simulation'
+                    ORDER BY j.updated_at DESC, j.id DESC
+                """, (user_id, *(boundary or ()), limit))
+                rows = cursor.fetchall()
+        records = []
+        for row in rows:
+            values = tuple(row.values()) if isinstance(row, Mapping) else row
+            payload = values[-1]
+            records.append((
+                self._job_from_row(values[:11]),
+                self._result_from_row(values[11:22]) if values[11] is not None else None,
+                self._snapshot_from_row(values[22:33]) if values[22] is not None else None,
+                json.loads(payload) if isinstance(payload, str) else payload,
+            ))
+        return records
 
     def get_job_payload(self, user_id: UUID, job_id: UUID) -> object:
         """Read the persisted command only through its owner-scoped SimC job."""

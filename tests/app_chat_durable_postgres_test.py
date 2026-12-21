@@ -74,6 +74,53 @@ class DurableChatPostgresTest(unittest.TestCase):
         with self.connect() as conn:
             self.assertEqual(conn.execute('SELECT stage FROM chat.executions WHERE run_id=%s', (run_id,)).fetchone(), ('succeeded',))
 
+    def test_draft_batches_preserve_first_text_offsets_replay_and_parallel_readers(self):
+        from unittest.mock import patch
+        from server.app.chickenbro.worker import ChatWorker
+        from server.app.chickenbro.durable import PostgresChatExecutions
+        run_id = self.admit()
+        fragments = ['你好🙂'] + [f'{index:03}中文🙂' for index in range(100)]
+        events = [{'type': 'delta', 'text': text} for text in fragments] + [{'type':'completed'}]
+        worker = ChatWorker(self.connect, FakeCodex(events))
+        with patch.object(worker.executions, 'append_draft', wraps=worker.executions.append_draft) as writes:
+            self.assertTrue(worker.run_once())
+            self.assertEqual(writes.call_args_list[0].args[-1], fragments[0])
+            self.assertLess(writes.call_count, 12)
+        executions = PostgresChatExecutions(self.connect)
+        full = ''.join(fragments)
+        for offset in (0, 3, 24, len(full)):
+            sample = executions.snapshot(self.owner, run_id, draft_offset=offset, progress_offset=0)
+            self.assertEqual(sample['draft'], full[offset:])
+            self.assertEqual(sample['answer'], full)
+        with self.assertRaises(RuntimeError):
+            executions.snapshot(uuid4(), run_id, draft_offset=1)
+        with self.assertRaises(ValueError):
+            executions.snapshot(self.owner, run_id, draft_offset=-1)
+
+    def test_two_live_subscriptions_see_unicode_deltas_and_one_can_reconnect(self):
+        from server.app.chickenbro.durable import PostgresChatExecutions, DurableSubscription
+        from server.app.chickenbro.stream import ChatEvent
+        run = self.admit()
+        executions = PostgresChatExecutions(self.connect)
+        claim = executions.claim()
+        first = ChatEvent('started', 'request', str(self.conversation.id), 1, run_id=str(run))
+        def subscription():
+            result = DurableSubscription(first, executions, self.owner)
+            self.assertEqual(next(result), first)
+            return result
+        a, b = subscription(), subscription()
+        executions.append_draft(run, claim['lease_token'], '火🙂')
+        self.assertEqual((next(a).text, next(b).text), ('火🙂', '火🙂'))
+        a.close()
+        self.repository.append_public_progress(self.owner, run, '步骤一')
+        executions.append_draft(run, claim['lease_token'], '焰')
+        self.assertEqual((next(b).text, next(b).text), ('步骤一', '焰'))
+        again = subscription()
+        self.assertEqual((next(again).text, next(again).text), ('步骤一', '火🙂焰'))
+        self.repository.append_public_progress(self.owner, run, '完成')
+        self.assertEqual((next(b).text, next(again).text), ('完成', '完成'))
+        b.close(); again.close()
+
     def test_image_admission_reaches_independent_worker_and_replays_once(self):
         from server.app.chickenbro.images import NormalizedImage
         from server.app.chickenbro.worker import ChatWorker

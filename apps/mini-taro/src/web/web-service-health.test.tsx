@@ -48,6 +48,11 @@ describe('Web service health', () => {
     await render()
     expect(container.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe(label)
   })
+  it('never displays green for an expired sample', async () => {
+    request.mockResolvedValue({ payload: { status: 'ready', stale: true }, fromFallback: false })
+    await render()
+    expect(container.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('状态已过期')
+  })
   it('shows a pending state and cleans up polling after unmount', async () => {
     request.mockReturnValue(new Promise(() => undefined))
     await render()

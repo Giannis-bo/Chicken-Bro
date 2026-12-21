@@ -498,6 +498,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 12%, transparent);
 
   &[data-health='ready'] { color: var(--green); }
+  &[data-health='stale'],
   &[data-health='partial'] { color: #b88429; }
   &[data-health='blocked'],
   &[data-health='unavailable'] { color: #bb5145; }

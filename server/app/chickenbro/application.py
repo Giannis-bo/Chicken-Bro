@@ -489,7 +489,8 @@ class ChatApplication:
             return
         yield from self.execute_run(principal, run, request_id=request_id)
 
-    def execute_run(self, principal: Principal, run: Any, *, request_id: str | None = None):
+    def execute_run(self, principal: Principal, run: Any, *, request_id: str | None = None,
+                    flush_draft: Callable[[], None] | None = None):
         conversation_id = _as_uuid(_value(run, "conversation_id"))
         conversation = self._repository.get_conversation(principal.user_id, conversation_id)
         if conversation is None:
@@ -499,6 +500,7 @@ class ChatApplication:
         run_id = str(_value(run, "id"))
         sequence = 1
         progress_chars = 0
+        answer_chars = 0
         answer_parts: list[str] = []
         completed = False
         terminal_persisted = False
@@ -560,7 +562,8 @@ class ChatApplication:
                         delta = str(_value(raw_event, "text", "") or _value(raw_event, "delta", ""))
                         if not delta:
                             continue
-                        if sum(len(part) for part in answer_parts) + len(delta) > self._max_output_chars:
+                        answer_chars += len(delta)
+                        if answer_chars > self._max_output_chars:
                             raise CodexStreamError("CODEX_OUTPUT_INVALID")
                         answer_parts.append(delta)
                         sequence += 1
@@ -589,6 +592,10 @@ class ChatApplication:
                         close()
                     except Exception:
                         pass
+                # A subscriber may close on the first terminal database row.
+                # Flush the suffix before either success or failure is committed.
+                if flush_draft is not None:
+                    flush_draft()
             if not completed or not "".join(answer_parts).strip():
                 raise CodexStreamError("CODEX_OUTPUT_INVALID")
             answer = "".join(answer_parts).strip()

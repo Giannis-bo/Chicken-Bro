@@ -3,10 +3,10 @@ import { apiV2Path, wowApi } from '@wow-mini/api-client'
 
 import styles from './WebApp.module.scss'
 
-type Health = 'checking' | 'ready' | 'partial' | 'blocked' | 'unavailable'
+type Health = 'checking' | 'ready' | 'partial' | 'blocked' | 'unavailable' | 'stale'
 const labels: Record<Health, string> = {
   checking: '正在检查服务', ready: '服务正常', partial: '部分服务不可用',
-  blocked: '服务不可用', unavailable: '服务连接异常',
+  blocked: '服务不可用', unavailable: '服务连接异常', stale: '状态已过期',
 }
 const lanes = [
   ['worker_chat', '对话'], ['worker_simc', '魔兽模拟'],
@@ -19,7 +19,7 @@ const causes = new Map([
   ['WORKER_POLL_STALE', '暂未响应'], ['WORKER_QUEUE_DELAYED', '排队过久'],
 ])
 
-type Readiness = { status?: string; components?: Record<string, { status?: string; code?: string }> }
+type Readiness = { status?: string; sampledAt?: string; stale?: boolean; components?: Record<string, { status?: string; code?: string }> }
 
 export default function WebServiceHealth() {
   const [health, setHealth] = useState<Health>('checking')
@@ -38,7 +38,8 @@ export default function WebServiceHealth() {
         const status = result.payload?.status
         if (disposed) return
         const next = !result.fromFallback && (status === 'ready' || status === 'partial' || status === 'blocked')
-          ? status : 'unavailable'
+          ? result.payload.stale && status !== 'blocked' ? 'stale' : status
+          : 'unavailable'
         setHealth(next)
         setAffected(next === 'partial' || next === 'blocked' ? lanes
           .filter(([key]) => ['partial', 'blocked'].includes(result.payload.components?.[key]?.status ?? ''))

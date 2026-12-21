@@ -390,6 +390,10 @@ class SimulationApplication:
 
     def _job_scenario(self, principal: Principal, job: SimulationJob) -> dict[str, object] | None:
         payload = self._repository.get_job_payload(principal.user_id, job.id)
+        return self._validated_scenario(job, payload)
+
+    @staticmethod
+    def _validated_scenario(job: SimulationJob, payload: object) -> dict[str, object] | None:
         # Migrated historical jobs can lack an executable queue command. Their
         # result stays readable, but no original settings can be reconstructed.
         if payload is None:
@@ -417,18 +421,24 @@ class SimulationApplication:
     ) -> SimulationJobPage:
         boundary = _decode_job_cursor(cursor) if cursor else None
         bounded_limit = min(max(int(limit), 1), 50)
-        rows = self._repository.list_jobs(
-            principal.user_id,
-            boundary,
-            bounded_limit + 1,
-        )
-        page_rows = rows[:bounded_limit]
-        items = tuple(self._job_view(principal, job) for job in page_rows)
+        read_page = getattr(self._repository, "list_job_records", None)
+        if read_page is not None:
+            rows = read_page(principal.user_id, boundary, bounded_limit + 1)
+            items = tuple(
+                SimulationJobView(job=job, result=result, snapshot=snapshot,
+                                  scenario=self._validated_scenario(job, payload))
+                for job, result, snapshot, payload in rows[:bounded_limit]
+            )
+        else:
+            rows = self._repository.list_jobs(principal.user_id, boundary, bounded_limit + 1)
+            items = tuple(self._job_view(principal, job) for job in rows[:bounded_limit])
         for item in items:
+            if item.job.user_id != principal.user_id:
+                raise _invalid_result()
             validated_simulation_result_provenance(item)
         next_cursor = (
-            _encode_job_cursor(page_rows[-1])
-            if len(rows) > bounded_limit and page_rows
+            _encode_job_cursor(items[-1].job)
+            if len(rows) > bounded_limit and items
             else None
         )
         return SimulationJobPage(items=items, next_cursor=next_cursor)

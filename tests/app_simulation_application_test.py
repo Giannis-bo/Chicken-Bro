@@ -562,7 +562,7 @@ class PublicSimulationResultValidationTest(unittest.TestCase):
         self.assertEqual(repository.get_job.call_count, 1)
 
     def test_list_jobs_handles_completion_without_losing_owned_result(self):
-        repository = Mock()
+        repository = Mock(spec=MemorySimulationRepository)
         repository.list_jobs.return_value = [replace(self.job, status=SimulationJobStatus.RUNNING)]
         repository.get_job.return_value = self.job
         repository.get_result.return_value = self.result

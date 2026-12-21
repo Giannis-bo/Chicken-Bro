@@ -106,14 +106,17 @@ class PostgresChatExecutions:
                 if cur.rowcount != 1:
                     raise RuntimeError('execution did not persist a terminal run')
 
-    def snapshot(self, user_id, run_id):
+    def snapshot(self, user_id, run_id, *, progress_offset=0, draft_offset=0):
+        # PostgreSQL substr and Python len both count Unicode code points.
+        if any(type(n) is not int or not 0 <= n <= 2**31 - 2 for n in (progress_offset, draft_offset)):
+            raise ValueError('invalid stream offset')
         with self.connect() as conn:
             with conn.cursor() as cur:
-                cur.execute("""SELECT r.status,r.public_progress,e.draft_answer,r.public_error_code,
+                cur.execute("""SELECT r.status,substr(r.public_progress,%s),substr(e.draft_answer,%s),r.public_error_code,
                     r.started_at,r.finished_at,m.content FROM chat.agent_runs r
                     JOIN chat.executions e ON e.run_id=r.id AND e.user_id=r.user_id
                     LEFT JOIN chat.messages m ON m.id=r.assistant_message_id AND m.user_id=r.user_id
-                    WHERE r.id=%s AND r.user_id=%s""", (run_id, user_id))
+                    WHERE r.id=%s AND r.user_id=%s""", (progress_offset + 1, draft_offset + 1, run_id, user_id))
                 row = cur.fetchone()
                 if row is None:
                     raise RuntimeError('owner-scoped execution unavailable')
@@ -127,7 +130,7 @@ class PostgresChatExecutions:
 
 
 class DurableSubscription:
-    """Poll cumulative bounded public text. Closing never mutates execution."""
+    """Read only new text. Reconnecting starts at zero and replays the full answer."""
     def __init__(self, first, executions, user_id):
         self.first = first
         self.executions = executions
@@ -154,15 +157,17 @@ class DurableSubscription:
             if monotonic()-checked >= 5:
                 self.executions.recover(self.user_id)
                 checked = monotonic()
-            row = self.executions.snapshot(self.user_id, self.first.run_id)
-            for key, offset in (('progress', progress), ('draft', draft)):
+            row = self.executions.snapshot(self.user_id, self.first.run_id,
+                                           progress_offset=progress, draft_offset=draft)
+            for key in ('progress', 'draft'):
                 text = row[key] or ''
-                for start in range(offset, len(text), 8000):
+                for start in range(0, len(text), 8000):
                     sequence += 1
                     yield ChatEvent('progress' if key=='progress' else 'delta',
                         self.first.request_id,self.first.conversation_id,sequence,
                         run_id=self.first.run_id,text=text[start:start+8000])
-            progress, draft = len(row['progress']), len(row['draft'])
+            progress += len(row['progress'] or '')
+            draft += len(row['draft'] or '')
             if row['status'] in ('succeeded','failed'):
                 sequence += 1
                 self.finished.set()

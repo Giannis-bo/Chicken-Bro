@@ -27,7 +27,37 @@ class AppApiTest(unittest.TestCase):
         ready = self.client.get("/api/v2/health/readiness")
         self.assertEqual(live.json()["status"], "ok")
         self.assertEqual(ready.json()["status"], "partial")
+        self.assertFalse(ready.json()["stale"])
+        self.assertTrue(ready.json()["sampledAt"].endswith("+00:00"))
         self.assertEqual(ready.json()["components"]["worker"]["status"], "unconfigured")
+
+    def test_slow_readiness_is_off_loop_and_expired_sample_is_not_ready(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Event
+        from unittest.mock import patch
+        entered, release = Event(), Event()
+
+        def slow():
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("health loop blocked")
+            return ComponentState("ready", "")
+
+        settings = AppSettings(environment="test", database_url="postgresql://redacted")
+        app = create_app(settings=settings, readiness_registry=ReadinessRegistry({"database": slow}))
+        with TestClient(app) as client, ThreadPoolExecutor(2) as pool, \
+                patch("server.app.api.routes.health.monotonic", side_effect=[100, 106]):
+            pending = pool.submit(client.get, "/api/v2/health/readiness")
+            try:
+                self.assertTrue(entered.wait(2))
+                live = pool.submit(client.get, "/health").result(timeout=2)
+                self.assertEqual(live.json()["status"], "ok")
+                self.assertFalse(pending.done())
+            finally:
+                release.set()
+            sample = pending.result().json()
+        self.assertTrue(sample["stale"])
+        self.assertEqual(sample["status"], "partial")
 
     def test_request_id_is_returned_and_invalid_ids_are_replaced(self):
         response = self.client.get("/health", headers={"X-Request-Id": "../../secret"})

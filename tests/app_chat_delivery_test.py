@@ -3,6 +3,21 @@ from threading import Event, BoundedSemaphore
 from server.app.chickenbro.delivery import BackgroundDelivery, DeliveryCapacity
 
 class DeliveryTest(unittest.TestCase):
+    def test_pending_draft_is_visible_even_when_model_pauses(self):
+        from server.app.chickenbro.worker import DraftWriter
+        written, wake = [], Event()
+        def write(text):
+            written.append(text)
+            if len(written) > 1:
+                wake.set()
+        writer = DraftWriter(write)
+        writer.append('首')
+        writer.append('后')
+        writer.append('续')
+        self.assertTrue(wake.wait(2))
+        writer.flush()
+        self.assertEqual(written, ['首', '后续'])
+
     def test_durable_failed_terminal_uses_the_same_retryability_contract_as_direct_delivery(self):
         from datetime import datetime, timezone
         from types import SimpleNamespace
@@ -15,7 +30,7 @@ class DeliveryTest(unittest.TestCase):
             with self.subTest(code=code):
                 row = dict(status='failed', progress='', draft='', error=code,
                            started=now, finished=now, answer=None)
-                executions = SimpleNamespace(recover=lambda owner: None, snapshot=lambda owner, run: row)
+                executions = SimpleNamespace(recover=lambda owner: None, snapshot=lambda owner, run, **offsets: row)
                 first = ChatEvent('started', 'request', 'conversation', 1, run_id='run')
                 events = list(DurableSubscription(first, executions, 'owner'))
                 self.assertEqual(len(events), 2)

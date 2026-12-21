@@ -1,7 +1,7 @@
 """Execute durable Chat admissions outside the API process."""
 import logging
 import os
-from threading import Event, Thread
+from threading import Event, Lock, Thread, Timer, current_thread
 
 from server.app.chickenbro.application import ChatApplication
 from server.app.chickenbro.durable import PostgresChatExecutions, ChatLeaseLost
@@ -9,6 +9,52 @@ from server.app.chickenbro.repository import PostgresChatRepository
 from server.app.identity.domain import Principal
 
 LOG = logging.getLogger(__name__)
+
+
+class DraftWriter:
+    """Persist the first delta immediately, then at 512 characters or 80 ms."""
+    def __init__(self, write):
+        self.write = write
+        self.lock = Lock()
+        self.first = True
+        self.pending = ''
+        self.timer = None
+        self.error = None
+
+    def append(self, text):
+        with self.lock:
+            if self.error:
+                raise self.error
+            self.pending += text
+            if self.first or len(self.pending) >= 512:
+                self.first = False
+                self._flush_locked()
+            elif self.timer is None:
+                self.timer = Timer(0.08, self._on_timeout)
+                self.timer.daemon = True
+                self.timer.start()
+
+    def _on_timeout(self):
+        with self.lock:
+            if current_thread() is self.timer:
+                try:
+                    self._flush_locked()
+                except Exception as error:
+                    self.error = error
+
+    def _flush_locked(self):
+        if self.timer is not None:
+            self.timer.cancel()
+            self.timer = None
+        if self.error:
+            raise self.error
+        if self.pending:
+            text, self.pending = self.pending, ''
+            self.write(text)
+
+    def flush(self):
+        with self.lock:
+            self._flush_locked()
 
 
 class ChatWorker:
@@ -54,9 +100,10 @@ class ChatWorker:
             principal = Principal(user_id=claim['user_id'], session_kind='web_cookie')
             codex = self.codex_factory(claim, connect) if self.codex_factory else self.codex
             application = ChatApplication(repository=repository, codex=codex)
-            for event in application.execute_run(principal, run):
+            drafts = DraftWriter(lambda text: self.executions.append_draft(run_id, token, text))
+            for event in application.execute_run(principal, run, flush_draft=drafts.flush):
                 if event.event_type == 'delta':
-                    self.executions.append_draft(run_id,token,event.text)
+                    drafts.append(event.text)
             self.executions.finish(run_id,token)
         except ChatLeaseLost:
             LOG.warning('chat_execution_fenced run_id=%s', run_id)
