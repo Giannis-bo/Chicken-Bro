@@ -458,6 +458,33 @@ class Release:
             allowed = self.allowed_previous() if path == APP else {OLD_STATIC[self.target]}
             require(path.is_symlink() and Path(os.readlink(path)) in allowed | {expected}, 'unrelated pointer')
 
+    def pause_official(self):
+        # The gateway consumes its own work. The second unit only monitors
+        # queues, so never wait for a late arrival with the gateway stopped.
+        def resume():
+            self.check_paths(False)
+            check_channel()
+            started = time.time()
+            service('start', *self.units)
+            ready_official(started)
+            self.verify(False)
+
+        for _ in range(3):
+            drain(self.db, idle, timeout=300)
+            self.check_paths(False)
+            check_channel()
+            try:
+                service('stop', self.units[0])
+                if idle(self.db):
+                    service('stop', *self.units[1:])
+                    require(stopped(self.pairs, idle), 'unexpected official work')
+                    return resume
+            except BaseException:
+                resume()
+                raise
+            resume()
+        raise RuntimeError('official gateway busy, previous service restored')
+
     def recover(self):
         # Never wait for an unavailable consumer to empty its own queue.
         # Stop all writers first, then wait for any leases they held to expire.
@@ -571,6 +598,8 @@ class Release:
 
         def stop():
             self.check_recoverable()
+            if self.target == 'qqbot':
+                return self.pause_official()
             return pause(self.pairs, idle, before_start=self.check_bindings)
 
         def safe():

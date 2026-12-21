@@ -169,6 +169,43 @@ class Safety(unittest.TestCase):
             self.assertEqual(drain.call_args.args[:2], (c.db, deploy.handoff_safe))
             c.restore.assert_called_once_with()
 
+    def official_race(self, arrivals):
+        c = deploy.Release(self.label, self.pin, 'qqbot')
+        c.check_recoverable = c.material = c.check_paths = c.check_bindings = Mock()
+        c.verify = Mock()
+        events = []
+        c.forward = Mock(side_effect=lambda: events.append('switch'))
+
+        def service(operation, *units):
+            self.assertTrue(set(units) <= set(c.units))
+            events.append((operation, *units))
+
+        with patch.object(deploy, 'pid', return_value=7), patch.object(deploy,'service',side_effect=service), \
+                patch.object(deploy, 'pause', side_effect=AssertionError('Web-only drain')), \
+                patch.object(deploy, 'check_channel'), patch.object(deploy, 'ready_official'), \
+                patch.object(deploy, 'stopped', return_value=True), \
+                patch.object(deploy, 'idle', side_effect=[True, *arrivals]), \
+                patch.object(deploy, 'drain', side_effect=lambda *a, **k: events.append('drain')):
+            c.run('preflight')
+            if any(arrivals):
+                c.run('apply')
+            else:
+                with self.assertRaisesRegex(RuntimeError, 'busy'):
+                    c.run('apply')
+                c.forward.assert_not_called()
+        return events
+
+    def test_official_gateway_drains_late_message_while_running(self):
+        gateway, monitor = deploy.UNITS['qqbot']
+        self.assertEqual(self.official_race([False, True]), [
+            'drain', ('stop', gateway), ('start', gateway, monitor),
+            'drain', ('stop', gateway), ('stop', monitor), 'switch'])
+
+    def test_official_continuous_arrivals_leave_the_original_gateway_running(self):
+        gateway, monitor = deploy.UNITS['qqbot']
+        self.assertEqual(self.official_race([False]*3),
+                         ['drain', ('stop', gateway), ('start', gateway, monitor)]*3)
+
     def test_qq_cannot_be_a_migration_target(self):
         with patch.object(recovery, 'postgres') as execute:
             for db, socket in [('qqbot','/var/run/postgresql'), ('candidate','/tmp')]:

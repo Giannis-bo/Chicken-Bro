@@ -26,12 +26,12 @@
     "tests/app_research_lifecycle_postgres_test.py",
     "tests/app_research_budget_test.py"
   ],
-  "completedAt": "2026-12-21T05:51:31.400431+00:00",
+  "completedAt": "2026-12-21T06:09:52.886694+00:00",
   "environment": "cloud-isolated-poe2",
   "errors": 0,
   "failures": 0,
   "files": 194,
-  "logSha256": "6cc492427a141b5c85a95ec211e0bedea0198eaf7a26e18218c0a8516578cc3c",
+  "logSha256": "cb9d19d154fbf0989693861435144aa8b05e85596ed5440b01cfaeca9b99d834",
   "modules": [
     "tests/app_poe2_application_test.py",
     "tests/app_poe2_character_bridge_live_test.py",
@@ -60,6 +60,6 @@
   "sourceSha256": "3f09c99f33a5ee9f317269d18b241716bf16a4f069b5a02106803ffeb6da1c61",
   "status": "passed",
   "suite": "poe2",
-  "testedCommit": "edd0b53d80bbd9f618f55bd7485d5892de2bacc7",
+  "testedCommit": "251a71a6f89560a3b2718521783d8ab8ca841388",
   "version": 1
 }
