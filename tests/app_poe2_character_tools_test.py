@@ -11,6 +11,23 @@ from server.app.poe2.imports.domain import ImportPacket, ImportStatus, SourcePro
 from server import chickenbro_native_mcp as mcp
 
 class CharacterToolsTest(unittest.TestCase):
+    def test_import_dependency_does_not_reach_into_custom_build_storage(self):
+        from server.app.api.dependencies import poe2_import_application
+        from server.app.main import create_app
+        from server.app.platform.config import AppSettings
+        class OtherStore:
+            @property
+            def repository(self):
+                raise AssertionError('storage details must stay private')
+        imports = object()
+        app = create_app(AppSettings(environment="test", database_url="postgresql://unused"),
+                         web_auth_application=object(), simulation_application=object(),
+                         chat_application=object(), poe2_application=OtherStore(),
+                         poe2_import_application=imports)
+        self.assertIs(poe2_import_application(SimpleNamespace(app=app)), imports)
+        self.assertIs(app.state.chickenbro_poe2_gateway.import_application, imports)
+        self.assertIsNone(Poe2ToolGateway(OtherStore()).import_application)
+
     def test_dispatch_all_actions_with_trusted_owner_and_strict_arguments(self):
         app=Mock(); owner=Principal(uuid4(),'web_cookie'); import_id=uuid4()
         packet=ImportPacket(import_id,ImportStatus.NEEDS_INPUT,SourceProvider.NINJA,None,(), 'supply_pob',None,None,0,datetime.now(timezone.utc))

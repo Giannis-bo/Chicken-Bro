@@ -3,7 +3,7 @@ from datetime import datetime,timezone
 from time import monotonic
 from functools import partial
 
-from server.app.chickenbro.wcl_source import _graphql
+from server.app.integrations.wcl_graphql import warcraftlogs_graphql
 from .battle_analysis import analyze_battle, select_windows
 from .battle_causes import apply_causes, select_deaths
 from .battle_report import build_team_report, pressure_window, REPORT_VERSION
@@ -79,7 +79,7 @@ def read_events(fetch,variables,*,max_pages=4):
 
 class BattleSource:
     def __init__(self,*,graphql=None,clock=monotonic):
-        self.graphql=graphql or partial(_graphql,locale='zhCN');self.clock=clock
+        self.graphql=graphql or partial(warcraftlogs_graphql,locale='zhCN');self.clock=clock
 
     def query(self,request,*,context=None):
         if not request.url:

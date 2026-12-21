@@ -2,6 +2,7 @@
 import json
 import logging
 import os
+from functools import partial
 from pathlib import Path
 import signal
 import time
@@ -10,6 +11,9 @@ import psycopg
 
 from server.app.platform.config import AppSettings
 from server.app.platform.postgres import PostgresConnectionFactory
+from server.app.integrations.wcl_graphql import warcraftlogs_graphql
+from server.app.integrations.source_http import HttpxSourceGateway
+from .battle_source import BattleSource
 from .client import OfficialClient, OfficialError
 from .gateway import GatewaySession, Reconnect, connect_gateway, poll_gateway
 from .policy import OfficialConfig, occurred_at, parse_event, require_test_group
@@ -40,7 +44,9 @@ def main():
     repository = QueryRepository(connect, config.bot, config.allowed_groups, proactive_enabled=False)
     from .battle_narrative import BattleNarrative
     from .guidance import DefaultGuidance
-    service = QueryService(repository, CharacterQuerySource(), battle_writer=BattleNarrative.configured(),
+    characters = CharacterQuerySource(graphql=warcraftlogs_graphql, fetch=HttpxSourceGateway(timeout_seconds=12).fetch_json)
+    battles = BattleSource(graphql=partial(warcraftlogs_graphql, locale='zhCN'))
+    service = QueryService(repository, characters, battle_source=battles, battle_writer=BattleNarrative.configured(),
                            guidance_writer=DefaultGuidance.configured())
     client = OfficialClient(config.app_id, credentials['appSecret'], markdown=True)
     state = GatewaySession()

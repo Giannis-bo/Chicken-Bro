@@ -44,7 +44,7 @@ class BattleLocaleTest(unittest.TestCase):
             value=copy.deepcopy(r)
             if 'QqBattleEvents' in q:value={'events':{'data':[],'nextPageTimestamp':None}}
             return {'reportData':{'report':value}}
-        with patch('server.app.channels.qq_official.battle_source._graphql',side_effect=graphql):
+        with patch('server.app.channels.qq_official.battle_source.warcraftlogs_graphql',side_effect=graphql):
             p=BattleSource().query(parse_battle('/战斗分析 '+URL+'?fight=5'))
         self.assertTrue(reads)
         self.assertTrue(all(v.get('locale')=='zhCN' for v in reads))

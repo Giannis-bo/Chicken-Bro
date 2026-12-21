@@ -187,6 +187,4 @@ def require_web_origin_dependency(request: Request) -> None:
 
 
 def poe2_import_application(request: Request):
-    from server.app.poe2.imports.application import ImportApplication
-    from server.app.poe2.imports.repository import PostgresImportRepository
-    return ImportApplication(PostgresImportRepository(request.app.state.poe2_application.repository._connect))
+    return request.app.state.poe2_import_application

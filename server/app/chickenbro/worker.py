@@ -133,7 +133,8 @@ def start_chat_workers(settings, connection_factory, stop, *, monitor=None):
     from server.app.chickenbro.codex_adapter import NativeCodexChatAdapter
     from server.app.simulation.application import SimulationApplication
     from server.app.simulation.repository import PostgresSimulationRepository
-    from server.app.simulation.sources import CharacterSourceRouter, HttpxSourceGateway
+    from server.app.simulation.sources import CharacterSourceRouter
+    from server.app.integrations.source_http import HttpxSourceGateway
     from server.app.simulation.readiness import SimcReadinessValidator, SimcRuntimeCapabilities
     from server.app.simulation.compiler import SimcProfileCompiler
     from server.app.poe2.application import Poe2Application

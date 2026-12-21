@@ -2,9 +2,10 @@ import os
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Callable, Mapping, Protocol
+from typing import Any, Callable, Mapping
 from urllib.parse import parse_qs, quote, unquote, urlencode, urlparse
 
+from server.app.integrations.source_http import HttpxSourceGateway, SourceHttpError, SourceHttpGateway, fetch_source_json
 from server.app.integrations.blizzard import BlizzardProfileEnricher
 from server.app.integrations.warcraftlogs import (
     WarcraftLogsAccessError,
@@ -26,75 +27,6 @@ class InvalidSourceLink(ValueError):
     def __init__(self, message: str = "source link is not allowed"):
         self.code = "INVALID_LINK"
         super().__init__(message)
-
-
-class SourceHttpError(RuntimeError):
-    def __init__(self, status_code: int = 502):
-        self.status_code = int(status_code)
-        super().__init__("source request failed")
-
-
-class SourceHttpGateway(Protocol):
-    def fetch_json(
-        self,
-        url: str,
-        *,
-        headers: Mapping[str, str] | None = None,
-        method: str = "GET",
-        json_body: Mapping[str, object] | None = None,
-    ) -> object:
-        raise NotImplementedError
-
-
-class HttpxSourceGateway:
-    """Read-only HTTP gateway with redirects disabled at the source boundary."""
-
-    def __init__(self, *, timeout_seconds: int = 15):
-        self._timeout_seconds = max(1, int(timeout_seconds))
-
-    def fetch_json(
-        self,
-        url: str,
-        *,
-        headers: Mapping[str, str] | None = None,
-        method: str = "GET",
-        json_body: Mapping[str, object] | None = None,
-    ) -> object:
-        try:
-            import httpx
-        except ImportError as error:
-            raise SourceHttpError(503) from error
-        try:
-            with httpx.Client(
-                timeout=self._timeout_seconds,
-                follow_redirects=False,
-                headers={"User-Agent": "chickenbro-simc/1", **dict(headers or {})},
-            ) as client:
-                response = client.request(method, url, json=json_body)
-                if 300 <= response.status_code < 400:
-                    raise SourceHttpError(502)
-                if response.status_code == 404:
-                    raise SourceHttpError(404)
-                if response.status_code in {401, 403}:
-                    raise SourceHttpError(403)
-                if response.status_code >= 400:
-                    raise SourceHttpError(502)
-                response_host = str(getattr(getattr(response, "url", None), "host", "") or "").lower()
-                if response_host and response_host not in {
-                    "raider.io",
-                    "www.raider.io",
-                    "warcraftlogs.com",
-                    "www.warcraftlogs.com",
-                } and not (
-                    response_host.endswith(".api.blizzard.com")
-                    or response_host == "gateway.battlenet.com.cn"
-                ):
-                    raise SourceHttpError(502)
-                return response.json()
-        except SourceHttpError:
-            raise
-        except Exception as error:
-            raise SourceHttpError(502) from error
 
 
 @dataclass(frozen=True)
@@ -185,25 +117,6 @@ def parse_character_source_url(source_url: str) -> ParsedSourceUrl:
             actor_id=actor_id,
         )
     raise InvalidSourceLink()
-
-
-def _fetch_json(
-    client: object,
-    url: str,
-    *,
-    headers: Mapping[str, str] | None = None,
-    method: str = "GET",
-    json_body: Mapping[str, object] | None = None,
-) -> object:
-    if hasattr(client, "fetch_json"):
-        fetch = getattr(client, "fetch_json")
-        try:
-            return fetch(url, headers=headers, method=method, json_body=json_body)
-        except TypeError:
-            return fetch(url, headers=headers)
-    if callable(client):
-        return client(url)
-    raise SourceHttpError(503)
 
 
 def _now() -> datetime:
@@ -453,7 +366,7 @@ def _raiderio_ranking_level(
         "region": parsed.region, "locale": "en",
     })
     try:
-        affixes = _fetch_json(client, affixes_endpoint)
+        affixes = fetch_source_json(client, affixes_endpoint)
         if not isinstance(affixes, Mapping) or affixes.get("region") != parsed.region:
             return None
         leaderboard = urlparse(_text(affixes.get("leaderboard_url")))
@@ -473,7 +386,7 @@ def _raiderio_ranking_level(
             "class": _text(character["classKey"]).replace("_", "-"),
             "spec": _text(character["specKey"]).replace("_", "-"), "page": 0,
         })
-        raw_rankings = _fetch_json(client, rankings_endpoint)
+        raw_rankings = fetch_source_json(client, rankings_endpoint)
     except Exception:
         return None
     rankings = raw_rankings.get("rankings") if isinstance(raw_rankings, Mapping) else None
@@ -543,7 +456,7 @@ class RaiderIOCharacterAdapter:
             ),
         })
         try:
-            raw = _fetch_json(self._http_client, endpoint)
+            raw = fetch_source_json(self._http_client, endpoint)
         except Exception as error:
             return _failure_candidate(parsed_url, _source_error_code(error), fetched_at=fetched_at)
         if not isinstance(raw, Mapping) or raw.get("error") or not _text(raw.get("name")):
@@ -605,7 +518,7 @@ class RaiderIOCharacterAdapter:
         )
         if not _positive_int(character.get("level")):
             details = read_character_details(
-                lambda url: _fetch_json(self._http_client, url),
+                lambda url: fetch_source_json(self._http_client, url),
                 parsed_url.region, parsed_url.realm, parsed_url.character_name, character,
             )
             if details is not None:
@@ -700,7 +613,7 @@ class WclCharacterAdapter:
         if not token:
             return _failure_candidate(parsed_url, SourceReadiness.ACCESS_RESTRICTED, fetched_at=fetched_at)
         try:
-            raw = _fetch_json(
+            raw = fetch_source_json(
                 self._http_client,
                 self._endpoint,
                 headers={"Authorization": f"Bearer {token}"},
@@ -785,7 +698,7 @@ class WclCharacterAdapter:
                 "eventSha256": sha256_json(event), "fields": ["gear", "talents"],
             }
             try:
-                identity_raw = _fetch_json(
+                identity_raw = fetch_source_json(
                     self._http_client, self._endpoint,
                     headers={"Authorization": f"Bearer {token}"}, method="POST",
                     json_body={"query": WCL_IDENTITY_QUERY, "variables": {
@@ -800,7 +713,7 @@ class WclCharacterAdapter:
                         or _text(server["region"]["slug"]).casefold() != _text(character.get("region")).casefold()):
                     raise ValueError("character identity mismatch")
                 details = read_character_details(
-                    lambda url: _fetch_json(self._http_client, url),
+                    lambda url: fetch_source_json(self._http_client, url),
                     character["region"], server["slug"], character["name"], character,
                 )
                 if details is not None:

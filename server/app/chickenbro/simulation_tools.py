@@ -282,8 +282,8 @@ class SimulationToolGateway:
         if arguments.get("kind") == "talents":
             options = talent_options(source["character"], source["talents"], caps.runtime_revision, query)
         elif arguments.get("kind") == "effects":
-            from server.app.simulation.wcl_talents import _catalog
-            catalog = _catalog()[0]
+            from server.app.simulation.wcl_talents import talent_catalog
+            catalog = talent_catalog()
             if not caps.runtime_revision.startswith("simc:managed:"+catalog["revision"]+":"):
                 return _blocked("TALENT_CATALOG_RUNTIME_MISMATCH")
             names = catalog_for_build(catalog['build'])
@@ -294,8 +294,8 @@ class SimulationToolGateway:
                        "phaseCompilerRevision":"chickenbro-simc-compiler-v7",
                        "limitations":["Partial engine-name index only; existence and initial-state support require a cloud phase preflight. Names do not prove this actor owns an effect."]}
         elif arguments.get("kind") == "items":
-            from server.app.simulation.wcl_talents import _catalog
-            catalog = _catalog()[0]
+            from server.app.simulation.wcl_talents import talent_catalog
+            catalog = talent_catalog()
             if not caps.runtime_revision.startswith("simc:managed:"+catalog["revision"]+":"):
                 return _blocked("TALENT_CATALOG_RUNTIME_MISMATCH")
             names = catalog_for_build(catalog["build"])

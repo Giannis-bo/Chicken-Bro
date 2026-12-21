@@ -11,11 +11,10 @@ from datetime import datetime, timezone
 from typing import Any
 from urllib.parse import quote, urlencode, urlparse
 
+from server.app.integrations.source_http import HttpxSourceGateway, fetch_source_json
 from server.app.simulation.domain import SourceProvider
 from server.app.simulation.sources import (
-    HttpxSourceGateway,
     InvalidSourceLink,
-    _fetch_json,
     parse_character_source_url,
 )
 
@@ -319,7 +318,7 @@ class RaiderIOResearch:
         if season == "current":
             affix_url = _AFFIX_API + "?" + urlencode({"region": "us" if region == "world" else region, "locale": "en"})
             try:
-                season_raw = _mapping(_fetch_json(self._http_client, affix_url))
+                season_raw = _mapping(fetch_source_json(self._http_client, affix_url))
                 season = self._season_from_leaderboard(season_raw.get("leaderboard_url"))
             except Exception as error:
                 return _packet(
@@ -348,7 +347,7 @@ class RaiderIOResearch:
             }
         )
         try:
-            raw = _mapping(_fetch_json(self._http_client, endpoint))
+            raw = _mapping(fetch_source_json(self._http_client, endpoint))
         except Exception as error:
             return _packet(
                 status=_source_error_status(error),
@@ -437,7 +436,7 @@ class RaiderIOResearch:
             "fetchedAt": _now(),
         }
         try:
-            raw = _mapping(_fetch_json(self._http_client, endpoint))
+            raw = _mapping(fetch_source_json(self._http_client, endpoint))
         except Exception as error:
             status = _source_error_status(error)
             evidence["sourceStatus"] = status

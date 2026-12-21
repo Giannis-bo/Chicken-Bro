@@ -5,8 +5,8 @@ import re
 from time import monotonic
 from urllib.parse import quote, unquote, urlencode, urlsplit
 
-from server.app.chickenbro.wcl_source import _graphql
-from server.app.simulation.sources import HttpxSourceGateway
+from server.app.integrations.wcl_graphql import warcraftlogs_graphql
+from server.app.integrations.source_http import HttpxSourceGateway
 from .query_commands import REGIONS, clean, DEFAULT_RECENT_LIMIT
 from .query_labels import label, matches, normalized, HEALERS
 
@@ -27,7 +27,7 @@ def dictionary(value):
 
 class CharacterQuerySource:
     def __init__(self, *, graphql=None, fetch=None):
-        self.graphql = graphql or _graphql
+        self.graphql = graphql or warcraftlogs_graphql
         self.fetch = fetch or HttpxSourceGateway(timeout_seconds=12).fetch_json
 
     def query(self, request):

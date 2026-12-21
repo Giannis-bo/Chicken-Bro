@@ -19,6 +19,11 @@ def _catalog():
     return raw, [dict(zip(raw["columns"], row)) for row in raw["rows"]]
 
 
+def talent_catalog() -> Mapping:
+    """Read the pinned catalog without exposing the decoded trait cache."""
+    return _catalog()[0]
+
+
 def reconstruct_fight_talents(tree, spec_id, details, spec_key):
     """Return (export, provenance), or None for unsupported/incomplete inputs.
 

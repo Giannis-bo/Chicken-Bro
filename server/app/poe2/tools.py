@@ -7,8 +7,7 @@ from dataclasses import dataclass, field
 from uuid import UUID
 
 from server.app.poe2.application import build_packet, job_packet
-from server.app.poe2.imports.application import ImportApplication, packet_json
-from server.app.poe2.imports.repository import PostgresImportRepository
+from server.app.poe2.imports.application import packet_json
 from server.app.poe2.presentation import build_skills, presentation
 
 
@@ -45,8 +44,7 @@ class Poe2ToolGateway:
         'character_create','character_get','character_source','character_retry','character_cancel'})
     def __init__(self, application, clock=None, *, import_application=None, research_budget=None, research_budget_factory=None):
         self.application=application; self.clock=clock or time.monotonic
-        connect=getattr(getattr(application,'repository',None),'_connect',None)
-        self.import_application=import_application or (ImportApplication(PostgresImportRepository(connect)) if connect else None)
+        self.import_application=import_application
         self.lock=threading.RLock(); self.tokens={}
         self.research_budget=research_budget; self.research_budget_factory=research_budget_factory
 

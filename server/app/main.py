@@ -36,7 +36,10 @@ from server.app.simulation.application import SimulationApplication
 from server.app.simulation.compiler import SimcProfileCompiler
 from server.app.simulation.readiness import SimcReadinessValidator, SimcRuntimeCapabilities
 from server.app.simulation.repository import PostgresSimulationRepository
-from server.app.simulation.sources import CharacterSourceRouter, HttpxSourceGateway
+from server.app.simulation.sources import CharacterSourceRouter
+from server.app.integrations.source_http import HttpxSourceGateway
+from server.app.poe2.imports.application import ImportApplication
+from server.app.poe2.imports.repository import PostgresImportRepository
 from server.app.poe2.application import Poe2Application
 from server.app.poe2.engine import PobEngine
 from server.app.poe2.repository import PostgresPoe2Repository
@@ -71,6 +74,7 @@ def create_app(
     auth_audit_sink: AuthAuditSink | None = None,
     readiness_environment: Mapping[str, str] | None = None,
     admin_application: AdminApplication | None = None,
+    poe2_import_application: ImportApplication | None = None,
 ) -> FastAPI:
     access_logger = logging.getLogger('uvicorn.access')
     if not any(isinstance(item, QqCallbackAccessFilter) for item in access_logger.filters):
@@ -114,7 +118,12 @@ def create_app(
         if postgres_factory is None:
             postgres_factory = PostgresConnectionFactory(settings)
         poe2_application = Poe2Application(PostgresPoe2Repository(postgres_factory.connection), PobEngine())
-    poe2_gateway = Poe2ToolGateway(poe2_application)
+    if poe2_import_application is None:
+        if postgres_factory is None:
+            postgres_factory = PostgresConnectionFactory(settings)
+        poe2_import_application = ImportApplication(PostgresImportRepository(postgres_factory.connection))
+    app.state.poe2_import_application = poe2_import_application
+    poe2_gateway = Poe2ToolGateway(poe2_application, import_application=poe2_import_application)
     app.state.poe2_application = poe2_application
     app.state.chickenbro_poe2_gateway = poe2_gateway
     if chat_application is None:
@@ -128,7 +137,8 @@ def create_app(
         source_gateway = ChickenbroSourceGateway(query_service=ServerConfiguredSourceQuery(),
             research_budget_factory=research_budget_factory)
         simulation_gateway = SimulationToolGateway(simulation_application, research_budget_factory=research_budget_factory)
-        poe2_gateway = Poe2ToolGateway(poe2_application, research_budget_factory=research_budget_factory)
+        poe2_gateway = Poe2ToolGateway(poe2_application, import_application=poe2_import_application,
+                                     research_budget_factory=research_budget_factory)
         app.state.chickenbro_poe2_gateway = poe2_gateway
         app.state.chickenbro_simulation_gateway = simulation_gateway
         chat_application = ChatApplication(
