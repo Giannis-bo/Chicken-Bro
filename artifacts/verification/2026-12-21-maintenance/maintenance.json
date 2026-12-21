@@ -1,0 +1,321 @@
+{
+  "verifiedMain": "346e90be8b04c94b6ffc59dbed14dd1d1d40f53d",
+  "webReceiptSha256": "5ad2b49fbf664e05740b592c08e98b20cf40913d0b8862ca4c4518bbd6a476f1",
+  "officialReceiptSha256": "89b1753b2fcfe8f26f58fd8c7945f1a93c26db8fdcba0935f7a489dfefa95161",
+  "retentionReceiptSha256": "26decf968f8f117c3c125bc963351cb0547eca8efe16d1450d38c16b733f825c",
+  "local": {
+    "mergedWorktrees": 7,
+    "archivedBranches": 11,
+    "generatedPaths": 40,
+    "verificationCacheDirectories": 9,
+    "archivedVerificationLogs": 19,
+    "archivedBytecodeFiles": 25,
+    "emptyDirectories": 7,
+    "verifiedArchives": 9,
+    "archiveBytes": 1199744980,
+    "retainedLogs": 25,
+    "retainedStashes": 18,
+    "protectedUntrackedFiles": 14,
+    "retainedWorktreesWithChanges": 2
+  },
+  "cloudReceiptSha256": "6745bf085004649a9055cd3dc334d094384ad03ecd0c8873a9eedd18ba403a0d",
+  "cloud": {
+    "allArchivesVerified": true,
+    "asOf": "2026-12-21T10:55:32.753057+00:00",
+    "batches": 27,
+    "dormantFiles": 7,
+    "failedProjectUnits": 0,
+    "failedStatesCleared": 9,
+    "finalFreeBytes": 33272143872,
+    "groups": {
+      "builds": {
+        "archiveBytes": 314593506,
+        "entries": 194980,
+        "logicalBytes": 1684005518,
+        "paths": 2,
+        "payloadSha256": "16dc220f20e148bb86ea4d3772faa44168f0dbd196bfac46e02f089e551f4a66",
+        "planSha256": "25625fbc599eb2da5850842fd654e69af5e422112b8230fd6db90f95aeb9da76"
+      },
+      "bundles": {
+        "archiveBytes": 237397708,
+        "entries": 10018,
+        "logicalBytes": 1689312926,
+        "paths": 18,
+        "payloadSha256": "a8433d96a7a68d49ff130fcf70fa305b61d9ed1a2b98b723cd8acb33c49dd192",
+        "planSha256": "a22b07cf8ed9b0a8edde9552aaa29d102e9de4ce6f148924dbad31e29faad496"
+      },
+      "changelogs": {
+        "archiveBytes": 255315693,
+        "entries": 193435,
+        "logicalBytes": 1691824239,
+        "paths": 2,
+        "payloadSha256": "1b0a94c266f6aa79c4fbafd637575304c3b966db0781e89694cbcedeab0d6b50",
+        "planSha256": "4ff74509325de643ac7997963f7d60cc95c23ea842b911f5a47e49cc17b9ceff"
+      },
+      "closing": {
+        "archiveBytes": 633460293,
+        "entries": 293171,
+        "logicalBytes": 6101407542,
+        "paths": 1,
+        "payloadSha256": "73bc564e8c0e0c3ef47bbe9f6503affef8214dae437518b7bebcb30073f06047",
+        "planSha256": "c8aebe23eaa5ea06400afaa683cbe15e25a3457dd8ef7c24d1db01517f6d6fe1"
+      },
+      "compiler": {
+        "archiveBytes": 300190527,
+        "entries": 5650,
+        "logicalBytes": 2771180705,
+        "paths": 4,
+        "payloadSha256": "913c23c09e68675c97177bf97c4c05465ac6af3c1209d8911bad40262119f286",
+        "planSha256": "7c93f2714fd3c9633173252630f871a349a86b36a27052219beec0b3db83d27f"
+      },
+      "earlyapps": {
+        "archiveBytes": 83821262,
+        "entries": 32396,
+        "logicalBytes": 1604707564,
+        "paths": 33,
+        "payloadSha256": "65fea7d1b0ead057c3086fa9715984dd9b04df2aa5560cb1325214889f61b1b6",
+        "planSha256": "7c99eb2f578623acf113bb5c2d563f4cbe987ea26244428b4510b51c8975d566"
+      },
+      "earlyweb": {
+        "archiveBytes": 17037753,
+        "entries": 6108,
+        "logicalBytes": 277327473,
+        "paths": 77,
+        "payloadSha256": "0169c7b0e325e09ed8b4dfe130f2c1790cfcb1bb38afe9603fce9ef5b98bcc53",
+        "planSha256": "f3fbab1b5330e23f0b0bb5bbe21ba0c369598069f672debe383ef32113239d82"
+      },
+      "failedchecks": {
+        "archiveBytes": 37978618,
+        "entries": 3750,
+        "logicalBytes": 297288500,
+        "paths": 2,
+        "payloadSha256": "e1c50b9ddc4f1c48ddeb3851fc856685b1913d0cb986557c1b0fa836f75a1de0",
+        "planSha256": "88457a06ed413c639bcab1d02e67d2565aa380a03a40bde6d56713f55f588ba3"
+      },
+      "fixtures": {
+        "archiveBytes": 2223949,
+        "entries": 39262,
+        "logicalBytes": 15245737,
+        "paths": 1610,
+        "payloadSha256": "12b3b5ec878196cccaf05ff0a528e8dc51937eaff0a73085e469247aa39f25a7",
+        "planSha256": "1e42ca584b408c58e6911cfb559ba8f876edef1d3c89d54eba82a9f01adfbf0f"
+      },
+      "integration": {
+        "archiveBytes": 251390180,
+        "entries": 27216,
+        "logicalBytes": 1486224843,
+        "paths": 15,
+        "payloadSha256": "15d8d6ed1ec52f7185be78cbff88abf0db98ad5dde070592db56f86a101c7bce",
+        "planSha256": "ba66c25ae5176d2802cedb33eb1098eb5022159f9f07422353acb9e05acbe474"
+      },
+      "iterations": {
+        "archiveBytes": 298106254,
+        "entries": 29300,
+        "logicalBytes": 2087900363,
+        "paths": 10,
+        "payloadSha256": "4dcad12b6ccf6666f243225b2a48c0ff345635b09197117bb904bd1062b7c286",
+        "planSha256": "88b71a3049bd74f56a56c259de26f88ef722608878cda1c825b7d5c2afd281fc"
+      },
+      "legacynews": {
+        "archiveBytes": 30251,
+        "entries": 19,
+        "logicalBytes": 190955,
+        "paths": 1,
+        "payloadSha256": "2f5feaef23e7812a427202ee00e683b2fe36d5af986c5585d3e4d578bf482529",
+        "planSha256": "87793db708c107095fe9faf23ed75de008166e8319c51aa4871c0590bd5383fb"
+      },
+      "legacyprobe": {
+        "archiveBytes": 1119,
+        "entries": 5,
+        "logicalBytes": 1574,
+        "paths": 5,
+        "payloadSha256": "a9e89b8eb83983756db84f2fb91ac553a6a47153ce9be0c7da8d888251e7d98a",
+        "planSha256": "d029bb9aba199f4d98c5cd47d8cfb79bc6b0c119dfdfa80a4024a1c15ebef257"
+      },
+      "localization": {
+        "archiveBytes": 188834888,
+        "entries": 7234,
+        "logicalBytes": 1100367006,
+        "paths": 12,
+        "payloadSha256": "8c8d291f841b7fe4e79c9e9867cbdb8460d52e446577c0c29062e95850e38fbf",
+        "planSha256": "dff28ff75ffbfcbd46acc6794ee6ccf4a00cbfee47983c6cca71553c5fe1b8d8"
+      },
+      "octbot": {
+        "archiveBytes": 27340718,
+        "entries": 577,
+        "logicalBytes": 32106586,
+        "paths": 1,
+        "payloadSha256": "4de31c4411c7d714c5b8adc51b2ddfae7cd4d2745b99b9f0a8fd9deb65ec159a",
+        "planSha256": "ee6a925516a1539555c3861ea5b172c7f3a6c6f42e5b45f241afc9fadf96c7b1"
+      },
+      "oldassets": {
+        "archiveBytes": 2339555,
+        "entries": 96,
+        "logicalBytes": 5021851,
+        "paths": 16,
+        "payloadSha256": "568d313f7cdbc83864c57e120b0f152598f247b0f7b8a550ab060e73cbca148c",
+        "planSha256": "2b8e7fcc8b842749a1ea245645ee6ed722f1a056a729a13c8afcd573834593ee"
+      },
+      "poetests": {
+        "archiveBytes": 331160807,
+        "entries": 104068,
+        "logicalBytes": 1085489104,
+        "paths": 21,
+        "payloadSha256": "0e1ded4a0ac28ce6bac81baa57fb45a6d2e5dc621ba5ec448accc4186cff81f3",
+        "planSha256": "ed72507054032fbca52b0d966098b0d26d8098b48ded9c18a234876ef89df40b"
+      },
+      "reads": {
+        "archiveBytes": 73842519,
+        "entries": 770,
+        "logicalBytes": 81402143,
+        "paths": 25,
+        "payloadSha256": "9c2ee67e3bdba29032303ce5ece58c9f218b1bd52a2306fa3d666bf290b068ba",
+        "planSha256": "1bb7dc5566b1b360ade14a15dc6ee954597ceff671b6ee4101010f8299798a5f"
+      },
+      "refreshfinal": {
+        "archiveBytes": 324891158,
+        "entries": 105923,
+        "logicalBytes": 1297003257,
+        "paths": 1,
+        "payloadSha256": "a36c0a924f3229c0641a0de8e88bc37a2bc637437acdbb02391cc1786dfb71b6",
+        "planSha256": "9657eee1939b58a47a836a5093b97f61def8e14f06de8aa0a962927e52352bf0"
+      },
+      "rehearsals": {
+        "archiveBytes": 94659497,
+        "entries": 23785,
+        "logicalBytes": 1017800654,
+        "paths": 15,
+        "payloadSha256": "16ce7afed9646e58a86ced95bd2063ed93a55b28c22521362124149cbe07df94",
+        "planSha256": "117609c44938d84ed5b7cfcd7742b34bd483f1be478c10b0bf576881f90f5aca"
+      },
+      "scratchold": {
+        "archiveBytes": 151942604,
+        "entries": 9802,
+        "logicalBytes": 468986351,
+        "paths": 28,
+        "payloadSha256": "0e4e312b642aef08b332e76e13aa83de0c5476e9485d35ab15099d17ef1e21c8",
+        "planSha256": "9cbfdeb037bd7630d455ac13339ddd2e730d4e1574f5e9bdf3a077a09579af68"
+      },
+      "staging": {
+        "archiveBytes": 290695970,
+        "entries": 25939,
+        "logicalBytes": 1810233204,
+        "paths": 9,
+        "payloadSha256": "a440bc1120685287a72e18bb2f87832fb7635e5c5396fa0c202d02acae168223",
+        "planSha256": "a7ddbab0ec6e90f122b8c515a027e4f8f332df6f15c1597b6952405c45cdf58d"
+      },
+      "staleui": {
+        "archiveBytes": 166270998,
+        "entries": 95525,
+        "logicalBytes": 679492133,
+        "paths": 2,
+        "payloadSha256": "5c76f4069a7284e77ba3565361cd1ee2b1b0702c37517a771ac3f787c2964fe6",
+        "planSha256": "d82914a7806c34dd663456e77b1d6a6087eb6bb8f5f61331003392139ddc0f90"
+      },
+      "tempreview": {
+        "archiveBytes": 289736924,
+        "entries": 98726,
+        "logicalBytes": 1353993433,
+        "paths": 2,
+        "payloadSha256": "a0365dc3b4f9feb1e226083456394cd26bd31b3c3030e98aefe0c4b0f5bd3fc3",
+        "planSha256": "5ad514f790f055a3b3539c0bd294137e365d71eb9e5f882d33e55d82d37238ab"
+      },
+      "traces": {
+        "archiveBytes": 9469087,
+        "entries": 681,
+        "logicalBytes": 31944416,
+        "paths": 32,
+        "payloadSha256": "45a7cd98cbc3508c7022a5df08d6ba571f518cbadc3dadc0695fb03cef879d74",
+        "planSha256": "5443290d143e3a67598bbc9402f56a06f02d7f3c01238db34c4548f7a633ff2c"
+      },
+      "unitdrafts": {
+        "archiveBytes": 72389,
+        "entries": 28,
+        "logicalBytes": 254818,
+        "paths": 3,
+        "payloadSha256": "4af2230457674c555ea119617e51cf7410fd82dd92b50ceee5f468658a2d821d",
+        "planSha256": "724d56fad5a961c50b8c54856895b111526869127d43e4c633da76439a46f456"
+      },
+      "unpromoted": {
+        "archiveBytes": 47281675,
+        "entries": 596,
+        "logicalBytes": 102084853,
+        "paths": 5,
+        "payloadSha256": "03ccad1e7a95f2a4981b6aca89c8a0e4fd06e2fbc59c8153d109398bab4c4e71",
+        "planSha256": "5093e82295d96c40a937ba07a8465438ee18c981c5de15ad03905fc6d08bcec1"
+      }
+    },
+    "liveReferences": 0,
+    "normalizedFiles": 43,
+    "observedChangeBytes": 25017831424,
+    "originalFreeBytes": 8254312448,
+    "originalLocationsPresent": 0,
+    "remainingHarnessFixtures": 0,
+    "storage": "private_same_host",
+    "totals": {
+      "archiveBytes": 4430085902,
+      "entries": 1309060,
+      "logicalBytes": 28772797748,
+      "paths": 1952
+    },
+    "updatedOfficialServices": 2
+  },
+  "rechecked": {
+    "live": {
+      "production": {
+        "errors": 0,
+        "terminalInconsistent": 0,
+        "unchangedProcesses": true,
+        "verifiedRecoveryPaths": true,
+        "restarts": 0
+      },
+      "candidate": {
+        "errors": 0,
+        "terminalInconsistent": 0,
+        "unchangedProcesses": true,
+        "verifiedRecoveryPaths": true,
+        "restarts": 0
+      },
+      "qqbot": {
+        "errors": 0,
+        "terminalInconsistent": 0,
+        "unchangedProcesses": true,
+        "verifiedRecoveryPaths": true,
+        "restarts": 0
+      }
+    },
+    "webCheckedAt": "2026-12-21T10:56:03.015473+00:00",
+    "officialCheckedAt": "2026-12-21T10:56:08.216636+00:00",
+    "publicReadiness": {
+      "status": "ready",
+      "stale": false,
+      "cacheControlNoStore": true,
+      "components": {
+        "database": "ready",
+        "worker": "ready",
+        "codex": "ready",
+        "simc": "ready",
+        "worker_chat": "ready",
+        "worker_poe2": "ready",
+        "worker_poe2_import": "ready",
+        "worker_simc": "ready",
+        "qq_connect": "ready"
+      },
+      "at": "2026-12-21 10:55:44 UTC"
+    },
+    "publicStatus": {
+      "/": 200,
+      "/poe2": 200,
+      "/simc": 200,
+      "/poe2-candidate/": 404,
+      "/poe2-candidate/api/v2/poe2/builds": 404,
+      "/test/": 410,
+      "/web-candidate/": 410,
+      "/api/v2-candidate/": 410
+    },
+    "publicWebFilesMatched": 21,
+    "entryPointsMatched": 3,
+    "retiredUnitsMasked": 4,
+    "imageRetentionTimerActive": true
+  }
+}

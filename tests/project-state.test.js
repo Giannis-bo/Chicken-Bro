@@ -595,6 +595,36 @@ test('project state records the accepted production boundary and completed local
   })
 })
 
+test('maintenance evidence reconciles restored archives with the Web and QQBot releases', () => {
+  const state = readJson('docs/project-state.json')
+  const record = state.currentDelivery.maintenance
+  const bytes = fs.readFileSync(path.join(repositoryRoot, record.cleanupEvidence))
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), record.cleanupSha256)
+  const result = JSON.parse(bytes)
+  assert.equal(result.webReceiptSha256, state.currentProduction.receiptSha256)
+  assert.equal(result.officialReceiptSha256, state.currentOfficialRelease.receiptSha256)
+  assert.equal(result.retentionReceiptSha256, state.jointRelease.privateCopyRetention.reconciliationSha256)
+  const { cloud } = result
+  const batches = Object.values(cloud.groups)
+  assert.ok(batches.length > 0)
+  assert.equal(batches.length, cloud.batches)
+  assert.equal(cloud.allArchivesVerified, true)
+  assert.equal(cloud.liveReferences, 0)
+  assert.equal(cloud.originalLocationsPresent, 0)
+  assert.equal(cloud.remainingHarnessFixtures, record.automationFixturesAfterRun)
+  assert.equal(cloud.observedChangeBytes, cloud.finalFreeBytes - cloud.originalFreeBytes)
+  for (const field of ['paths', 'entries', 'logicalBytes', 'archiveBytes']) {
+    assert.equal(cloud.totals[field], batches.reduce((sum, batch) => sum + batch[field], 0), field)
+  }
+  for (const batch of batches) {
+    assert.match(batch.planSha256, /^[a-f0-9]{64}$/)
+    assert.match(batch.payloadSha256, /^[a-f0-9]{64}$/)
+  }
+  const guide = fs.readFileSync(path.join(repositoryRoot, state.currentDelivery.evidence), 'utf8')
+  assert.match(result.cloudReceiptSha256, /^[a-f0-9]{64}$/)
+  assert.ok(guide.includes(result.cloudReceiptSha256))
+})
+
 test('the September retention check separates already-absent files from newly removed data', () => {
   const entry = readJson('docs/project-state.json').jointRelease.privateCopyRetention
   const bytes = fs.readFileSync(path.join(repositoryRoot, entry.lastReconciliation))

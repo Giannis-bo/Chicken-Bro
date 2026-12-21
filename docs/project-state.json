@@ -877,7 +877,9 @@
       "testLoginPublicStatus": 404,
       "legacyLocations": 410,
       "configurationSource": "verified_host_snapshot_and_units",
-      "automationFixturesAfterRun": 0
+      "automationFixturesAfterRun": 0,
+      "cleanupEvidence": "artifacts/verification/2026-12-21-maintenance/maintenance.json",
+      "cleanupSha256": "c1772b126142e53a067c6fbe83907cdf1dab852342c2f789d1243cb1de72c265"
     }
   },
   "delivery20261221Guidance": {
