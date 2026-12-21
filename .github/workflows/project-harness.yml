@@ -45,6 +45,13 @@ jobs:
           python-version: '3.11'
           cache: pip
 
+      - name: Validate isolated cloud suite receipts for changed sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python -m unittest tests.cloud_receipts_test
+          python scripts/cloud_receipts.py verify --base "$BASE_SHA" --head "$GITHUB_SHA"
+
       - name: Install Node dependencies
         run: npm ci
 

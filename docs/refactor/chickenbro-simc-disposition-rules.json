@@ -2,6 +2,25 @@
   "schemaVersion": 1,
   "rules": [
     {
+      "id": "architecture-reliability-20261221",
+      "disposition": "keep",
+      "category": "current-release-evidence",
+      "owner": "control_and_cleanup",
+      "reason": "Keep cloud suite receipts, independent reviews and recoverable release tooling.",
+      "prefixes": [
+        "artifacts/verification/2026-12-21-p1-reliability/",
+        "artifacts/verification/2026-12-21-architecture/",
+        "artifacts/verification/cloud-suites/"
+      ],
+      "paths": [
+        "scripts/cloud_receipts.py",
+        "tests/cloud_receipts_test.py",
+        "tests/app_simc_recovery_postgres_test.py",
+        "tests/app_worker_lanes_postgres_test.py",
+        "tests/app_worker_lanes_test.py"
+      ]
+    },
+    {
       "id": "web-validation-retirement-20261218",
       "disposition": "keep",
       "category": "current-release-evidence",
@@ -51,7 +70,7 @@
       "disposition": "keep",
       "category": "target-product",
       "owner": "qq_official",
-      "reason": "Official WoW bot restricted to the existing single test group; independent of retired NapCat.",
+      "reason": "Official WoW bot restricted to the two authorized test groups, independent of retired NapCat.",
       "prefixes": [
         "server/app/channels/qq_official/",
         "server/qq-official/",
