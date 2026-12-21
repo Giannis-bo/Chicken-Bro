@@ -384,6 +384,16 @@ test('current release links the normalized units, retained Web files and isolate
   assert.equal(receipt.sourceCommit, checks.sourceCommit)
   assert.equal(receipt.label, record.releaseDirectory)
   assert.equal(receipt.releasePin, record.manifestSha256)
+  assert.equal(receipt.executor, checks.runner)
+  const runbook = fs.readFileSync(path.join(repositoryRoot, 'docs/chickenbro-simc-production-runbook.md'), 'utf8')
+  const [section] = runbook.split('## 当前双游戏和官方渠道').slice(1)
+  const commands = section.split('\n## ')[0].split('```bash\n')[1].split('```')[0]
+  for (const binding of [
+    'runner=' + receipt.executor,
+    'pin=' + receipt.releasePin,
+    'label=' + receipt.label,
+    'echo "' + checks.runnerSha256 + '  $runner" | sudo sha256sum -c -',
+  ]) assert.ok(commands.split('\n').includes(binding), binding)
   assert.equal(receipt.parentManifest, parent.manifestSha256)
   assert.equal(current.parentDelivery, parent.deliveryPin)
   assert.equal(receipt.parentDelivery, current.parentDelivery)
@@ -538,7 +548,14 @@ test('all execution authorities and refactor evidence are explicit existing file
 test('every local link in retained Markdown resolves to another retained path', () => {
   const rules = loadRules(path.join(repositoryRoot, 'docs/refactor/chickenbro-simc-disposition-rules.json'))
   const retainedMarkdown = [
+    'AGENTS.md',
     'README.md',
+    'docs/badcase-evidence-contract.md',
+    'docs/badcase-workflow-operations.md',
+    'docs/development.md',
+    'docs/test-account-login.md',
+    'docs/user-guide.md',
+    readJson('docs/project-state.json').currentProduction.evidence,
     'docs/README.md',
     'docs/harness.md',
     'docs/roadmap.md',

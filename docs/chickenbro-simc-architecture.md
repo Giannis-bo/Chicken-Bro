@@ -125,4 +125,4 @@ Web 角色来源支持 Raider.IO 链接，或名称、服务器、地区三项�
 
 明确的命令用法在授权、去重、限流后直接回复。其他引导最多调用一次无工具模型。网关轮询按包含排队的 10 秒预算生成回复，投递节流和平台传输另计。模型最多运行 20 秒，迟到结果不得再次投递。两个查询线程都忙时仅领取引导作本地回复，普通查询保持排队。
 
-云端专用数据库执行 `npm run test:qqbot`；官方 `000`–`004` schema 不进入 Web 迁移。更新前绑定文件清单与 SHA，保留 root 私有文件恢复包及独立恢复数据库，空队列后仅重启官方两项服务。核对原群配置哈希、queryOnly、工具禁用、健康更新时间，以及 Web PIDs／目录／静态文件未变。不得自动扩大群范围或发送验证消息；群端业务验收须另有实际用户消息与回执证据。详见[引导与中文报告验证](../artifacts/verification/2026-12-21-guidance-localization/README.md)和[最初集成记录](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。
+官方数据使用独立的 `qq_channel` schema，迁移 `000`–`004` 仅用于官方数据库。相关操作见[专项验证](verification-matrix.md#官方-qqbot-测试群)和[部署与恢复](chickenbro-simc-production-runbook.md#官方-qqbot-测试群)。

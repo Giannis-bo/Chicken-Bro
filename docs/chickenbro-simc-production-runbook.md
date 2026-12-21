@@ -163,6 +163,8 @@ PoB 正式版使用 `3d6df1a6` 和独立编译的 LuaJIT，旧版使用原 `7d6f
 
 ## 官方 QQBot 测试群
 
-官方 WoW QQBot 独立于 Web 身份、Chat、SimC 与 POE2，源码为 `server/app/channels/qq_official/`，仅允许授权群 `1127827451`、`699343722`（第二群于 2026-10-22 授权并确认收到回复）。角色最近三场查询、WCL 战斗 v8 与无工具引导 v3 是当前能力。模型仅接收限定证据或引导规则，强制禁用继承工具与 MCP。发送使用消息时效、五次预算及不确定状态停发；撤群持久禁用已有和新成员。
+官方服务只处理[两个授权群的限定查询与引导](chickenbro-simc-architecture.md#官方-qqbot-测试群)。部署的 QQBot 运行包和 Web 包分开核验。操作前对照[本批恢复材料](../artifacts/verification/2026-12-21-maintenance/README.md)和[专项验证](verification-matrix.md#官方-qqbot-测试群)。
 
-云端专用数据库执行 `npm run test:qqbot`；官方 `000`–`004` schema 不进入 Web 迁移。更新前绑定文件清单与 SHA，保留 root 私有文件恢复包及独立恢复数据库，空队列后仅重启官方两项服务。核对原群配置哈希、queryOnly、工具禁用、健康更新时间，以及 Web PIDs／目录／静态文件未变。不得自动扩大群范围或发送验证消息；群端业务验收须另有实际用户消息与回执证据。详见[引导与中文报告验证](../artifacts/verification/2026-12-21-guidance-localization/README.md)和[最初集成记录](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。
+1. 绑定官方制品清单、发布配置和群授权摘要，核对专库、迁移和受限的恢复包。在独立库验证恢复。官方 SQL 不在 Web 数据库执行。
+2. 在发布锁内确认网关与队列空闲。更新官方包时仅重启 `chickenbro-qq-official` 与 `chickenbro-qq-official-worker`。记录 Web 进程、目录和静态文件，核对本步骤没有改变它们。
+3. 核对两个授权群的绑定、`queryOnly`、工具禁用、网关连接与最近心跳。遇到撤群时保留禁用状态，按上文单群恢复流程处理。禁止自动扩大范围或发送验证消息。

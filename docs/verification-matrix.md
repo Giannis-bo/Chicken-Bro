@@ -53,8 +53,8 @@ SimC 和 PoB 只在云端受控环境运行，不本地安装；POE2 测试和�
 
 ## 官方 QQBot 测试群
 
-官方 WoW QQBot 独立于 Web 身份、Chat、SimC 与 POE2，源码为 `server/app/channels/qq_official/`，仅允许授权群 `1127827451`、`699343722`（第二群于 2026-10-22 授权并确认收到回复）。角色最近三场查询、WCL 战斗 v8 与无工具引导 v3 是当前能力。模型仅接收限定证据或引导规则，强制禁用继承工具与 MCP。发送使用消息时效、五次预算及不确定状态停发；撤群持久禁用已有和新成员。
+按[群授权和渠道边界](chickenbro-simc-architecture.md#官方-qqbot-测试群)在云端专用测试库执行 `npm run test:qqbot`。验证授权群、非授权来源、重复消息、发送预算、撤群后拒绝访问和工具禁用。核对官方迁移 `000`–`004` 与 Web 迁移隔离。
 
 引导专项覆盖明确用法零调用、慢调用与长查询同时占用线程、等待过期、模型超时、冷却和迟到结果。验证一次回复且普通查询保持原顺序。隔离探针使用合成问题，分别记录回复耗时和上游耗时。
 
-云端专用数据库执行 `npm run test:qqbot`；官方 `000`–`004` schema 不进入 Web 迁移。更新前绑定文件清单与 SHA，保留 root 私有文件恢复包及独立恢复数据库，空队列后仅重启官方两项服务。核对原群配置哈希、queryOnly、工具禁用、健康更新时间，以及 Web PIDs／目录／静态文件未变。不得自动扩大群范围或发送验证消息；群端业务验收须另有实际用户消息与回执证据。详见[引导与中文报告验证](../artifacts/verification/2026-12-21-guidance-localization/README.md)和[最初集成记录](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。
+按[上线步骤](chickenbro-simc-production-runbook.md#官方-qqbot-测试群)核验网关与 Web 隔离。隔离检查不向群内投递，群端验收另需实际用户消息和回执。参见[本次部署验证](../artifacts/verification/2026-12-21-maintenance/README.md)、[引导专项](../artifacts/verification/2026-12-21-guidance-localization/README.md)和[最初集成](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。
