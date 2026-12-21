@@ -250,7 +250,7 @@ class PostgresChatRepository(ChatImageRepository):
                     (user_id, user_message_id),
                 )
                 row = cursor.fetchone()
-        return self._agent_run_from_row(row) if row is not None else None
+        return self.agent_run_from_row(row) if row is not None else None
 
     def get_run_by_idempotency(
         self,
@@ -271,7 +271,7 @@ class PostgresChatRepository(ChatImageRepository):
                     (user_id, idempotency_key),
                 )
                 row = cursor.fetchone()
-        return self._agent_run_from_row(row) if row is not None else None
+        return self.agent_run_from_row(row) if row is not None else None
 
     def recover_stale_agent_runs(
         self,
@@ -501,7 +501,7 @@ class PostgresChatRepository(ChatImageRepository):
         )
 
     @staticmethod
-    def _agent_run_from_row(row: Any) -> AgentRun:
+    def agent_run_from_row(row: Any) -> AgentRun:
         assistant_message_id = _row_value(row, "assistant_message_id", 4)
         finished_at = _row_value(row, "finished_at", 9)
         return AgentRun(

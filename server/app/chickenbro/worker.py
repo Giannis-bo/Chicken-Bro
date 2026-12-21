@@ -66,8 +66,7 @@ class ChatWorker:
         self.lease_seconds = lease_seconds
 
     def run_once(self):
-        self.executions.recover()
-        claim = self.executions.claim(lease_seconds=self.lease_seconds)
+        claim = self.executions.claim(lease_seconds=self.lease_seconds, recover_expired=True)
         if self.monitor:
             self.monitor.polled("chat")
         if claim is None:
@@ -90,13 +89,7 @@ class ChatWorker:
         pulse.start()
         try:
             repository = PostgresChatRepository(connect)
-            with connect() as conn:
-                with conn.cursor() as cur:
-                    cur.execute("""SELECT id,user_id,conversation_id,user_message_id,
-                        assistant_message_id,status,runtime_revision,public_error_code,
-                        started_at,finished_at,idempotency_key FROM chat.agent_runs
-                        WHERE id=%s AND user_id=%s""", (run_id,claim['user_id']))
-                    run = repository._agent_run_from_row(cur.fetchone())
+            run = claim['run']
             principal = Principal(user_id=claim['user_id'], session_kind='web_cookie')
             codex = self.codex_factory(claim, connect) if self.codex_factory else self.codex
             application = ChatApplication(repository=repository, codex=codex)

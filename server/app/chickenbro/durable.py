@@ -27,44 +27,55 @@ class PostgresChatExecutions:
     def __init__(self, connection_factory):
         self.connect = connection_factory
 
-    def claim(self, *, lease_seconds=30):
+    def claim(self, *, lease_seconds=30, recover_expired=False):
+        from server.app.chickenbro.repository import PostgresChatRepository
         token = uuid4()
         with self.connect() as conn:
             with conn.cursor() as cur:
+                if recover_expired:
+                    self._recover(cur, None)
                 cur.execute("""WITH candidate AS (
                     SELECT run_id FROM chat.executions WHERE stage='pending'
                     ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1)
                     UPDATE chat.executions e SET stage='running', lease_token=%s,
-                        lease_expires_at=now()+make_interval(secs=>%s), heartbeat_at=now(),
+                        lease_expires_at=clock_timestamp()+make_interval(secs=>%s), heartbeat_at=now(),
                         execution_started_at=now(), updated_at=now()
-                    FROM candidate c WHERE e.run_id=c.run_id
-                    RETURNING e.run_id,e.user_id,e.lease_token""", (token, lease_seconds))
+                    FROM candidate c, chat.agent_runs r WHERE e.run_id=c.run_id
+                        AND r.id=e.run_id AND r.user_id=e.user_id
+                    RETURNING e.lease_token,r.id,r.user_id,r.conversation_id,r.user_message_id,
+                        r.assistant_message_id,r.status,r.runtime_revision,r.public_error_code,
+                        r.started_at,r.finished_at,r.idempotency_key""", (token, lease_seconds))
                 row = cur.fetchone()
                 if row is None:
                     return None
-                return dict(zip(('run_id', 'user_id', 'lease_token'), row))
+                run = PostgresChatRepository.agent_run_from_row(row[1:])
+                return {'run_id': run.id, 'user_id': run.user_id, 'lease_token': row[0], 'run': run}
 
     def recover(self, user_id=None):
         # Lock execution before run, matching guarded writes. Only expired
         # executions are failed; pending admissions survive API/worker restart.
         with self.connect() as conn:
             with conn.cursor() as cur:
-                cur.execute("""SELECT run_id FROM chat.executions
-                    WHERE ((stage='running' AND lease_expires_at<=now())
-                       OR (stage='pending' AND created_at<now()-interval '540 seconds'))
-                    AND (%s::uuid IS NULL OR user_id=%s)
-                    FOR UPDATE SKIP LOCKED""",(user_id,user_id))
-                rows = cur.fetchall()
-                for (run_id,) in rows:
-                    cur.execute("""UPDATE chat.agent_runs SET status='failed',
-                        public_error_code='CODEX_EXECUTION_FAILED',finished_at=now()
-                        WHERE id=%s AND status='streaming'""", (run_id,))
-                    # If answer committed before worker died, retain success.
-                    cur.execute("""UPDATE chat.executions e SET stage=r.status,
-                        interruption_reason=CASE WHEN r.status='failed' THEN 'worker_interrupted' ELSE '' END,
-                        lease_token=NULL,lease_expires_at=NULL,updated_at=now()
-                        FROM chat.agent_runs r WHERE e.run_id=%s AND r.id=e.run_id""", (run_id,))
-                return len(rows)
+                return self._recover(cur, user_id)
+
+    @staticmethod
+    def _recover(cur, user_id):
+        cur.execute("""SELECT run_id FROM chat.executions
+            WHERE ((stage='running' AND lease_expires_at<=now())
+               OR (stage='pending' AND created_at<now()-interval '540 seconds'))
+            AND (%s::uuid IS NULL OR user_id=%s)
+            FOR UPDATE SKIP LOCKED""",(user_id,user_id))
+        rows = cur.fetchall()
+        for (run_id,) in rows:
+            cur.execute("""UPDATE chat.agent_runs SET status='failed',
+                public_error_code='CODEX_EXECUTION_FAILED',finished_at=now()
+                WHERE id=%s AND status='streaming'""", (run_id,))
+            # If answer committed before worker died, retain success.
+            cur.execute("""UPDATE chat.executions e SET stage=r.status,
+                interruption_reason=CASE WHEN r.status='failed' THEN 'worker_interrupted' ELSE '' END,
+                lease_token=NULL,lease_expires_at=NULL,updated_at=now()
+                FROM chat.agent_runs r WHERE e.run_id=%s AND r.id=e.run_id""", (run_id,))
+        return len(rows)
 
     def heartbeat(self, run_id, token, *, lease_seconds=30):
         with self.guarded_connection(run_id, token)() as conn:

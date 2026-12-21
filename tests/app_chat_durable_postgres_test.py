@@ -74,6 +74,17 @@ class DurableChatPostgresTest(unittest.TestCase):
         with self.connect() as conn:
             self.assertEqual(conn.execute('SELECT stage FROM chat.executions WHERE run_id=%s', (run_id,)).fetchone(), ('succeeded',))
 
+    def test_worker_claim_recovers_and_returns_the_owned_run_in_one_connection(self):
+        from server.app.chickenbro.durable import PostgresChatExecutions
+        from unittest.mock import Mock
+        connect = Mock(side_effect=self.connect)
+        run_id = self.admit()
+        claim = PostgresChatExecutions(connect).claim(recover_expired=True)
+        self.assertEqual(connect.call_count, 1)
+        self.assertEqual(claim['run'].id, run_id)
+        self.assertEqual(claim['run'].user_id, self.owner)
+        self.assertEqual(claim['run'].conversation_id, self.conversation.id)
+
     def test_draft_batches_preserve_first_text_offsets_replay_and_parallel_readers(self):
         from unittest.mock import patch
         from server.app.chickenbro.worker import ChatWorker
