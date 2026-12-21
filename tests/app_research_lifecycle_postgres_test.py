@@ -293,7 +293,10 @@ class ResearchPostgresTest(unittest.TestCase):
             run = self.admit(content)
             gateway = ChickenbroSourceGateway(query_service=Service(),
                 research_budget_factory=lambda context: self.store(context.run_id, context.principal.user_id))
-            process = FakeProcess(answer())
+            events = answer()
+            response = next(item for item in events if item.get('id') == 2)
+            response['result'].update(model=SERVICE_MODEL, reasoningEffort=SERVICE_EFFORT)
+            process = FakeProcess(events)
             with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'CODEX_HOME':directory}):
                 # Real PoB fixtures enable managed profile validation. Keep this fake
                 # transport independent of operator profiles while enforcing that contract.
