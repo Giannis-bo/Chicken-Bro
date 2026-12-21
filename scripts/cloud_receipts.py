@@ -17,7 +17,7 @@ COMMON = ("server/app/integrations/", "server/app/platform/", "server/app/chicke
           "scripts/cloud_receipts.py", ".github/workflows/project-harness.yml", "package.json", "package-lock.json")
 QQ = ("server/app/channels/", "server/qq-official/", "tests/app_qq_")
 RESEARCH_TESTS = ("tests/app_research_lifecycle_postgres_test.py", "tests/app_research_budget_test.py")
-POE = RESEARCH_TESTS + ("server/app/poe2/", "server/app/api/", "server/app/main.py", "server/poe2", "server/chickenbro_native_mcp",
+POE = RESEARCH_TESTS + ("tests/app_chickenbro_codex_adapter_test.py", "server/app/poe2/", "server/app/api/", "server/app/main.py", "server/poe2", "server/chickenbro_native_mcp",
        "tests/app_poe2_", "tests/app_architecture_test.py", "tests/app_worker_lanes")
 HEX = re.compile("[0-9a-f]{64}")
 

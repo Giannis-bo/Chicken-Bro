@@ -284,7 +284,9 @@ class ResearchPostgresTest(unittest.TestCase):
 
     def test_adapter_passes_trusted_context_and_disables_native_search_only_when_ended(self):
         import tempfile
+        from unittest.mock import patch
         from server.app.chickenbro.codex_adapter import NativeCodexChatAdapter
+        from server.app.chickenbro.model_profile import SERVICE_MODEL, SERVICE_EFFORT
         from server.app.identity.domain import Principal
         from tests.app_chickenbro_codex_adapter_test import FakeProcess, answer
         for content, expected in [('问题', 'live'), ('/结束研究', 'disabled'), ('/新研究\n另一个问题', 'live')]:
@@ -292,8 +294,12 @@ class ResearchPostgresTest(unittest.TestCase):
             gateway = ChickenbroSourceGateway(query_service=Service(),
                 research_budget_factory=lambda context: self.store(context.run_id, context.principal.user_id))
             process = FakeProcess(answer())
-            with tempfile.TemporaryDirectory() as directory:
-                adapter = NativeCodexChatAdapter(enabled=True, jobs_dir=directory,
+            with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {'CODEX_HOME':directory}):
+                # Real PoB fixtures enable managed profile validation. Keep this fake
+                # transport independent of operator profiles while enforcing that contract.
+                Path(directory, 'research-fixture.config.toml').write_text(
+                    f'model = "{SERVICE_MODEL}"\nmodel_reasoning_effort = "{SERVICE_EFFORT}"\n')
+                adapter = NativeCodexChatAdapter(enabled=True, jobs_dir=directory, profile='research-fixture',
                     source_gateway=gateway, popen=lambda *a, **kw: process)
                 list(adapter.stream_for_chat(principal=Principal(self.owner, 'web_cookie'),
                     conversation_id=self.conversation, run_id=run, prompt=content, timeout_seconds=30))
