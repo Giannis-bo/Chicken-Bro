@@ -39,6 +39,7 @@
 
 | 日期 | 已交付内容 | 批次证据 |
 | --- | --- | --- |
+| 2026-12-21 | 官方 QQBot 引导回复时限、SimC 中文名称和阶段报告读回 | [验证与回退](../artifacts/verification/2026-12-21-guidance-localization/README.md) |
 | 2026-12-21 | 双游戏队列、SimC 终态、POE2 异步导入、历史分页及官方 QQBot 监测 | [复审、验收与恢复](../artifacts/verification/2026-12-21-architecture/README.md) |
 | 2026-12-18 | Web 复审修复、构筑导出一致性和隔离站回退演练 | [复审记录](../artifacts/verification/2026-12-18-game-review/README.md) |
 | 2026-12-18 | 魔兽世界多版本问答、SimC 71535、POE2 双引擎、Codex 0.179.0、GPT-6.3 Astra xhigh 与 www 证书 | [版本与恢复记录](../artifacts/verification/2026-12-18-game-refresh/README.md) |
@@ -54,6 +55,28 @@
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
 ## 当前双游戏和官方渠道（2026-12-21）
+
+正式站与验收站共用后端 `/opt/chickenbro-releases/arch-20261221-8ae8eb63a653bfd4-q`。官方 QQBot 使用 `/opt/chickenbro-qq-official-releases/arch-20261221-8ae8eb63a653bfd4-q`，仍限原两个授权群。两套 H5 保持上一批的独立路径，未新增迁移。对照[运行记录](../artifacts/verification/2026-12-21-guidance-localization/release.json)与[制品清单](../artifacts/verification/2026-12-21-guidance-localization/delivery.json)核实服务和源码。
+
+默认核验正式站恢复条件。目标可选 `production`、`candidate` 或 `qqbot`。将 `check-recovery` 改为 `verify` 可核验激活后的进程、配置和运行版本。
+
+```bash
+set -eu
+runner=/var/lib/chickenbro-architecture-20261221/exec-95ccb410add33153/chb-arch-prepare-eaa7e16768.py
+echo "7295dec4d7cb5566081f56353945562341ba9e8493a6c22c9517a8784fb3082f  $runner" | sudo sha256sum -c -
+target=production
+label=arch-20261221-8ae8eb63a653bfd4-q
+pin=8de7274d5dd8903db35ffa52a3066fcdda1113fddb79034da3ec3efb15fbc574
+sudo /opt/chickenbro-runtime/bin/python -I -B "$runner" check-recovery "$label" "$pin" "$target"
+```
+
+经授权回退时，确认本目标和恢复检查通过后，将动作换成 `rollback`。恢复到 `arch-20261221-b98c825f666801c5-a` 对应后端或官方程序，保留 H5 和业务新写入。再执行 `previous`，核对用户隔离、历史指标、队列和网关。回退会恢复原引导策略及中文目录。只在隔离环境恢复数据库备份，禁止覆盖线上数据。
+
+若切换期间发生单群撤销，须先确认原另一授权群有效，按顺序使用 `check-recovery-remaining`、`rollback-remaining`、`previous-remaining` 核验和恢复官方服务，持久保留撤群状态。禁止使用单群恢复命令部署新版本。
+
+## 上一批双游戏和官方渠道（2026-12-21）
+
+以下记录仅适用于前一批服务身份。
 
 正式站和双游戏验收站共用后端 `/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a`，两套 H5 分别使用正式站和验收站的路径前缀。官方 QQBot 运行于 `/opt/chickenbro-qq-official-releases/arch-20261221-b98c825f666801c5-a`，仍限两个已授权群。对照[上线记录](../artifacts/verification/2026-12-21-architecture/release.json)和[逐文件清单](../artifacts/verification/2026-12-21-architecture/delivery.json)核对实际指针、配置、进程和摘要。
 
@@ -115,6 +138,6 @@ PoB 正式版使用 `3d6df1a6` 和独立编译的 LuaJIT，旧版使用原 `7d6f
 
 ## 官方 QQBot 测试群
 
-官方 WoW QQBot 独立于 Web 身份、Chat、SimC 与 POE2，源码为 `server/app/channels/qq_official/`，仅允许授权群 `1127827451`、`699343722`（第二群于 2026-10-22 授权并确认收到回复）。角色最近三场查询、WCL 战斗 v8 与无工具引导 v2 是当前能力。模型仅接收限定证据或引导规则，强制禁用继承工具与 MCP。发送使用消息时效、五次预算及不确定状态停发；撤群持久禁用已有和新成员。
+官方 WoW QQBot 独立于 Web 身份、Chat、SimC 与 POE2，源码为 `server/app/channels/qq_official/`，仅允许授权群 `1127827451`、`699343722`（第二群于 2026-10-22 授权并确认收到回复）。角色最近三场查询、WCL 战斗 v8 与无工具引导 v3 是当前能力。模型仅接收限定证据或引导规则，强制禁用继承工具与 MCP。发送使用消息时效、五次预算及不确定状态停发；撤群持久禁用已有和新成员。
 
-云端专用数据库执行 `npm run test:qqbot`；官方 `000`–`004` schema 不进入 Web 迁移。更新前绑定文件清单与 SHA，保留 root 私有文件恢复包及独立恢复数据库，空队列后仅重启官方两项服务。核对原群配置哈希、queryOnly、工具禁用、健康更新时间，以及 Web PIDs／目录／静态文件未变。不得自动扩大群范围或发送验证消息；群端业务验收须另有实际用户消息与回执证据。详见 [本轮记录](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。
+云端专用数据库执行 `npm run test:qqbot`；官方 `000`–`004` schema 不进入 Web 迁移。更新前绑定文件清单与 SHA，保留 root 私有文件恢复包及独立恢复数据库，空队列后仅重启官方两项服务。核对原群配置哈希、queryOnly、工具禁用、健康更新时间，以及 Web PIDs／目录／静态文件未变。不得自动扩大群范围或发送验证消息；群端业务验收须另有实际用户消息与回执证据。详见[引导与中文报告验证](../artifacts/verification/2026-12-21-guidance-localization/README.md)和[最初集成记录](../artifacts/verification/2026-10-16-qqbot-integration/README.md)。

@@ -1,0 +1,595 @@
+{
+  "recordedAt": "2026-12-21",
+  "label": "arch-20261221-8ae8eb63a653bfd4-q",
+  "sourceCommit": "5cd6e1fc368be4d011f6015f43684da3ac0a496c",
+  "pushedBeforeDeployment": "2cb4e0ed0f6a612fb141180efbd7ab5a21b8832f",
+  "review": {
+    "independent": true,
+    "priorContext": false,
+    "method": "static review",
+    "firstRevision": "c9c45c73ac13d973a6388acb8ad2b9ddd99c867d",
+    "firstDecision": "blocked",
+    "approvedRevision": "2cb4e0ed0f6a612fb141180efbd7ab5a21b8832f",
+    "decision": "approved",
+    "closed": [
+      "saturated guidance dispatch",
+      "phase aggregation and public report readback"
+    ]
+  },
+  "parentManifest": "9a90ec453e688a4d16f368a3d7ad8fa66ee6a7b325c91ade5f4e7eb31f5ade15",
+  "parentDelivery": "b98c825f666801c570c0b851477d1653e4dd629b2d447cb9712f295095bc7cff",
+  "deliveryPin": "8ae8eb63a653bfd407f3c436b4d18835139aa7519a9770e5d4dba548046a0035",
+  "releasePin": "8de7274d5dd8903db35ffa52a3066fcdda1113fddb79034da3ec3efb15fbc574",
+  "preReleaseSha256": "9dda27fbb18641274c837f7f835215b58154bf18cc4c848ac3f5773a5816c429",
+  "coverageSha256": "dc1bd9f4a1f05f76115ba89d38d58a08a799720e78b8ad9ef6a93c323947c29e",
+  "toolManifestSha256": "95ccb410add3315363dca3ed964bb3d5757fa5f3fac9a96cf0fda244cfa22272",
+  "executor": {
+    "path": "/var/lib/chickenbro-architecture-20261221/exec-95ccb410add33153/chb-arch-prepare-eaa7e16768.py",
+    "sha256": "7295dec4d7cb5566081f56353945562341ba9e8493a6c22c9517a8784fb3082f"
+  },
+  "browserHarness": {
+    "driverSha256": "c7042fb8de9635235f3d1286b2f393ef9452ac7bdd54f675771ba63f6e936e6c",
+    "originalSha256": "6137bb6c8f9f3d1f46968a0670ac27b46b19c8ae697698be47cee8f8a2745793",
+    "folder": "/var/lib/chickenbro-architecture-20261221/exec-95ccb410add33153/browser-c7042fb8de963523",
+    "commit": "ba88d42cc43f4c30f0a2db4f7bab29752176a33e",
+    "firstRun": "candidate timeout returning to the task list after the first report",
+    "change": "match optional CSS arrow in accessible button name and wait for task row after returning",
+    "runtimeChanged": false
+  },
+  "model": {
+    "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+    "slug": "gpt-6.3-astra",
+    "effort": "xhigh",
+    "version": "0.179.0"
+  },
+  "publicReadiness": {
+    "status": "ready",
+    "stale": false,
+    "cacheControlNoStore": true,
+    "components": {
+      "database": "ready",
+      "worker": "ready",
+      "codex": "ready",
+      "simc": "ready",
+      "worker_chat": "ready",
+      "worker_poe2": "ready",
+      "worker_poe2_import": "ready",
+      "worker_simc": "ready",
+      "qq_connect": "ready"
+    },
+    "at": "2026-12-21 08:09:47 UTC"
+  },
+  "publicEntryPointsMatched": 3,
+  "publicWebFilesMatched": 21,
+  "routes": {
+    "/": 200,
+    "/poe2": 200,
+    "/simc": 200,
+    "/poe2-candidate/": 404,
+    "/poe2-candidate/api/v2/poe2/builds": 404,
+    "/test/": 410,
+    "/web-candidate/": 410,
+    "/api/v2-candidate/": 410
+  },
+  "targets": {
+    "candidate": {
+      "target": "candidate",
+      "backend": "/opt/chickenbro-releases/arch-20261221-8ae8eb63a653bfd4-q",
+      "retainedPrevious": "/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a",
+      "services": [
+        "chickenbro-poe2-candidate-api",
+        "chickenbro-poe2-candidate-worker"
+      ],
+      "activatedAt": "2026-12-21T07:55:32.635360+00:00",
+      "observed": {
+        "target": "candidate",
+        "samples": 11,
+        "durationSeconds": 61.79,
+        "maxLatencyMs": 143.71,
+        "latencyMs": [
+          127.76,
+          109.01,
+          120.53,
+          111.91,
+          122.06,
+          117.25,
+          138.9,
+          108.63,
+          90.34,
+          143.71,
+          96.54
+        ],
+        "errorsSinceStart": 0,
+        "observedAt": "2026-12-21T08:02:35.971804+00:00"
+      },
+      "sameProcesses": true,
+      "emptyQueues": true,
+      "noRestarts": true,
+      "recovery": {
+        "tables": 28,
+        "verified": true,
+        "installedBefore": true,
+        "migrations": 0
+      },
+      "h5": "/var/www/chickenbro-web/releases/arch-20261221-b98c825f666801c5-a-candidate",
+      "simc": [
+        {
+          "case": "single",
+          "metric": 300548.4729281828,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "complete"
+        },
+        {
+          "case": "multi",
+          "metric": 987568.4170937542,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "complete"
+        },
+        {
+          "case": "talent",
+          "metric": 286819.08742349193,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "complete"
+        }
+      ],
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "catalogRevision": "5dd37b9a14abc1b733eaa9a45636d8a4b192a3b876d371162e85d921812a64c0",
+      "history": {
+        "reports": {
+          "complete": 18
+        },
+        "byBuild": {
+          "12.1.7.71535": 18
+        },
+        "phaseReports": 0,
+        "validatedMetricsAndProvenance": 18
+      },
+      "browser": [
+        {
+          "width": 1440,
+          "height": 1000,
+          "case": "single",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "case": "multi",
+          "abilities": 16,
+          "buffs": 55
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "case": "talent",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "case": "single",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "case": "multi",
+          "abilities": 16,
+          "buffs": 55
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "case": "talent",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "case": "single",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "case": "multi",
+          "abilities": 16,
+          "buffs": 55
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "case": "talent",
+          "abilities": 15,
+          "buffs": 55
+        }
+      ],
+      "chat": [
+        {
+          "game": "wow",
+          "event": "completed",
+          "deltas": 1,
+          "status": "succeeded",
+          "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+          "tools": [
+            [
+              "simc.get",
+              "completed"
+            ]
+          ]
+        }
+      ],
+      "sessionsRevoked": true,
+      "secondOwnerDenied": true,
+      "previousHistory": true,
+      "guestRejected": true,
+      "csrfRejected": true,
+      "completedActions": {
+        "preflight": "2026-12-21 07:55:15 UTC",
+        "apply": "2026-12-21 07:55:45 UTC",
+        "verify": "2026-12-21 07:55:51 UTC",
+        "check-recovery": "2026-12-21 07:55:55 UTC",
+        "static": "2026-12-21 07:56:10 UTC",
+        "simc": "2026-12-21 07:56:38 UTC",
+        "history": "2026-12-21 07:56:54 UTC",
+        "browser": "2026-12-21 08:00:35 UTC",
+        "chat": "2026-12-21 08:01:25 UTC",
+        "observe": "2026-12-21 08:02:40 UTC"
+      }
+    },
+    "production": {
+      "target": "production",
+      "backend": "/opt/chickenbro-releases/arch-20261221-8ae8eb63a653bfd4-q",
+      "retainedPrevious": "/opt/chickenbro-releases/arch-20261221-b98c825f666801c5-a",
+      "services": [
+        "chickenbro-api",
+        "chickenbro-worker"
+      ],
+      "activatedAt": "2026-12-21T08:03:21.322391+00:00",
+      "observed": {
+        "target": "production",
+        "samples": 11,
+        "durationSeconds": 61.81,
+        "maxLatencyMs": 149.64,
+        "latencyMs": [
+          118.74,
+          109.62,
+          117.39,
+          110.65,
+          149.64,
+          137.06,
+          93.93,
+          101.56,
+          114.9,
+          130.85,
+          119.25
+        ],
+        "errorsSinceStart": 0,
+        "observedAt": "2026-12-21T08:07:06.864814+00:00"
+      },
+      "sameProcesses": true,
+      "emptyQueues": true,
+      "noRestarts": true,
+      "recovery": {
+        "tables": 28,
+        "verified": true,
+        "installedBefore": true,
+        "migrations": 0
+      },
+      "h5": "/var/www/chickenbro-web/releases/arch-20261221-b98c825f666801c5-a-production",
+      "simc": [
+        {
+          "case": "single",
+          "metric": 296052.09584871144,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "complete"
+        },
+        {
+          "case": "multi",
+          "metric": 1008860.6152536152,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "complete"
+        },
+        {
+          "case": "talent",
+          "metric": 284561.45691138424,
+          "build": "12.1.7.71535",
+          "compiler": "chickenbro-simc-compiler-v6",
+          "config": "verified",
+          "localization": "complete"
+        }
+      ],
+      "engineRevision": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+      "catalogRevision": "5dd37b9a14abc1b733eaa9a45636d8a4b192a3b876d371162e85d921812a64c0",
+      "history": {
+        "reports": {
+          "complete": 180
+        },
+        "byBuild": {
+          "12.1.7.71535": 15,
+          "12.1.5.70391": 47,
+          "12.1.0.69933": 4,
+          "12.1.0.69814": 32,
+          "12.1.0.69299": 82
+        },
+        "phaseReports": 10,
+        "validatedMetricsAndProvenance": 180
+      },
+      "browser": [
+        {
+          "width": 1440,
+          "height": 1000,
+          "case": "single",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "case": "multi",
+          "abilities": 16,
+          "buffs": 55
+        },
+        {
+          "width": 1440,
+          "height": 1000,
+          "case": "talent",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "case": "single",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "case": "multi",
+          "abilities": 16,
+          "buffs": 55
+        },
+        {
+          "width": 390,
+          "height": 844,
+          "case": "talent",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "case": "single",
+          "abilities": 15,
+          "buffs": 55
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "case": "multi",
+          "abilities": 16,
+          "buffs": 55
+        },
+        {
+          "width": 844,
+          "height": 390,
+          "case": "talent",
+          "abilities": 15,
+          "buffs": 55
+        }
+      ],
+      "chat": [
+        {
+          "game": "wow",
+          "event": "completed",
+          "deltas": 1,
+          "status": "succeeded",
+          "revision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+          "tools": [
+            [
+              "simc.get",
+              "completed"
+            ]
+          ]
+        }
+      ],
+      "sessionsRevoked": true,
+      "secondOwnerDenied": true,
+      "previousHistory": true,
+      "guestRejected": true,
+      "csrfRejected": true,
+      "completedActions": {
+        "preflight": "2026-12-21 08:03:07 UTC",
+        "apply": "2026-12-21 08:03:33 UTC",
+        "verify": "2026-12-21 08:03:39 UTC",
+        "check-recovery": "2026-12-21 08:03:42 UTC",
+        "static": "2026-12-21 08:03:55 UTC",
+        "simc": "2026-12-21 08:04:23 UTC",
+        "history": "2026-12-21 08:04:45 UTC",
+        "browser": "2026-12-21 08:05:13 UTC",
+        "chat": "2026-12-21 08:05:58 UTC",
+        "observe": "2026-12-21 08:07:11 UTC"
+      }
+    },
+    "qqbot": {
+      "target": "qqbot",
+      "backend": "/opt/chickenbro-qq-official-releases/arch-20261221-8ae8eb63a653bfd4-q",
+      "retainedPrevious": "/opt/chickenbro-qq-official-releases/arch-20261221-b98c825f666801c5-a",
+      "services": [
+        "chickenbro-qq-official",
+        "chickenbro-qq-official-worker"
+      ],
+      "activatedAt": "2026-12-21T08:07:44.645242+00:00",
+      "observed": {
+        "target": "qqbot",
+        "samples": 11,
+        "durationSeconds": 61.13,
+        "maxLatencyMs": 68.94,
+        "latencyMs": [
+          66.89,
+          56.73,
+          68.94,
+          49.15,
+          67.16,
+          52.83,
+          52.18,
+          55.64,
+          49.86,
+          56.74,
+          48.45
+        ],
+        "errorsSinceStart": 0,
+        "observedAt": "2026-12-21T08:09:56.763315+00:00"
+      },
+      "sameProcesses": true,
+      "emptyQueues": true,
+      "noRestarts": true,
+      "recovery": {
+        "tables": 39,
+        "verified": true,
+        "installedBefore": false,
+        "migrations": 0
+      },
+      "approvedGroupCount": 2,
+      "queryOnly": true,
+      "gatewayReady": true,
+      "toolFreeGuidance": true,
+      "testMessagesSent": false,
+      "version": "bounded-model-guidance-v3",
+      "isolation": "in-memory dispatch, no QQ transport",
+      "guidance": [
+        {
+          "version": "bounded-model-guidance-v3",
+          "commands": 7,
+          "commandModelCalls": 0,
+          "commandBatchMs": 1.936,
+          "saturated": {
+            "outputs": 1,
+            "calls": 0,
+            "reason": "busy"
+          },
+          "samples": [
+            {
+              "case": "chat",
+              "delivered": "fallback",
+              "replySeconds": 10.028,
+              "calls": 1,
+              "modelResult": "ready",
+              "modelSeconds": 18.5,
+              "reason": "reply_deadline",
+              "modelError": null,
+              "outputs": 1
+            },
+            {
+              "case": "mplus",
+              "delivered": "fallback",
+              "replySeconds": 10.025,
+              "calls": 1,
+              "modelResult": "ready",
+              "modelSeconds": 13.43,
+              "reason": "reply_deadline",
+              "modelError": null,
+              "outputs": 1
+            },
+            {
+              "case": "capabilities",
+              "delivered": "model",
+              "replySeconds": 7.781,
+              "calls": 1,
+              "modelResult": "ready",
+              "modelSeconds": 7.75,
+              "reason": null,
+              "modelError": null,
+              "outputs": 1
+            }
+          ]
+        }
+      ],
+      "completedActions": {
+        "preflight": "2026-12-21 08:07:34 UTC",
+        "apply": "2026-12-21 08:07:59 UTC",
+        "verify": "2026-12-21 08:08:03 UTC",
+        "check-recovery": "2026-12-21 08:08:05 UTC",
+        "guidance": "2026-12-21 08:08:51 UTC",
+        "observe": "2026-12-21 08:09:59 UTC"
+      }
+    }
+  },
+  "servicesRechecked": {
+    "production": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "candidate": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "qqbot": {
+      "errors": 0,
+      "terminalInconsistent": 0,
+      "unchangedProcesses": true,
+      "verifiedRecoveryPaths": true,
+      "restarts": 0
+    },
+    "time": "2026-12-21T08:10:22.795868+00:00"
+  },
+  "checksCompletedUTC": "2026-12-21T08:10:22.795868+00:00",
+  "recovery": {
+    "restoreVerified": true,
+    "isolatedClusterStopped": true,
+    "retainedH5": true,
+    "previousBackend": "arch-20261221-b98c825f666801c5-a",
+    "newMigrations": 0,
+    "liveRollbackPerformed": false
+  },
+  "manualPostReleaseAcceptance": "not_claimed",
+  "toolSources": {
+    "artifacts/verification/2026-12-18-game-refresh/stage_release.py": "b14bc05c965a62028ce0833cd139f4a575e9a119a4c1403e90c891c1c8abed6c",
+    "artifacts/verification/2026-12-18-game-refresh/release_common.py": "560499d21172276693fede74f506a3b46ea1525d6e08728c758523a1f54fb78a",
+    "artifacts/verification/2026-12-18-game-refresh/activate_candidate.py": "d7b2e4ea7ffc2194dbc8a71fa8296e39d6247487b05b0677c0441ba458753a8e",
+    "artifacts/verification/2026-12-18-game-refresh/activate_web.py": "45db23414d8fed56ea7536e1e15c5f5cd4620d0de89fd077157e8d6f74c1cc51",
+    "artifacts/verification/2026-12-18-game-refresh/stage_official.py": "b156307cc89e6ffb6ec045dd8ccf30aa0fffdb9e5e8bc5b7ab35f2c022b67e4e",
+    "artifacts/verification/2026-12-18-game-refresh/accept_web.py": "7ce424db6cea77973c5a632ac3c09a00ca3db50df23f9eb5f2949c2eb7311bdd",
+    "artifacts/verification/2026-12-18-game-refresh/accept_simc.py": "c93a819e1c5c51718e5cc69f4e266a64cf31801c1f2a0fc89691b84e8cc8853d",
+    "artifacts/verification/2026-12-18-game-refresh/accept_guidance.py": "b560bb247d609e585b36c4de3c988d5b4aecdeb9d47b07700e23552a695a0d45",
+    "artifacts/verification/2026-12-18-game-review/review_guard.py": "e44af0cdc4ba8587bd780201e05455298a952b3383483538ddee743e55bc76d2",
+    "artifacts/verification/2026-12-18-game-review/stage_review.py": "a03be3c5679398a4ccfcabaecb5b24c7ed7567ec71558eddfbdc7a300c89a881",
+    "artifacts/verification/2026-12-18-game-review/review_pob.py": "28e7539387c3e96a48f7adf4c23e17a8e6c14dc1a27a08586cc021b4c8295e52",
+    "artifacts/verification/2026-12-18-game-review/activate_review.py": "8041502b61c5eae1cefceab0c00ca1be55d33d86abbd5adaf528e2d7f57a71f0",
+    "artifacts/verification/2026-12-18-game-review/test_recovery.py": "6aa8878fcdb0eb92caf9dcbd3984148de9a842cae639eba23e9af734ed0cc1d8",
+    "artifacts/verification/2026-12-21-architecture/recover_databases.py": "ffe32f04c5032545994d7de49fb70e2e27b9bbc56701d6818526b076b3ab9a1d",
+    "artifacts/verification/2026-12-21-architecture/deploy.py": "df91775e0621b4cbc79d43c666f2315f0ec4c8632051c9a8dc2b7ff731a5c367",
+    "artifacts/verification/2026-12-21-architecture/accept_release.py": "e334e015f66d7b803657d4d483bc35125a34c6d26e39066b7d6c313e4ff20552",
+    "artifacts/verification/2026-12-21-architecture/test_deploy.py": "acfc130b9f6b83dc1e17c6cf7334954c1683d2c226b315eba09118cb9a3054f6",
+    "artifacts/verification/2026-12-18-game-review/review_history.py": "7310551cd23014019d54afd847389709950c11326b68d876a6723c9480ef9ab1",
+    "artifacts/verification/2026-12-21-architecture/browser_release.cjs": "9f1a012d3a03bb444f6171406882688a6ac225f1d831ff6f08fb821759d8ea39",
+    "artifacts/verification/2026-12-21-guidance-localization/deploy_patch.py": "e34d3a1d54adb7d078d61c6d2664d69b34a1923673d31ac482425d2681ddcf25",
+    "artifacts/verification/2026-12-21-guidance-localization/accept_patch.py": "a84714fa2ad900aa3bbc164f5f15dfcca1b6c210ede2d37d8a97c98cbb7e70bf",
+    "artifacts/verification/2026-12-21-guidance-localization/browser_reports.cjs": "6137bb6c8f9f3d1f46968a0670ac27b46b19c8ae697698be47cee8f8a2745793",
+    "artifacts/verification/2026-12-21-guidance-localization/guidance_probe.py": "0a90f2b6ab086a76a45d99f8f08c7353d20b686d936e8caf6a716d9b3593b577",
+    "artifacts/verification/2026-12-21-guidance-localization/test_patch.py": "77c9d0262c0f8036e5e36e060015a4e2ff82c8f5b390dbb8186ad2a38d7e96aa"
+  }
+}

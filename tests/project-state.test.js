@@ -135,7 +135,7 @@ test('reviewed Web release retains its direct parent and binds business checks t
 
 test('architecture release binds tested sources, deployed packages, site health and rollback evidence', () => {
   const state = readJson('docs/project-state.json')
-  const record = state.currentProduction
+  const record = state.production20261221Architecture
   const folder = path.dirname(record.evidence)
   function verified(name, sha) {
     const bytes = fs.readFileSync(path.join(repositoryRoot, folder, name))
@@ -149,9 +149,9 @@ test('architecture release binds tested sources, deployed packages, site health 
   assert.equal(record.implementationCommit, delivery.sourceCommit)
   assert.equal(receipt.sourceCommit, delivery.sourceCommit)
   assert.equal(receipt.pushedBeforeDeployment, record.baseGit)
-  assert.equal(state.currentDelivery.evidence, record.evidence)
-  assert.equal(state.productSurfaces.web.releaseId, receipt.deliveryPin)
-  assert.equal(state.productSurfaces.web.previousReleaseId, state.production20261218Final.overlaySha256)
+  assert.equal(state.delivery20261221Architecture.evidence, record.evidence)
+  assert.equal(state.productSurfaces.web.previousReleaseId, receipt.deliveryPin)
+  assert.equal(record.previousReleaseId, state.production20261218Final.overlaySha256)
   assert.equal(receipt.parentManifest, state.production20261218Final.manifestSha256)
   assert.equal(record.manifestSha256, receipt.releasePin)
   assert.match(receipt.pushedBeforeDeployment, /^[a-f0-9]{40}$/)
@@ -176,9 +176,9 @@ test('architecture release binds tested sources, deployed packages, site health 
   assert.equal(guidanceChecks[0].timeoutSeconds, 20)
   assert.equal(guidanceChecks[0].configuredProxyFlags, true)
   assert.match(receipt.releasePin, /^[a-f0-9]{64}$/)
-  assert.equal(receipt.model.revision, state.currentDelivery.codex.runtimeRevision)
-  assert.equal(receipt.model.slug, state.currentDelivery.codex.model)
-  assert.equal(receipt.model.effort, state.currentDelivery.codex.reasoningEffort)
+  assert.equal(receipt.model.revision, state.delivery20261221Architecture.codex.runtimeRevision)
+  assert.equal(receipt.model.slug, state.delivery20261221Architecture.codex.model)
+  assert.equal(receipt.model.effort, state.delivery20261221Architecture.codex.reasoningEffort)
   const units = new Set()
   for (const name of ['production', 'candidate', 'qqbot']) {
     const service = receipt.targets[name]
@@ -199,7 +199,7 @@ test('architecture release binds tested sources, deployed packages, site health 
     assert.equal(service.observed.maxLatencyMs, Math.max(...service.observed.latencyMs))
     assert.ok(service.sameProcesses && service.noRestarts && service.emptyQueues)
     if (name === 'qqbot') {
-      assert.equal(state.productSurfaces.officialQqBot.cloudDirectory, service.backend)
+      assert.equal(state.productSurfaces.officialQqBot.previousCloudDirectory, service.backend)
       assert.equal(service.approvedGroupCount, 2)
       assert.ok(service.queryOnly && service.toolFreeGuidance && !service.testMessagesSent)
       continue
@@ -227,7 +227,7 @@ test('architecture release binds tested sources, deployed packages, site health 
       assert.ok(chat.deltas > 0 && chat.tools.some(([, state]) => state === 'completed'))
     }
   }
-  assert.equal(units.size, state.currentDelivery.codex.verifiedProcesses)
+  assert.equal(units.size, state.delivery20261221Architecture.codex.verifiedProcesses)
   assert.equal(receipt.publicWebFilesMatched, Object.keys(delivery.production).length)
   assert.equal(receipt.publicEntryPointsMatched, 3)
   assert.equal(receipt.publicReadiness.status, 'ready')
@@ -241,10 +241,122 @@ test('architecture release binds tested sources, deployed packages, site health 
   for (const route of ['/test/', '/web-candidate/', '/api/v2-candidate/']) assert.equal(receipt.routes[route], 410)
   assert.equal(receipt.publicWebFilesMatched, record.publicWebFilesMatched)
   assert.equal(Object.keys(delivery.web).length, record.runtimeFilesMatched)
-  assert.equal(Object.keys(delivery.qqbot).length, state.qqOfficialBot.cloudRuntimeFilesVerified)
+  assert.equal(Object.keys(delivery.qqbot).length, record.officialRuntimeFilesMatched)
   assert.ok(receipt.drill.workerOffline && receipt.drill.previousVerified && receipt.drill.idempotentReplay)
   assert.deepEqual(receipt.drill.resumedAttempts, { import: 1, calculation: 1 })
   assert.ok(Date.parse(receipt.targets.candidate.observed.observedAt) < Date.parse(receipt.targets.production.activatedAt))
+  assert.equal(receipt.manualPostReleaseAcceptance, 'not_claimed')
+})
+
+test('guidance and Chinese reports are verified against the deployed package and direct predecessor', () => {
+  const state = readJson('docs/project-state.json')
+  const record = state.currentProduction
+  const previous = state.production20261221Architecture
+  const folder = path.dirname(record.evidence)
+  const hash = bytes => createHash('sha256').update(bytes).digest('hex')
+  function readVerified(name, digest) {
+    const bytes = fs.readFileSync(path.join(repositoryRoot, folder, name))
+    assert.equal(hash(bytes), digest, name)
+    return JSON.parse(bytes)
+  }
+  const receipt = readVerified('release.json', record.receiptSha256)
+  const delivery = readVerified('delivery.json', receipt.deliveryPin)
+  const checks = readVerified('checks.json', receipt.preReleaseSha256)
+  const matrix = readVerified('coverage.json', receipt.coverageSha256)
+  const predecessor = readJson(path.dirname(previous.evidence) + '/delivery.json')
+  const surfaces = state.productSurfaces
+  assert.equal(record.evidence, state.currentDelivery.evidence)
+  assert.equal(receipt.label, record.releaseDirectory)
+  assert.equal(receipt.releasePin, record.manifestSha256)
+  assert.equal(receipt.parentManifest, previous.manifestSha256)
+  assert.equal(delivery.parentDelivery, previous.deliveryPin)
+  assert.equal(receipt.parentDelivery, surfaces.web.previousReleaseId)
+  assert.equal(receipt.deliveryPin, surfaces.web.releaseId)
+  assert.equal(receipt.deliveryPin, record.deliveryPin)
+  assert.equal(receipt.review.decision, 'approved')
+  assert.equal(receipt.review.approvedRevision, receipt.pushedBeforeDeployment)
+  assert.equal(record.baseGit, receipt.pushedBeforeDeployment)
+  assert.equal(record.implementationCommit, delivery.sourceCommit)
+  assert.equal(receipt.sourceCommit, checks.sourceCommit)
+  assert.equal(receipt.sourceCommit, delivery.sourceCommit)
+  assert.equal(checks.deliverySha256, receipt.deliveryPin)
+  assert.equal(receipt.model.revision, state.currentDelivery.codex.runtimeRevision)
+  assert.equal(hash(JSON.stringify(receipt.toolSources)), receipt.toolManifestSha256)
+  for (const [file, expected] of Object.entries(receipt.toolSources)) {
+    const actual = hash(fs.readFileSync(path.join(repositoryRoot, file)))
+    if (file === folder + '/browser_reports.cjs') {
+      assert.equal(expected, receipt.browserHarness.originalSha256)
+      assert.equal(actual, receipt.browserHarness.driverSha256)
+    } else assert.equal(actual, expected, file)
+  }
+  for (const key of ['web', 'qqbot']) {
+    const paths = Object.keys(delivery[key])
+    assert.equal(paths.length, key === 'web' ? record.runtimeFilesMatched : state.qqOfficialBot.cloudRuntimeFilesVerified)
+    assert.equal(paths.filter(file => delivery[key][file] !== predecessor[key][file]).length, key === 'web' ? 15 : 6)
+  }
+  const adapter = 'server/app/chickenbro/codex_adapter.py'
+  assert.equal(delivery.qqbot[adapter], delivery.web[adapter])
+  assert.equal(matrix.specializations.length, 33)
+  assert.equal(matrix.profiles.completed + matrix.defaultTalents.completed + matrix.supplement.completed, 354)
+  for (const group of [matrix.profiles, matrix.defaultTalents, matrix.supplement]) assert.equal(group.missingAfter, 0)
+  const services = new Set()
+  for (const [name, target] of Object.entries(receipt.targets)) {
+    assert.equal(path.basename(target.backend), receipt.label)
+    assert.equal(path.basename(target.retainedPrevious), previous.releaseDirectory)
+    assert.equal(target.observed.samples, 11)
+    assert.equal(target.observed.errorsSinceStart, 0)
+    assert.ok(target.observed.durationSeconds >= 60 && target.observed.maxLatencyMs < 3000)
+    assert.equal(target.observed.maxLatencyMs, Math.max(...target.observed.latencyMs))
+    assert.ok(target.sameProcesses && target.noRestarts && target.emptyQueues && target.recovery.verified)
+    assert.equal(target.recovery.migrations, 0)
+    for (const key of ['errors', 'terminalInconsistent', 'restarts']) assert.equal(receipt.servicesRechecked[name][key], 0)
+    for (const unit of target.services) services.add(unit)
+  }
+  assert.equal(services.size, state.currentDelivery.codex.verifiedProcesses)
+  const { candidate, production, qqbot } = receipt.targets
+  assert.ok(Date.parse(candidate.observed.observedAt) < Date.parse(production.activatedAt))
+  assert.ok(Date.parse(production.observed.observedAt) < Date.parse(qqbot.activatedAt))
+  for (const target of [candidate, production]) {
+    assert.deepEqual(delivery[target.target], predecessor[target.target])
+    assert.equal(path.basename(target.h5), previous.releaseDirectory + '-' + target.target)
+    assert.ok(target.sessionsRevoked && target.secondOwnerDenied && target.previousHistory && target.csrfRejected && target.guestRejected)
+    assert.equal(target.engineRevision, matrix.runtime)
+    assert.equal(target.catalogRevision, matrix.revision)
+    assert.deepEqual(target.simc.map(row => row.case), ['single', 'multi', 'talent'])
+    assert.ok(target.simc.every(row => row.metric > 0 && row.config === 'verified' && row.localization === 'complete'))
+    const historical = checks.historyReplay[target.target]
+    assert.equal(target.history.reports.complete, target.history.validatedMetricsAndProvenance)
+    assert.ok(target.history.reports.complete >= historical.reports.complete + 3)
+    assert.ok(target.history.phaseReports >= historical.phaseReports)
+    assert.equal(target.browser.length, 9)
+    for (const width of [1440, 390, 844]) {
+      const views = target.browser.filter(row => row.width === width)
+      assert.deepEqual(views.map(row => row.case), ['single', 'multi', 'talent'])
+      assert.ok(views.every(row => row.abilities > 0 && row.buffs > 0))
+    }
+    const turn = target.chat.at(-1)
+    assert.equal(turn.status, 'succeeded')
+    assert.equal(turn.event, 'completed')
+    assert.equal(turn.revision, receipt.model.revision)
+    assert.ok(turn.deltas > 0 && turn.tools.some(([tool, status]) => tool === 'simc.get' && status === 'completed'))
+  }
+  assert.equal(qqbot.approvedGroupCount, 2)
+  assert.ok(qqbot.toolFreeGuidance && qqbot.queryOnly && qqbot.gatewayReady && !qqbot.testMessagesSent)
+  assert.equal(qqbot.backend, surfaces.officialQqBot.cloudDirectory)
+  assert.equal(qqbot.version, 'bounded-model-guidance-v3')
+  for (const probe of [checks.guidance.stagedPackage, ...qqbot.guidance]) {
+    assert.equal(probe.commands, 7)
+    assert.equal(probe.commandModelCalls, 0)
+    assert.deepEqual(probe.saturated, { outputs: 1, calls: 0, reason: 'busy' })
+    assert.equal(probe.samples.length, 3)
+    assert.ok(probe.samples.every(sample => sample.outputs === 1 && sample.calls <= 1 && sample.replySeconds <= 10.5))
+  }
+  assert.ok(qqbot.guidance.some(probe => probe.samples.some(sample => sample.delivered === 'model' && sample.calls === 1)))
+  assert.equal(receipt.publicReadiness.status, 'ready')
+  assert.equal(receipt.publicReadiness.stale, false)
+  assert.ok(Object.values(receipt.publicReadiness.components).every(status => status === 'ready'))
+  assert.equal(receipt.publicWebFilesMatched, Object.keys(delivery.production).length)
+  assert.equal(receipt.publicEntryPointsMatched, 3)
   assert.equal(receipt.manualPostReleaseAcceptance, 'not_claimed')
 })
 
