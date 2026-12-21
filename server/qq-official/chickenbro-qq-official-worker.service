@@ -1,4 +1,5 @@
 [Unit]
+ConditionFileNotEmpty=/etc/systemd/system/chickenbro-qq-official-worker.service.d/zzz-refresh-20261218.conf
 Description=Chickenbro official QQ isolated queue monitor
 After=network-online.target postgresql.service
 Wants=network-online.target
@@ -7,7 +8,6 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/opt/chickenbro-qq-official-candidate-20261014
 EnvironmentFile=/etc/chickenbro-qq-official/runtime.env
 ExecStart=/opt/chickenbro-qq-official-runtime/bin/python -m server.app.worker.main --worker-id chickenbro-qq-official
 Restart=on-failure

@@ -1,9 +1,31 @@
 import copy
 from datetime import datetime, timezone
 import json
+from pathlib import Path
 import unittest
 
 import httpx
+
+
+class OfficialDeploymentTest(unittest.TestCase):
+    def test_both_services_require_the_release_configuration(self):
+        for suffix in ('', '-worker'):
+            name = f'chickenbro-qq-official{suffix}.service'
+            lines = (Path('server/qq-official') / name).read_text().splitlines()
+            unit = lines[lines.index('[Unit]') + 1:lines.index('[Service]')]
+            gate = f'ConditionFileNotEmpty=/etc/systemd/system/{name}.d/zzz-refresh-20261218.conf'
+            self.assertIn(gate, unit)
+            self.assertFalse(any(line.startswith('WorkingDirectory=') for line in lines))
+            self.assertFalse(any('candidate-20261014' in line for line in lines))
+
+    def test_old_one_off_commands_cannot_patch_or_probe_the_live_bot(self):
+        for file in ['deploy_query_presentation.py', 'deploy_battle_analysis.py',
+                     'deploy_character_queries.py', 'battle_probe.py']:
+            path = Path('server/qq-official') / file
+            code = path.read_text()
+            self.assertNotIn('/opt/chickenbro-qq-official-', code)
+            self.assertIn('raise SystemExit(', code)
+            self.assertIn('docs/chickenbro-simc-production-runbook.md', code)
 
 
 class OfficialPolicyTest(unittest.TestCase):

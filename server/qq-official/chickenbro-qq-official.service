@@ -1,5 +1,6 @@
 [Unit]
-Description=Chickenbro official QQ test-group channel
+ConditionFileNotEmpty=/etc/systemd/system/chickenbro-qq-official.service.d/zzz-refresh-20261218.conf
+Description=Chickenbro official QQ authorized group channel
 After=network-online.target postgresql.service
 Wants=network-online.target
 
@@ -7,7 +8,6 @@ Wants=network-online.target
 Type=simple
 User=ubuntu
 Group=ubuntu
-WorkingDirectory=/opt/chickenbro-qq-official-candidate-20261014
 EnvironmentFile=/etc/chickenbro-qq-official/runtime.env
 LoadCredential=credentials.json:/etc/chickenbro-qq-official/credentials.json
 LoadCredential=channel.json:/etc/chickenbro-qq-official/channel.json
