@@ -7,13 +7,18 @@ class OfficialRepository:
         if not self.allowed_groups or proactive_enabled:
             raise ValueError('official QQ requires explicit groups and no proactive sending')
 
-    def accept_official(self, event, timestamp):
-        accepted = self.accept(event)
-        # Complete the metadata crash gap on duplicate inbox delivery as well.
-        if event.bot == self.bot and event.group in self.allowed_groups:
-            with self.connect() as conn:
-                conn.execute('INSERT INTO qq_channel.official_messages(inbox_id,occurred_at)\n                    SELECT id,%s FROM qq_channel.inbox\n                    WHERE bot_id=%s AND group_id=%s AND message_id=%s AND sender_id=%s\n                    ON CONFLICT DO NOTHING', (timestamp,event.bot,event.group,event.message_id,event.sender))
-        return accepted
+    def _close_ineligible_queries(self, cursor):
+        # A disabled identity must not leave either an unclaimable query or a
+        # running lease. Never enqueue a new reply while settling it.
+        cursor.execute("""WITH blocked AS (
+            UPDATE qq_channel.inbox i SET state='failed'
+            FROM qq_channel.principals p,identity.users u WHERE i.user_id=p.user_id AND u.id=i.user_id
+            AND i.bot_id=%s AND i.state IN ('pending','running')
+            AND (NOT i.group_id=ANY(%s) OR NOT p.enabled OR u.status!='active')
+            RETURNING i.id)
+            UPDATE qq_channel.official_queries q SET completed_at=now(),lease_token=NULL,lease_expires_at=NULL
+            FROM blocked b WHERE q.inbox_id=b.id AND q.completed_at IS NULL""",
+                       (self.bot, list(self.allowed_groups)))
 
     def pending_outbox(self):
         with self.connect() as conn:
@@ -34,10 +39,11 @@ class OfficialRepository:
         with self.connect() as c:
             # Expired or exhausted replies remain recoverable through /状态.
             c.execute('''UPDATE qq_channel.outbox o SET state='failed'
-                FROM qq_channel.inbox i,qq_channel.official_messages m
+                FROM qq_channel.inbox i,qq_channel.official_messages m,qq_channel.principals p,identity.users u
                 WHERE o.inbox_id=i.id AND m.inbox_id=i.id AND i.bot_id=%s AND o.state='pending'
+                AND i.user_id=p.user_id AND u.id=i.user_id
                 AND (m.occurred_at<now()-interval '280 seconds' OR m.next_sequence>5
-                     OR NOT i.group_id=ANY(%s))''',(self.bot,list(self.allowed_groups)))
+                     OR NOT p.enabled OR u.status!='active' OR NOT i.group_id=ANY(%s))''',(self.bot,list(self.allowed_groups)))
             row=c.execute('''SELECT o.id,o.inbox_id,o.content,i.group_id,i.message_id,m.next_sequence
                 FROM qq_channel.outbox o JOIN qq_channel.inbox i ON i.id=o.inbox_id
                 JOIN qq_channel.official_messages m ON m.inbox_id=i.id
@@ -64,6 +70,10 @@ class OfficialRepository:
             c.execute('SELECT pg_advisory_xact_lock(719620260923)')
             c.execute('INSERT INTO qq_channel.official_group_revocations(bot_id,group_id) VALUES(%s,%s) ON CONFLICT DO NOTHING',(self.bot,group))
             c.execute('UPDATE qq_channel.principals SET enabled=false WHERE bot_id=%s AND group_id=%s',(self.bot,group))
+            self._close_ineligible_queries(c)
+            c.execute("""UPDATE qq_channel.outbox o SET state='failed' FROM qq_channel.inbox i
+                         WHERE o.inbox_id=i.id AND i.bot_id=%s AND i.group_id=%s AND o.state='pending'""",
+                      (self.bot,group))
 
 
 def deliver_one(repository,client):

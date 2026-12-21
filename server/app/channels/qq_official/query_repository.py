@@ -17,7 +17,7 @@ class QueryRepository(OfficialRepository):
                 VALUES(%s,%s,%s,%s,%s) ON CONFLICT(inbox_id,kind,part) DO NOTHING''',
                 (uuid4(),inbox_id,kind,index,part))
 
-    def accept(self, event):
+    def accept_official(self, event, timestamp):
         if event.bot != self.bot: raise ValueError('unexpected bot identity')
         if event.group not in self.allowed_groups: return False
         with self.connect() as c:
@@ -25,8 +25,15 @@ class QueryRepository(OfficialRepository):
             cur.execute('SELECT pg_advisory_xact_lock(719620260923)')
             if cur.execute('SELECT 1 FROM qq_channel.official_group_revocations WHERE bot_id=%s AND group_id=%s',
                            (event.bot,event.group)).fetchone(): return False
-            if cur.execute('SELECT 1 FROM qq_channel.inbox WHERE bot_id=%s AND group_id=%s AND message_id=%s',
-                           (event.bot,event.group,event.message_id)).fetchone(): return False
+            prior = cur.execute("""SELECT id,sender_id FROM qq_channel.inbox
+                WHERE bot_id=%s AND group_id=%s AND message_id=%s""",
+                (event.bot,event.group,event.message_id)).fetchone()
+            if prior:
+                # A duplicate can complete the metadata of a pre-upgrade admission.
+                if prior[1] == event.sender:
+                    cur.execute("""INSERT INTO qq_channel.official_messages(inbox_id,occurred_at)
+                        VALUES(%s,%s) ON CONFLICT DO NOTHING""", (prior[0],timestamp))
+                return False
             identity = cur.execute('''SELECT p.user_id,p.enabled AND u.status='active'
                 FROM qq_channel.principals p JOIN identity.users u ON u.id=p.user_id
                 WHERE bot_id=%s AND group_id=%s AND sender_id=%s''',(event.bot,event.group,event.sender)).fetchone()
@@ -59,6 +66,8 @@ class QueryRepository(OfficialRepository):
                 (id,bot_id,group_id,sender_id,message_id,user_id,game,generation,content,state)
                 VALUES(%s,%s,%s,%s,%s,%s,'wow',0,%s,%s)''',
                 (iid,event.bot,event.group,event.sender,event.message_id,uid,event.text,'pending' if request else 'done'))
+            cur.execute('INSERT INTO qq_channel.official_messages(inbox_id,occurred_at) VALUES(%s,%s)',
+                        (iid,timestamp))
             if request:
                 cur.execute('INSERT INTO qq_channel.official_queries(inbox_id,request) VALUES(%s,%s)',(iid,Jsonb(asdict(request))))
             else: self._reply(cur,iid,'command',response)
@@ -78,11 +87,7 @@ class QueryRepository(OfficialRepository):
     def claim_query(self):
         with self.connect() as c:
             cur = c.cursor()
-            # Disable/revoke is effective for both pending jobs and running leases.
-            cur.execute('''UPDATE qq_channel.inbox i SET state='failed'
-                FROM qq_channel.principals p,identity.users u WHERE i.user_id=p.user_id AND u.id=i.user_id
-                AND i.bot_id=%s AND i.state IN ('pending','running')
-                AND (NOT i.group_id=ANY(%s) OR NOT p.enabled OR u.status!='active')''',(self.bot,list(self.allowed_groups)))
+            self._close_ineligible_queries(cur)
             expired = cur.execute('''SELECT i.id,q.attempts,q.request->>'kind' FROM qq_channel.inbox i
                 JOIN qq_channel.official_queries q ON q.inbox_id=i.id
                 WHERE i.bot_id=%s AND i.state='running' AND q.lease_expires_at<=now()

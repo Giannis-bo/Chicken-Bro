@@ -45,6 +45,83 @@ class OfficialPostgresTest(unittest.TestCase):
             row = conn.execute("SELECT state FROM qq_channel.inbox WHERE bot_id=%s", (self.bot,)).fetchone()
             self.assertEqual(row, ('pending',))
 
+    def test_private_monitor_publishes_real_counts_and_overdue_age_without_claims(self):
+        import json
+        import tempfile
+        from types import SimpleNamespace
+        from psycopg.conninfo import make_conninfo
+        from server.app.channels.qq_official.queue_health import monitor, pending_counts
+        self.assertTrue(self.admit(self.event()))
+        with self.connect() as c:
+            c.execute("""UPDATE qq_channel.inbox SET received_at=now()-interval '6 minutes'
+                         WHERE bot_id=%s""",(self.bot,))
+            before = pending_counts(c)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'heartbeat.json'
+            settings = SimpleNamespace(worker_scope='qq_official', environment='candidate',
+                worker_heartbeat_path=path, worker_heartbeat_ttl_seconds=60,
+                database_url=make_conninfo(os.environ['QQ_OFFICIAL_TEST_DSN'], options='-c role=wow_app'))
+            with self.assertLogs('server.app.channels.qq_official.queue_health',level='WARNING'):
+                self.assertEqual(monitor(settings,'fixture',once=True),0)
+            data = json.loads(path.read_bytes())
+            self.assertEqual(data['schemaVersion'], 'chickenbro-worker-heartbeat-v2')
+            lanes = data['lanes']
+            self.assertEqual(set(lanes), {'qq_inbox','qq_outbox','qq_queries'})
+            self.assertEqual(tuple(lanes[k]['pending'] for k in ('qq_inbox','qq_outbox','qq_queries')), before)
+            for name in ('qq_inbox','qq_queries'):
+                self.assertGreaterEqual(lanes[name]['oldestSeconds'],360)
+                self.assertEqual(lanes[name]['overdue'],1)
+            self.assertNotIn(self.bot,path.read_text())
+            self.assertEqual(path.stat().st_mode & 0o077,0)
+        with self.connect() as c:
+            self.assertEqual(pending_counts(c),before)
+
+    def test_disabled_principal_closes_pending_and_claimed_queries_without_reply(self):
+        from server.app.channels.qq_official.queue_health import pending_counts
+        with self.connect() as c:
+            before = pending_counts(c)
+        self.assertTrue(self.admit(self.event()))
+        job = self.repo.claim_query()
+        self.assertTrue(self.admit(self.event(sender='another')))
+        self.assertTrue(self.admit(self.event(sender='help', text='/帮助')))
+        with self.connect() as c:
+            c.execute('UPDATE qq_channel.principals SET enabled=false WHERE bot_id=%s',(self.bot,))
+        self.assertIsNone(self.repo.claim_query())
+        self.assertFalse(self.repo.finish_query(job, 'late'))
+        self.assertIsNone(self.repo.claim_send())
+        with self.connect() as c:
+            self.assertEqual(pending_counts(c), before)
+            count = c.execute("""SELECT count(*) FROM qq_channel.inbox i JOIN qq_channel.official_queries q
+                 ON q.inbox_id=i.id WHERE i.bot_id=%s AND i.state='failed' AND q.completed_at IS NOT NULL
+                 AND q.lease_token IS NULL AND q.lease_expires_at IS NULL""",(self.bot,)).fetchone()
+            self.assertEqual(count, (2,))
+
+    def test_revoke_settles_work_in_its_own_group_before_another_poll(self):
+        from server.app.channels.qq_official.queue_health import pending_counts
+        with self.connect() as c:
+            before = pending_counts(c)
+        self.assertTrue(self.admit(self.event()))
+        active = self.repo.claim_query()
+        self.assertTrue(self.admit(self.event(group='group_B')))
+        self.repo.revoke_group('group_A')
+        with self.connect() as c:
+            self.assertEqual(pending_counts(c), (before[0]+1,before[1],before[2]+1))
+        self.assertFalse(self.repo.finish_query(active,'late'))
+        self.assertTrue(self.repo.finish_query(self.repo.claim_query(),'active'))
+        self.assertEqual(self.repo.claim_send()['group_id'],'group_B')
+
+    def test_metadata_failure_does_not_strand_an_unclaimable_query(self):
+        from psycopg.errors import NotNullViolation
+        event = self.event()
+        with self.assertRaises(NotNullViolation):
+            self.repo.accept_official(event, None)
+        with self.connect() as c:
+            self.assertEqual(c.execute('SELECT count(*) FROM qq_channel.inbox WHERE bot_id=%s',
+                                       (self.bot,)).fetchone(), (0,))
+        self.assertTrue(self.admit(event))
+        self.assertFalse(self.admit(event))
+        self.assertIsNotNone(self.repo.claim_query())
+
     def test_fixed_queries_are_idempotent_and_sender_group_scoped_without_chat_runs(self):
         event=self.event();self.assertTrue(self.admit(event));self.assertFalse(self.admit(event))
         self.admit(self.event(sender='member_B'));self.admit(self.event(group='group_B'))
