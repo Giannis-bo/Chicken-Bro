@@ -111,6 +111,46 @@ class CharacterSourceTest(unittest.TestCase):
         r = self.source().query(self.parse('/角色大米查询 Giannis 白银之手 副本=不存在'))
         self.assertIn('诸王之眠',r['sections'][0]['message'])
 
+    def test_only_explicit_null_is_a_missing_character_when_profile_is_down(self):
+        from server.app.channels.qq_official.query_status import character_status
+        from server.app.channels.qq_official.query_commands import format_result
+        def failed_profile(*args, **kwargs):
+            raise TimeoutError()
+        for data in (None, {}, {'characterData':None}, {'characterData':{}},
+                     {'characterData':{'character':{}}}, {'characterData':{'character':[]}},
+                     {'characterData':{'character':None}}):
+            with self.subTest(data=data):
+                source = self.module.CharacterQuerySource(graphql=lambda *a, **kw:data, fetch=failed_profile)
+                result = source.query(self.parse('/角色查询 Giannis silver-hand'))
+                missing = data == {'characterData':{'character':None}}
+                self.assertEqual(result['sections'][0]['status'], 'not_found' if missing else 'unavailable')
+                self.assertEqual(character_status(result)['status'], 'blocked' if missing else 'unavailable')
+                self.assertEqual('未找到角色' in format_result(result), missing)
+
+    def test_legacy_history_and_new_summary_agree_on_profile_facts_and_selections(self):
+        from datetime import datetime, timezone
+        from server.app.channels.qq_official.query_commands import format_result
+        from server.app.channels.qq_official.query_status import character_status, format_status
+        when = datetime.now(timezone.utc)
+        profile = {'source':'Raider.IO','class':'萨满祭司','spec':'元素','itemLevel':327}
+        pick = '名称未匹配或有歧义，请使用完整名称或编号：副本甲'
+        for info, outcome, state, expected in (
+            (profile,'not_found','部分完成','萨满祭司 · 元素 · 327'),
+            (profile,'unavailable','部分完成','萨满祭司 · 元素 · 327'),
+            (profile,'no_records','已完成','萨满祭司 · 元素 · 327'),
+            (None,'selection','待选择',pick),
+            (None,'unavailable','失败','查询失败'),
+        ):
+            packet = {'identity':'Alice','profile':info,
+                      'sections':[{'title':'WCL','status':outcome,'message':pick}]}
+            summary = character_status(packet)
+            for version in (summary,{}):
+                with self.subTest(outcome=outcome,old=not version):
+                    reply = format_status([('done','/角色查询 Alice 服',when,format_result(packet),
+                        version.get('status'),'character',version.get('conclusion'))])
+                    self.assertIn('状态：'+state,reply)
+                    self.assertIn(expected,reply)
+
     def test_provider_failure_redacts_errors_and_differs_from_no_records(self):
         def fail(*args,**kwargs): raise RuntimeError('secret-token')
         r = self.module.CharacterQuerySource(graphql=fail,fetch=fail).query(self.parse('/角色查询 Giannis 白银之手'))

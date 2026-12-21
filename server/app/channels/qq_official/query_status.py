@@ -73,20 +73,40 @@ def character_status(packet):
 
 
 def _legacy_character(result):
-    # Older queries only saved format_result's Markdown. Read a scored fight rather
-    # than returning just the partition and percentile headings before it.
+    # Parse only the stable labels emitted by format_result. Headings, source
+    # metadata and arbitrary text must not turn into claims about the player.
+    statuses = {
+        '角色公开查询不可用':'hidden', '来源角色身份不一致':'identity_mismatch',
+        '来源角色身份不一致，未展示数据':'identity_mismatch', '未找到角色':'not_found',
+        '暂无公开记录':'no_records', '查询失败，请稍后重试':'unavailable',
+    }
+    sections = []
+    for line in result.splitlines():
+        if line in statuses:
+            sections.append({'status':statuses[line]})
+        elif line.startswith('来源返回不完整'):
+            sections.append({'status':'partial'})
+        elif line.startswith(('名称未匹配或有歧义', 'Boss 序号超出范围', '按 Boss 序号查询时',
+                              '该团本不提供指定难度', '请使用完整名称')):
+            sections.append({'status':'selection', 'message':line})
+    profile = {}
+    details = re.search(r'(?m)^\*\*角色资料\*\*\n种族：[^\n]+ · 职业：([^\n]+)\n'
+                        r'专精：([^\n]+) · 英雄天赋：[^\n]+\n\*\*装备等级：([^\n]+)\*\*$', result)
+    if details:
+        profile = {key:value for key,value in zip(('class','spec','itemLevel'), details.groups())
+                   if value != '暂无数据'}
+        if '\n资料：角色资料查询失败' in result:
+            profile['source'] = '角色资料查询失败'
     row = re.search(r'(?m)^\*\*1\. (.+)\*\*\n +([^\n]+)', result)
-    incomplete = '来源返回不完整' in result or '查询失败' in result
     if row:
+        incomplete = any(s['status'] != 'no_records' for s in sections) or '查询失败' in result
         return ('partial' if incomplete else 'ready'), _short(row[1] + ' · ' + row[2], 220)
-    for reason in ('来源角色身份不一致，未展示数据','来源角色身份不一致','角色公开查询不可用','未找到角色'):
-        if reason in result.splitlines():
-            return 'blocked', reason
+    if sections or profile:
+        summary = character_status({'sections':sections, 'profile':profile})
+        return summary['status'], summary['conclusion']
     if '查询失败' in result:
         return 'unavailable', '查询失败，请稍后重试。'
-    if '暂无公开记录' in result:
-        return 'ready', '暂无公开记录。'
-    return ('partial' if incomplete else None), None
+    return None, None
 
 
 def format_status(rows):

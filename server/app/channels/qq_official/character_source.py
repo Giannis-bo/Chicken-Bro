@@ -41,8 +41,15 @@ class CharacterQuerySource:
             return self.graphql(query, variables or {}, timeout_seconds=remaining)
         try:
             raw = graphql(CHARACTER_QUERY, {'name':request.name,'realm':request.realm,'region':request.region})
-            character = dictionary(dictionary(raw.get('characterData')).get('character'))
-            wcl_status = 'ok' if character else 'not_found'
+            # Only an explicit GraphQL null answers the existence question.
+            # A missing field or malformed payload is a source failure.
+            record = raw['characterData']['character']
+            if record is None:
+                character, wcl_status = {}, 'not_found'
+            elif isinstance(record, dict) and record:
+                character, wcl_status = record, 'ok'
+            else:
+                character, wcl_status = {}, 'unavailable'
         except Exception:
             character = {}; wcl_status = 'unavailable'
         server = dictionary(character.get('server'))
