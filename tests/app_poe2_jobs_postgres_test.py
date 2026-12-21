@@ -78,6 +78,26 @@ class Poe2PostgresTests(unittest.TestCase):
         with self.assertRaises(Poe2Error):self.app.read_job(other,first.id)
         self.assertEqual([x.id for x in self.app.list_jobs(owner,b.id)],[first.id])
 
+    def test_legacy_overview_reuses_off_page_baseline_without_changing_manual_recalculation(self):
+        owner = Principal(self.owner, 'web_cookie')
+        build = self.app.import_build(owner, XML)
+        baseline = self.app.baseline_job(owner, build.id)
+        for level in range(20, 71):
+            self.app.submit_job(owner, build.id, {'level':level}, f'level:{level}')
+        page = self.app.job_history(owner, build.id)
+        self.assertEqual(len(page['items']), 50)
+        self.assertEqual(page['baseline']['id'], str(baseline.id))
+        key = f'overview:{build.id}'
+        for _ in range(2):
+            self.assertEqual(self.app.submit_job(owner, build.id, {}, key).id, baseline.id)
+        self.assertEqual(len(self.repo.list_jobs(self.owner, build.id, limit=100)), 52)
+        manual = self.app.submit_job(owner, build.id, {}, 'recalculate')
+        self.assertNotEqual(manual.id, baseline.id)
+        self.assertEqual(self.app.submit_job(owner, build.id, {}, key).id, baseline.id)
+        with self.assertRaises(Poe2Error) as conflict:
+            self.app.submit_job(owner, build.id, {'level':85}, key)
+        self.assertEqual(conflict.exception.code, 'POE2_IDEMPOTENCY_CONFLICT')
+
     def test_valid_baseline_and_inflight_work_survive_newer_damaged_result(self):
         from unittest.mock import Mock
         owner = Principal(self.owner, 'web_cookie')

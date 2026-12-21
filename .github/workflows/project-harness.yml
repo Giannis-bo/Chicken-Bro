@@ -74,6 +74,8 @@ jobs:
         run: npm run test:backend
 
       - name: Migration
+        env:
+          WOW_RESEARCH_TEST_DSN: ${{ env.WOW_PG_TEST_DSN_V2 }}
         run: npm run test:migration
 
       - name: Operations

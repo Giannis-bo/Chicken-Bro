@@ -16,7 +16,8 @@ COMMON = ("server/app/integrations/", "server/app/platform/", "server/app/chicke
           "server/codex_worker.py", "server/requirements.txt", "scripts/chickenbro-native-agent/",
           "scripts/cloud_receipts.py", ".github/workflows/project-harness.yml", "package.json", "package-lock.json")
 QQ = ("server/app/channels/", "server/qq-official/", "tests/app_qq_")
-POE = ("server/app/poe2/", "server/app/api/", "server/app/main.py", "server/poe2", "server/chickenbro_native_mcp",
+RESEARCH_TESTS = ("tests/app_research_lifecycle_postgres_test.py", "tests/app_research_budget_test.py")
+POE = RESEARCH_TESTS + ("server/app/poe2/", "server/app/api/", "server/app/main.py", "server/poe2", "server/chickenbro_native_mcp",
        "tests/app_poe2_", "tests/app_architecture_test.py", "tests/app_worker_lanes")
 HEX = re.compile("[0-9a-f]{64}")
 
@@ -60,6 +61,8 @@ def source(suite, head):
     digest = hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     modules = sorted(p for p in rows if p.startswith(f"tests/app_{'qq' if suite == 'qqbot' else 'poe2'}_")
                      and p.endswith("_test.py"))
+    if suite == "poe2":
+        modules.extend(p for p in RESEARCH_TESTS if p in rows)
     check(modules, "missing test modules")
     return {"sourceSha256": digest, "files": len(rows), "modules": modules,
             "command": ["npm", "run", "test:qqbot"] if suite == "qqbot" else
@@ -116,10 +119,13 @@ def record(suite, log_path):
     ensure_clean()
     head = rev("HEAD")
     data = source(suite, head)
+    env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    if suite == "poe2":
+        env["WOW_RESEARCH_TEST_DSN"] = env["POE2_TEST_DATABASE_URL"]
     with Path(log_path).open("xb") as out:
         # Keep stdout diagnostics in order with unittest's stderr summary.
         result = subprocess.run(data["command"], stdout=out, stderr=subprocess.STDOUT,
-                                env={**os.environ, "PYTHONUNBUFFERED": "1"})
+                                env=env)
     log = Path(log_path).read_bytes()
     report = log.decode("utf-8", "replace")
     summary = re.search(r"\nRan (\d+) tests? in [\d.]+s\s+OK\s*\Z", report)

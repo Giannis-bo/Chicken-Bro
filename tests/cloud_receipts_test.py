@@ -16,6 +16,18 @@ class CloudReceiptsTest(unittest.TestCase):
         self.assertEqual(receipts.touched(["server/app/integrations/wcl_graphql.py"]), {"poe2", "qqbot"})
         self.assertEqual(receipts.touched([receipts.RECEIPTS + "/qqbot.json"]), {"qqbot"})
 
+    def test_research_compatibility_uses_isolated_poe2_suite(self):
+        from unittest.mock import patch
+        inputs = ['tests/app_poe2_jobs_postgres_test.py', 'tests/app_research_lifecycle_postgres_test.py',
+                  'tests/app_research_budget_test.py']
+        tree = b''.join(b'100644 blob abc\t' + name.encode() + b'\0' for name in inputs)
+        with patch.object(receipts, 'git', return_value=tree):
+            source = receipts.source('poe2', 'HEAD')
+        for name in inputs:
+            self.assertEqual(receipts.touched([name]), {'poe2'})
+            self.assertIn(name, source['modules'])
+            self.assertIn(name, source['command'])
+
     def test_old_commit_receipt_is_rejected_even_with_latest_status_and_passing_count(self):
         from contextlib import chdir
         with tempfile.TemporaryDirectory() as directory, chdir(directory):

@@ -208,7 +208,10 @@ class Poe2Application:
                 if reuse and admit:
                     previous = self.repository.previous_configs(cursor, build, normalized)
                     admit(candidate_keys(build, normalized, previous), cursor)
-            created = self.repository.create_job(job, engine_version=version, reuse_success=reuse, admit=charge)
+            # Legacy H5 requests an overview when its first page lacks the baseline.
+            # Keep this read intent idempotent without disabling explicit Web recalculation.
+            overview = not normalized and idempotency_key == f'overview:{build_id}'
+            created = self.repository.create_job(job, engine_version=version, reuse_success=reuse or overview, admit=charge)
             return created.for_source(build.input_sha256, version)
         except IdempotencyConflict:raise Poe2Error('POE2_IDEMPOTENCY_CONFLICT',409) from None
         except KeyError:raise Poe2Error('POE2_BUILD_NOT_FOUND',404) from None
