@@ -76,7 +76,9 @@ class QueryRepository(OfficialRepository):
     @staticmethod
     def _status(cur, uid):
         from .query_status import format_status
-        rows = cur.execute('''SELECT i.state,i.content,i.received_at,q.result_text,q.result_packet->>'status',
+        rows = cur.execute('''SELECT i.state,i.content,i.received_at,q.result_text,
+                coalesce(CASE WHEN q.result_packet->>'schema'='qq-character-v1'
+                    THEN q.result_packet->>'characterStatus' END,q.result_packet->>'status'),
                 q.request->>'kind',CASE WHEN q.result_packet->>'schema'='qq-character-v1'
                     THEN q.result_packet->>'conclusion' END
             FROM qq_channel.official_queries q
@@ -147,6 +149,11 @@ class QueryRepository(OfficialRepository):
             return {'id':row[0],'user_id':row[1],'request':row[2],'lease_token':token,'battle_context':context}
 
     def finish_query(self, job, text, *, failed=False, packet=None):
+        # The previous reader interprets selection as a battle and partial as
+        # success. Keep its generic "incomplete" fallback alongside the exact state.
+        if (packet and packet.get('schema') == 'qq-character-v1'
+                and packet.get('status') in ('partial', 'selection')):
+            packet = {**packet, 'characterStatus':packet['status'], 'status':'blocked'}
         with self.connect() as c:
             cur = c.cursor()
             row = cur.execute('''SELECT i.id FROM qq_channel.inbox i

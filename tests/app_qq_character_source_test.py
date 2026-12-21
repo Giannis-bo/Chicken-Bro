@@ -100,6 +100,36 @@ class CharacterSourceTest(unittest.TestCase):
         self.assertNotIn('profile', r)
         self.assertEqual(r['sections'][0]['status'], 'identity_mismatch')
 
+    def test_incomplete_wcl_identity_uses_only_verified_independent_facts(self):
+        from server.app.channels.qq_official.query_status import character_status
+        for record in ({'id':1}, {**CHARACTER,'id':False}, {**CHARACTER,'name':None},
+                       {**CHARACTER,'server':{**CHARACTER['server'],'region':{'slug':None}}},
+                       {**CHARACTER,'server':{**CHARACTER['server'],'slug':['wrong type']}}):
+            with self.subTest(fields=list(record)):
+                self.character = record
+                self.requests.clear()
+                result = self.source().query(self.parse('/角色查询 Giannis silver-hand'))
+                self.assertEqual(result['sections'][0]['status'], 'unavailable')
+                self.assertEqual(result['profile']['itemLevel'], 327)
+                self.assertEqual(character_status(result)['status'], 'partial')
+                self.assertFalse(any('warcraftlogs.com' in source for source in result['sources']))
+                self.assertEqual(len(self.requests), 1)
+
+    def test_conflicting_or_hidden_wcl_identity_blocks_even_on_partial_records(self):
+        from unittest.mock import Mock
+        for record, reason in (({'hidden':True}, 'hidden'), ({'name':'Other'}, 'identity_mismatch'),
+                               ({'server':{'region':{'slug':'us'}}}, 'identity_mismatch'),
+                               ({'server':{'slug':'other'}}, 'identity_mismatch')):
+            with self.subTest(record=record):
+                self.character = record
+                source = self.source()
+                source.fetch = Mock()
+                result = source.query(self.parse('/角色查询 Giannis silver-hand'))
+                self.assertEqual(result['sections'][0]['status'], reason)
+                self.assertNotIn('profile', result)
+                self.assertEqual(result['sources'], [])
+                source.fetch.assert_not_called()
+
     def test_wrong_raider_identity_never_uses_its_item_level(self):
         self.profile['name']='Other'; self.profile['gear']['item_level_equipped']=999
         r = self.source().query(self.parse('/角色查询 Giannis 白银之手'))

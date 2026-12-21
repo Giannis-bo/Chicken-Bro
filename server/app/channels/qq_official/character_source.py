@@ -25,6 +25,30 @@ def dictionary(value):
     return value if isinstance(value, dict) else {}
 
 
+def character_identity(record, request):
+    """A positive mismatch or a privacy flag blocks any further lookup."""
+    if not isinstance(record, dict):
+        return 'unavailable'
+    if record.get('hidden') is True:
+        return 'hidden'
+    server = dictionary(record.get('server'))
+    region = dictionary(server.get('region')).get('slug')
+    name = record.get('name')
+    slug = server.get('slug')
+    region = region.strip().casefold() if isinstance(region, str) else ''
+    name = normalized(name) if isinstance(name, str) else ''
+    slug = normalized(slug) if isinstance(slug, str) else ''
+    display = server.get('name')
+    aliases = {slug, normalized(display) if isinstance(display, str) else ''}
+    if ((name and name != normalized(request.name)) or (region and region != request.region)
+            or (slug and normalized(request.realm) not in aliases)):
+        return 'identity_mismatch'
+    if (not name or not region or not slug or record.get('hidden') is not False
+            or type(record.get('id')) is not int or record['id'] <= 0):
+        return 'unavailable'
+    return 'ok'
+
+
 class CharacterQuerySource:
     def __init__(self, *, graphql=None, fetch=None):
         self.graphql = graphql or warcraftlogs_graphql
@@ -39,30 +63,22 @@ class CharacterQuerySource:
             remaining = min(18, deadline - monotonic())
             if remaining <= 0: raise TimeoutError()
             return self.graphql(query, variables or {}, timeout_seconds=remaining)
+        record = None
         try:
             raw = graphql(CHARACTER_QUERY, {'name':request.name,'realm':request.realm,'region':request.region})
             # Only an explicit GraphQL null answers the existence question.
             # A missing field or malformed payload is a source failure.
             record = raw['characterData']['character']
-            if record is None:
-                character, wcl_status = {}, 'not_found'
-            elif isinstance(record, dict) and record:
-                character, wcl_status = record, 'ok'
-            else:
-                character, wcl_status = {}, 'unavailable'
+            wcl_status = 'not_found' if record is None else character_identity(record, request)
         except Exception:
-            character = {}; wcl_status = 'unavailable'
-        server = dictionary(character.get('server'))
-        if character and (normalized(character.get('name')) != normalized(request.name)
-            or dictionary(server.get('region')).get('slug','').casefold() != request.region
-            or normalized(request.realm) not in {normalized(server.get('slug')), normalized(server.get('name'))}
-            or type(character.get('id')) is not int or character['id'] <= 0):
-            packet['sections'].append({'title':'角色','status':'identity_mismatch'})
+            wcl_status = 'unavailable'
+        if wcl_status in ('hidden', 'identity_mismatch'):
+            title = '角色' if wcl_status == 'identity_mismatch' else 'WCL'
+            packet['sections'].append({'title':title,'status':wcl_status})
             return packet
-        if character.get('hidden') is True:
-            packet['sections'].append({'title':'WCL','status':'hidden'})
-            return packet
-        realm = server.get('slug') or request.realm
+        # Incomplete WCL data cannot supply a realm alias or saved game facts.
+        character = record if wcl_status == 'ok' else {}
+        realm = character['server']['slug'] if character else request.realm
         profile, spec = self._profile(request, realm, character)
         if request.kind == 'character':
             packet['profile'] = profile

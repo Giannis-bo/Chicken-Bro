@@ -204,7 +204,13 @@ class CharacterQueryPostgresTest(unittest.TestCase):
                     state, packet = c.execute("""SELECT i.state,q.result_packet FROM qq_channel.official_queries q
                         JOIN qq_channel.inbox i ON i.id=q.inbox_id WHERE i.id=%s""",(job['id'],)).fetchone()
                 self.assertEqual(state, 'failed' if status == 'unavailable' else 'done')
-                self.assertEqual(set(packet), {'schema','status','conclusion'})
+                if status in ('partial','selection'):
+                    # The previous gateway only knows the generic status field.
+                    self.assertEqual(set(packet), {'schema','status','conclusion','characterStatus'})
+                    self.assertEqual(packet['status'], 'blocked')
+                    self.assertEqual(packet['characterStatus'], status)
+                else:
+                    self.assertEqual(set(packet), {'schema','status','conclusion'})
                 self.assertLessEqual(len(packet['conclusion']), 220)
 
     def test_historical_character_text_extracts_facts_and_failure_without_packet(self):
