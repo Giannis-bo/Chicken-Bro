@@ -51,7 +51,7 @@ class OfficialPostgresTest(unittest.TestCase):
         from types import SimpleNamespace
         from psycopg.conninfo import make_conninfo
         from server.app.channels.qq_official.queue_health import monitor, pending_counts
-        self.assertTrue(self.admit(self.event()))
+        self.assertTrue(self.admit(self.event(), age=360))
         with self.connect() as c:
             c.execute("""UPDATE qq_channel.inbox SET received_at=now()-interval '6 minutes'
                          WHERE bot_id=%s""",(self.bot,))
@@ -70,11 +70,43 @@ class OfficialPostgresTest(unittest.TestCase):
             self.assertEqual(tuple(lanes[k]['pending'] for k in ('qq_inbox','qq_outbox','qq_queries')), before)
             for name in ('qq_inbox','qq_queries'):
                 self.assertGreaterEqual(lanes[name]['oldestSeconds'],360)
-                self.assertEqual(lanes[name]['overdue'],1)
+                self.assertGreaterEqual(lanes[name]['overdue'],1)
             self.assertNotIn(self.bot,path.read_text())
             self.assertEqual(path.stat().st_mode & 0o077,0)
         with self.connect() as c:
             self.assertEqual(pending_counts(c),before)
+
+    def test_provider_window_is_independent_of_local_queue_age(self):
+        from server.app.channels.qq_official.queue_health import backlog
+        self.assertTrue(self.admit(self.event()))
+        self.assertTrue(self.admit(self.event(sender='other',text='/帮助')))
+        with self.connect() as c:
+            before = backlog(c)
+            c.execute("""UPDATE qq_channel.official_messages m SET occurred_at=now()-interval '290 seconds'
+                         FROM qq_channel.inbox i WHERE i.id=m.inbox_id AND i.bot_id=%s""",(self.bot,))
+            after = backlog(c)
+            for lane in ('qq_inbox','qq_queries','qq_outbox'):
+                self.assertEqual(after[lane]['oldestSeconds'],before[lane]['oldestSeconds'])
+                self.assertGreater(after[lane]['overdue'],before[lane]['overdue'])
+        self.assertIsNone(self.repo.claim_send())
+
+    def test_status_preserves_missing_character_despite_failed_profile_in_new_and_old_records(self):
+        from datetime import datetime, timezone
+        from server.app.channels.qq_official.query_commands import format_result
+        from server.app.channels.qq_official.query_status import character_status, format_status
+        packet = {'identity':'Alice', 'profile':{'source':'角色资料查询失败'},
+                  'sections':[{'title':'团本','status':'not_found'},{'title':'大米','status':'not_found'}]}
+        text = format_result(packet)
+        status = character_status(packet)
+        self.assertEqual(status['status'],'blocked')
+        for summary in (status, {}):
+            row = ('done','/角色查询 Alice 服',datetime.now(timezone.utc),text,
+                   summary.get('status'),'character',summary.get('conclusion'))
+            reply = format_status([row])
+            self.assertIn('未找到角色',reply)
+            self.assertNotIn('稍后重试',reply)
+        unavailable = {**packet,'sections':[{'title':'团本','status':'unavailable'}]}
+        self.assertEqual(character_status(unavailable)['status'],'unavailable')
 
     def test_disabled_principal_closes_pending_and_claimed_queries_without_reply(self):
         from server.app.channels.qq_official.queue_health import pending_counts

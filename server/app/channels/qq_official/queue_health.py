@@ -13,16 +13,18 @@ QUEUES = ('qq_inbox','qq_outbox','qq_queries')
 
 
 def backlog(connection):
-    rows = connection.execute("""WITH pending(lane, started_at) AS (
-        SELECT 'qq_inbox', received_at FROM qq_channel.inbox WHERE state IN ('pending','running')
-        UNION ALL SELECT 'qq_outbox', created_at FROM qq_channel.outbox WHERE state IN ('pending','sending')
-        UNION ALL SELECT 'qq_queries', i.received_at FROM qq_channel.official_queries q
+    rows = connection.execute("""WITH pending(lane, started_at, inbox_id) AS (
+        SELECT 'qq_inbox',received_at,id FROM qq_channel.inbox WHERE state IN ('pending','running')
+        UNION ALL SELECT 'qq_outbox',created_at,inbox_id FROM qq_channel.outbox WHERE state IN ('pending','sending')
+        UNION ALL SELECT 'qq_queries',i.received_at,q.inbox_id FROM qq_channel.official_queries q
            JOIN qq_channel.inbox i ON i.id=q.inbox_id WHERE q.completed_at IS NULL
-    ) SELECT lane, count(*), greatest(0,floor(extract(epoch FROM now()-min(started_at))))::bigint
-      FROM pending GROUP BY lane""")
+    ) SELECT lane, count(*), greatest(0,floor(extract(epoch FROM now()-min(started_at))))::bigint,
+             count(*) FILTER (WHERE m.occurred_at IS NULL OR m.occurred_at<now()-%s*interval '1 second')
+      FROM pending p LEFT JOIN qq_channel.official_messages m ON m.inbox_id=p.inbox_id
+      GROUP BY lane""", (REPLY_WINDOW_SECONDS,))
     result = {k:{'pending':0,'oldestSeconds':0,'overdue':0} for k in QUEUES}
-    for key, count, age in rows:
-        result[key] = {'pending':count,'oldestSeconds':age,'overdue':int(age >= REPLY_WINDOW_SECONDS)}
+    for key, count, age, overdue in rows:
+        result[key] = {'pending':count,'oldestSeconds':age,'overdue':overdue}
     return result
 
 

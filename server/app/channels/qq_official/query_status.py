@@ -56,13 +56,13 @@ def character_status(packet):
                                    else '角色公开查询不可用')
     elif fact and (profile_failed or statuses - {'ok','no_records'}):
         status, text = 'partial', fact + '。部分来源未返回完整记录。'
+    elif 'not_found' in statuses:
+        status, text = 'blocked', '未找到角色。'
     elif 'unavailable' in statuses or (profile_failed and 'no_records' not in statuses):
         status, text = 'unavailable', '查询失败，请稍后重试。'
     elif 'selection' in statuses:
         status = 'selection'
         text = next((s['message'] for s in sections if s.get('message')), '请使用完整名称重新查询。')
-    elif 'not_found' in statuses:
-        status, text = 'blocked', '未找到角色。'
     elif 'partial' in statuses or profile_failed:
         status, text = 'partial', '来源返回不完整，暂无可核实的记录。'
     elif fact or 'no_records' in statuses:
@@ -79,11 +79,11 @@ def _legacy_character(result):
     incomplete = '来源返回不完整' in result or '查询失败' in result
     if row:
         return ('partial' if incomplete else 'ready'), _short(row[1] + ' · ' + row[2], 220)
+    for reason in ('来源角色身份不一致，未展示数据','来源角色身份不一致','角色公开查询不可用','未找到角色'):
+        if reason in result.splitlines():
+            return 'blocked', reason
     if '查询失败' in result:
         return 'unavailable', '查询失败，请稍后重试。'
-    for reason in ('未找到角色','角色公开查询不可用','来源角色身份不一致'):
-        if reason in result:
-            return 'blocked', reason
     if '暂无公开记录' in result:
         return 'ready', '暂无公开记录。'
     return ('partial' if incomplete else None), None
