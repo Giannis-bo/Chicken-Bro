@@ -175,6 +175,52 @@ class CharacterQueryPostgresTest(unittest.TestCase):
         self.assertLessEqual(len(reply),1500)
         self.assertEqual(reply.count('结论：'),3)
 
+    def test_real_format_character_history_distinguishes_failure_partial_selection_and_score(self):
+        from concurrent.futures import Future
+        from server.app.channels.qq_official.query_service import QueryService
+        service = QueryService(self.repo, None)
+        self.addCleanup(service.close)
+        row = {'name':'诸王之眠','level':12,'timed':True,'spec':'元素','metric':'DPS','percentile':88,
+               'recordedAt':'2026-10-01T08:00:00Z', 'reportUrl':'https://www.warcraftlogs.com/reports/ABCDEFGHIJKLMNOP?fight=1'}
+        for status, expected, conclusion, rows in (
+                ('unavailable','失败','查询失败',[]), ('ok','已完成','诸王之眠',[row]),
+                ('partial','部分完成','诸王之眠',[row]), ('selection','待选择','完整名称',[]),
+                ('no_records','已完成','暂无公开记录',[]), ('hidden','未完成','公开查询不可用',[])):
+            with self.subTest(status=status):
+                self.admit(self.event(text='/角色大米查询 Newest 服'))
+                job = self.repo.claim_query()
+                future = Future()
+                future.set_result({'identity':'Newest','sections':[{'title':'大秘境','status':status,
+                    'scope':'当前赛季','rows':rows, 'message':'请使用完整名称'}], 'queriedAt':'now'})
+                service.active[future] = job
+                service.advance()
+                latest = self.status_reply().split('**2.')[0]
+                self.assertIn('状态：'+expected, latest)
+                self.assertIn(conclusion, latest)
+                if rows:
+                    self.assertIn('88（紫分）', latest)
+                    self.assertNotIn('warcraftlogs', latest)
+                with self.connect() as c:
+                    state, packet = c.execute("""SELECT i.state,q.result_packet FROM qq_channel.official_queries q
+                        JOIN qq_channel.inbox i ON i.id=q.inbox_id WHERE i.id=%s""",(job['id'],)).fetchone()
+                self.assertEqual(state, 'failed' if status == 'unavailable' else 'done')
+                self.assertEqual(set(packet), {'schema','status','conclusion'})
+                self.assertLessEqual(len(packet['conclusion']), 220)
+
+    def test_historical_character_text_extracts_facts_and_failure_without_packet(self):
+        from server.app.channels.qq_official.query_commands import format_result
+        for status, rows in [('ok',[{'name':'首领一','difficulty':'英雄','metric':'DPS','percentile':96}]),
+                             ('unavailable',[])]:
+            self.admit(self.event(text='/角色团本查询 玩家 服'))
+            text = format_result({'identity':'玩家','sections':[{'title':'团本','scope':'当前赛季',
+                                   'status':status,'rows':rows}], 'queriedAt':'now'})
+            self.repo.finish_query(self.repo.claim_query(), text)
+        card = self.status_reply()
+        self.assertIn('状态：失败',card)
+        self.assertIn('首领一',card)
+        self.assertIn('96（橙分）',card)
+        self.assertNotIn('结论：当前赛季',card)
+
     def test_two_source_reads_do_not_block_gateway_thread(self):
         from server.app.channels.qq_official.query_service import QueryService
         entered = threading.Event(); release = threading.Event()

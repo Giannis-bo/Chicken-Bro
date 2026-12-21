@@ -26,7 +26,10 @@ class QueryService:
                     text = format_battle(packet, job['request']['kind'])
                     failed = packet.get('status') == 'unavailable'
                 else:
-                    text = format_result(packet); failed=False; packet=None
+                    from .query_status import character_status
+                    text = format_result(packet)
+                    packet = character_status(packet)
+                    failed = packet['status'] == 'unavailable'
             except Exception:
                 if job['request']['kind'] == 'guidance':
                     from .guidance import fallback_packet

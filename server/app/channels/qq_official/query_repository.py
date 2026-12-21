@@ -67,7 +67,9 @@ class QueryRepository(OfficialRepository):
     @staticmethod
     def _status(cur, uid):
         from .query_status import format_status
-        rows = cur.execute('''SELECT i.state,i.content,i.received_at,q.result_text,q.result_packet->>'status'
+        rows = cur.execute('''SELECT i.state,i.content,i.received_at,q.result_text,q.result_packet->>'status',
+                q.request->>'kind',CASE WHEN q.result_packet->>'schema'='qq-character-v1'
+                    THEN q.result_packet->>'conclusion' END
             FROM qq_channel.official_queries q
             JOIN qq_channel.inbox i ON i.id=q.inbox_id WHERE i.user_id=%s AND q.request->>'kind'!='guidance'
             ORDER BY i.received_at DESC,i.id DESC LIMIT 3''',(uid,)).fetchall()
@@ -152,7 +154,8 @@ class QueryRepository(OfficialRepository):
             if not row: return False
             cur.execute('''UPDATE qq_channel.official_queries SET result_text=%s,result_packet=%s,completed_at=now(),
                 lease_token=NULL,lease_expires_at=NULL WHERE inbox_id=%s''',
-                (text,Jsonb(packet) if packet is not None and not failed else None,job['id']))
+                (text,Jsonb(packet) if packet is not None and
+                      (not failed or packet.get('schema') == 'qq-character-v1') else None,job['id']))
             cur.execute('UPDATE qq_channel.inbox SET state=%s WHERE id=%s',('failed' if failed else 'done',job['id']))
             self._reply(cur,job['id'],'answer',text)
             return True
