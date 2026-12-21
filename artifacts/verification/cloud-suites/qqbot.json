@@ -1,0 +1,42 @@
+{
+  "command": [
+    "npm",
+    "run",
+    "test:qqbot"
+  ],
+  "completedAt": "2026-12-21T04:33:31.384060+00:00",
+  "environment": "cloud-isolated-qqbot",
+  "errors": 0,
+  "failures": 0,
+  "files": 154,
+  "logSha256": "879d3dae6f4acfc6332421062e4d7113dfb2de5330d41a6784ebd2e0bf75ee0a",
+  "modules": [
+    "tests/app_qq_battle_analysis_test.py",
+    "tests/app_qq_battle_commentary_test.py",
+    "tests/app_qq_battle_depth_test.py",
+    "tests/app_qq_battle_locale_test.py",
+    "tests/app_qq_battle_mplus_links_test.py",
+    "tests/app_qq_battle_narrative_test.py",
+    "tests/app_qq_battle_postgres_test.py",
+    "tests/app_qq_battle_summary_binding_test.py",
+    "tests/app_qq_battle_team_report_test.py",
+    "tests/app_qq_character_commands_test.py",
+    "tests/app_qq_character_postgres_test.py",
+    "tests/app_qq_character_source_test.py",
+    "tests/app_qq_default_reply_test.py",
+    "tests/app_qq_dynamic_guidance_test.py",
+    "tests/app_qq_integration_test.py",
+    "tests/app_qq_official_postgres_test.py",
+    "tests/app_qq_official_test.py",
+    "tests/app_qq_query_shorthand_test.py",
+    "tests/app_qq_raid_partitions_test.py",
+    "tests/app_qq_recent_queries_test.py"
+  ],
+  "passed": 240,
+  "skipped": [],
+  "sourceSha256": "7d23f14ce1b98c2baa7045a4bf339ef294a80781070d3afe2bc91cf7e75d2f98",
+  "status": "passed",
+  "suite": "qqbot",
+  "testedCommit": "bd67cea9d7f585ea7e75e580c6c920d28a15133a",
+  "version": 1
+}
