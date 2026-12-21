@@ -1,0 +1,96 @@
+{
+  "sourceCommit": "cf644d84986dba077109a9af716d039fdd167335",
+  "deliverySha256": "0357226460c2f03b79658d7def2d2091e6d279a78c127b055e9226de755e0184",
+  "cloudSuiteCommit": "e333fbc8e478206db52b99fcb64eb764ce2661aa",
+  "baseline": "398e569aeff17e804f6c77289e5d94bb4b592c50",
+  "environment": "wow-lighthouse / isolated databases and release trees",
+  "guidance": {
+    "baseline": {
+      "status": "fallback",
+      "error": "CodexTimeout",
+      "seconds": 20.02,
+      "modelCalls": 1
+    },
+    "stagedPackage": {
+      "version": "bounded-model-guidance-v3",
+      "commands": 7,
+      "commandModelCalls": 0,
+      "commandBatchMs": 2.226,
+      "samples": [
+        {
+          "case": "chat",
+          "delivered": "model",
+          "replySeconds": 7.995,
+          "calls": 1,
+          "modelResult": "ready",
+          "modelSeconds": 7.97,
+          "reason": null,
+          "modelError": null,
+          "outputs": 1
+        },
+        {
+          "case": "mplus",
+          "delivered": "model",
+          "replySeconds": 9.022,
+          "calls": 1,
+          "modelResult": "ready",
+          "modelSeconds": 9,
+          "reason": null,
+          "modelError": null,
+          "outputs": 1
+        },
+        {
+          "case": "capabilities",
+          "delivered": "model",
+          "replySeconds": 7.591,
+          "calls": 1,
+          "modelResult": "ready",
+          "modelSeconds": 7.56,
+          "reason": null,
+          "modelError": null,
+          "outputs": 1
+        }
+      ]
+    },
+    "gateway": false,
+    "transport": false
+  },
+  "historyReplay": {
+    "projection": "Names, game build, class, verified report identity and engine revision only",
+    "production": {
+      "reports": 177,
+      "complete": 177
+    },
+    "candidate": {
+      "reports": 15,
+      "complete": 15
+    }
+  },
+  "checks": {
+    "qqbot": {
+      "passed": 268,
+      "skipped": 0
+    },
+    "poe2": {
+      "passed": 184,
+      "skipped": 0
+    },
+    "backend": {
+      "passed": 949,
+      "skipped": [
+        "Windows directory junction on Linux"
+      ]
+    },
+    "migration": {
+      "passed": 170,
+      "separateEmptyDatabasePassed": 1
+    },
+    "control": 66,
+    "operations": [
+      57,
+      14
+    ],
+    "releaseFaultTests": 30,
+    "catalogRebuild": "identical gzip and manifest"
+  }
+}

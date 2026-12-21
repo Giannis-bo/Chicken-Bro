@@ -1,0 +1,92 @@
+{
+  "runtime": "simc:managed:5f60698efee2d4fa245d35ddf6c5bb450e71667c:744eae235e213207513a6915f43b3d4519324b218c88b1c35f2146b5a8ca7755",
+  "sourceArchiveSha256": "3e17702b5b963b8eef6453db823409ec3222070ed2e02a85fa5b66f30e526fbf",
+  "build": "12.1.7.71535",
+  "revision": "5dd37b9a14abc1b733eaa9a45636d8a4b192a3b876d371162e85d921812a64c0",
+  "profiles": {
+    "attempts": 194,
+    "completed": 158,
+    "rejectedByEngine": {
+      "81": 36
+    },
+    "partialBefore": 86,
+    "rowsBefore": {
+      "abilities.resolved": 2632,
+      "abilities.partial": 383,
+      "buffs.resolved": 6424,
+      "buffs.unresolved": 48
+    },
+    "rowsAfter": {
+      "abilities.resolved": 3015,
+      "buffs.resolved": 6472
+    },
+    "missingAfter": 0,
+    "sameRawReportsAndMetrics": true,
+    "inputDigest": "ed0717fcaea673366225b4a5423f5e9b5598355fa733fd917d5027c04ca4d2d5"
+  },
+  "defaultTalents": {
+    "attempts": 194,
+    "completed": 178,
+    "rejectedByEngine": {
+      "30": 2,
+      "40": 2,
+      "80": 12
+    },
+    "partialBefore": 59,
+    "rowsBefore": {
+      "abilities.resolved": 2038,
+      "abilities.partial": 171,
+      "buffs.resolved": 5754,
+      "buffs.unresolved": 18
+    },
+    "rowsAfter": {
+      "abilities.resolved": 2209,
+      "buffs.resolved": 5772
+    },
+    "missingAfter": 0,
+    "sameRawReportsAndMetrics": true,
+    "inputDigest": "da30a91094765f3c103e8be36f2f006aee5d94065fcfedbd2fb2ba17a531d6e8"
+  },
+  "supplement": {
+    "completed": 18,
+    "missingAfter": 0,
+    "inputDigest": "77a0f171a4eb7af509b0464998fbd06fe7de2074e45a423b1854f835f262386d",
+    "abilities": 209,
+    "buffs": 538
+  },
+  "specializations": [
+    "Death Knight/Blood",
+    "Death Knight/Frost",
+    "Death Knight/Unholy",
+    "Demon Hunter/Devourer",
+    "Demon Hunter/Havoc",
+    "Demon Hunter/Vengeance",
+    "Druid/Balance",
+    "Druid/Feral",
+    "Druid/Guardian",
+    "Evoker/Augmentation",
+    "Evoker/Devastation",
+    "Hunter/Beast Mastery",
+    "Hunter/Marksmanship",
+    "Hunter/Survival",
+    "Mage/Arcane",
+    "Mage/Fire",
+    "Mage/Frost",
+    "Monk/Brewmaster",
+    "Monk/Windwalker",
+    "Paladin/Protection",
+    "Paladin/Retribution",
+    "Priest/Shadow",
+    "Rogue/Assassination",
+    "Rogue/Outlaw",
+    "Rogue/Subtlety",
+    "Shaman/Elemental",
+    "Shaman/Enhancement",
+    "Warlock/Affliction",
+    "Warlock/Demonology",
+    "Warlock/Destruction",
+    "Warrior/Arms",
+    "Warrior/Fury",
+    "Warrior/Protection"
+  ]
+}
