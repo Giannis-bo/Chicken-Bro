@@ -43,7 +43,7 @@ class SimulationReportTest(unittest.TestCase):
             payload = report_fixture()
             owner = payload['sim']['players'][0]
             owner['specialization'] = 'Augmentation Evoker'
-            owner['dbc']['Live'] = {'wow_version': '12.1.7.71535', 'build_level': 71535}
+            owner['dbc']['Live'] = {'wow_version': '12.1.7.71586', 'build_level': 71586}
             allies = [{'name': name, 'specialization': 'Unknown', 'race': 'none',
                        'collected_data': {'dps': {'mean': 999999}}} for name in cohort]
             payload['sim']['players'] = allies + [owner]

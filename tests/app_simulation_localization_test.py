@@ -32,8 +32,8 @@ def sample_catalog():
 
 
 class SimulationReportNamesTest(unittest.TestCase):
-    build = '12.1.7.71535'
-    commit = '5f60698efee2d4fa245d35ddf6c5bb450e71667c'
+    build = '12.1.7.71586'
+    commit = '6555dfdacb616da4e57ae7e8e7b064d7cb4e3362'
 
     def localized(self, *, source='ancestor', npc=221177, action='lava_burst', spell=447419,
                   actor='Shaman', build=None, commit=None, buff=False):

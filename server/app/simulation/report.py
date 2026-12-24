@@ -121,7 +121,7 @@ def _augmentation_cohorts(actor):
             {'Bob FDK', 'Bob Shadow', 'Bob BDK', 'Bob Healer'},
             {'Bob Shadow1', 'Bob Shadow2', 'Bob FDK', 'Bob BM', 'Bob Flat1', 'Bob Demo', 'Bob Healer1', 'Bob BDK'},
         )
-    if version in ('12.1.0.69933', '12.1.5.70391', '12.1.7.71535'):
+    if version in ('12.1.0.69933', '12.1.5.70391', '12.1.7.71535', '12.1.7.71586'):
         return (
             {'Bob Arcane', 'Bob Demo', 'Bob BDK', 'Bob Healer'},
             {'Bob Shadow1', 'Bob Shadow2', 'Bob Arcane', 'Bob BM', 'Bob Flat1', 'Bob Demo', 'Bob Healer1', 'Bob BDK'},
