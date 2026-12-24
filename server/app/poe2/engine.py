@@ -19,16 +19,26 @@ from urllib.parse import urlencode
 
 
 MAX_SOURCE_BYTES = 2_000_000
-RELEASE_VERSION = 'v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5'
+RELEASE_VERSION = 'v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f'
+PREVIOUS_VERSION = 'v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5'
 LEGACY_VERSION = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
 LEGACY_TREES = frozenset({'0_1', '0_2', '0_3', '0_4', '0_5'})
-ENGINE_TREES = {RELEASE_VERSION: frozenset({'1_0'}), LEGACY_VERSION: LEGACY_TREES}
-# HeadlessWrapper.lua and LuaJIT fingerprints of the two verified cloud installations.
+ENGINE_TREES = {RELEASE_VERSION: frozenset({'1_0'}), PREVIOUS_VERSION: frozenset({'1_0'}),
+                LEGACY_VERSION: LEGACY_TREES}
+# 0.26 and 0.27 share a wrapper and LuaJIT. Pin the calculation and tree too.
 ENGINE_FILES = {
     RELEASE_VERSION: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
-                      '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282'),
+                      '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282',
+                      '72738d02bd817a358e615d7b1649eee466ccdb8a438f8a98e4b2d2dfbbefedba',
+                      '3fa51abb7bd023dfe6575b714bdd5fa0fbb215ed89b4597a571cbe214d8411b0'),
+    PREVIOUS_VERSION: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
+                       '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282',
+                       '5b18008c04098b77008700dd4f2be1270922209df944200b8a8661b3bf84a30a',
+                       '95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135'),
     LEGACY_VERSION: ('39b47bc372ae2a96e8d719b1ae2a0c778218f2144b5225253cab0a1c0d9dfc63',
-                     '0a700d653c9f38b8bfbc732707815b2833eb65b2c9af5d4f7eb706278f0859ed'),
+                     '0a700d653c9f38b8bfbc732707815b2833eb65b2c9af5d4f7eb706278f0859ed',
+                     'eb76d3d8be967c5bca79062c79cf4693d182b652bb2b2418c07fa7da16f91435',
+                     'f737d85016b834fcf56c961fd5fd93e1add172f01600fbf6d0f4f0a95e5af848'),
 }
 CONFIG_KEYS = frozenset({
     'enemyLevel', 'enemyIsBoss', 'enemyPhysicalReduction', 'enemyFireResist',
@@ -154,8 +164,8 @@ def pinned_engine(engine, stored: str):
     calculation_version(stored)
     if not isinstance(engine, PobEngine) or stored == engine.version:
         return engine
-    if stored == LEGACY_VERSION and engine.version == RELEASE_VERSION:
-        return engine.legacy()
+    if stored in (PREVIOUS_VERSION, LEGACY_VERSION) and engine.version == RELEASE_VERSION:
+        return engine.archive(stored)
     raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
 
 
@@ -241,13 +251,18 @@ class PobEngine:
                           for name in ('LD_LIBRARY_PATH', 'LUA_PATH', 'LUA_CPATH')
                           if env.get('POE2_' + name)}
         self._legacy_root = env.get('POE2_LEGACY_RUNTIME_ROOT', '')
+        self._previous_root = env.get('POE2_PREVIOUS_RUNTIME_ROOT', '')
 
-    def legacy(self):
-        base = Path(self._legacy_root)
+    def archive(self, version):
+        if version not in (PREVIOUS_VERSION, LEGACY_VERSION):
+            raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
+        legacy = version == LEGACY_VERSION
+        base = Path(self._legacy_root if legacy else self._previous_root)
         if not base.is_absolute():
             raise RuntimeError('POE2_LEGACY_ENGINE_UNAVAILABLE')
-        engine = PobEngine(str(base / 'pob'), str(base / 'root/usr/bin/luajit'), env={})
-        engine.version = LEGACY_VERSION
+        binary = 'luajit' if legacy else 'luajit-new'
+        engine = PobEngine(str(base / 'pob'), str(base / 'root/usr/bin' / binary), env={})
+        engine.version = version
         lib = base / 'root/usr/lib/x86_64-linux-gnu'
         lua = engine.root / 'runtime/lua'
         engine.libraries = {'LD_LIBRARY_PATH': str(lib), 'LUA_CPATH': f'{lib}/lua/5.1/?.so;;',
@@ -263,23 +278,27 @@ class PobEngine:
 
     def require_available(self) -> None:
         calculation_version(self.version)
-        files = (self.root / 'src' / 'HeadlessWrapper.lua', Path(self.lua))
+        src = self.root / 'src'
+        tree = '0_5/tree.json' if self.version == LEGACY_VERSION else '1_0/tree.lua'
+        files = (src / 'HeadlessWrapper.lua', Path(self.lua), src / 'Modules/CalcOffence.lua', src / 'TreeData' / tree)
         try:
-            if not os.access(self.lua, os.X_OK) or not all(path.is_file() for path in files):
+            if not os.access(self.lua, os.X_OK):
                 raise OSError()
-            for path, expected in zip(files, ENGINE_FILES[self.version]):
+            for path, expected in zip(files, ENGINE_FILES[self.version], strict=True):
                 with path.open('rb') as stream:
                     if hashlib.file_digest(stream, 'sha256').hexdigest() != expected:
                         raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
         except OSError:
-            raise RuntimeError('POE2_LEGACY_ENGINE_UNAVAILABLE' if self.version == LEGACY_VERSION
+            raise RuntimeError('POE2_LEGACY_ENGINE_UNAVAILABLE' if self.version != RELEASE_VERSION
                                else 'POE2_ENGINE_UNAVAILABLE') from None
 
     def require_both(self) -> None:
+        """Check both the default runtime and every supported archive."""
         if self.version != RELEASE_VERSION:
             raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
         self.require_available()
-        self.legacy().require_available()
+        for version in (LEGACY_VERSION, PREVIOUS_VERSION):
+            self.archive(version).require_available()
 
     def preflight(self, xml: str, version: str) -> None:
         """Check a saved build before the queue reserves a research attempt."""
@@ -294,7 +313,7 @@ class PobEngine:
         tree_version = active_tree_version(xml)
         calculation_version(self.version)
         if self.version == RELEASE_VERSION and tree_version in LEGACY_TREES:
-            return self.legacy().calculate(source, changes, view_tree=view_tree)
+            return self.archive(LEGACY_VERSION).calculate(source, changes, view_tree=view_tree)
         if tree_version not in ENGINE_TREES[self.version]:
             raise ValueError('POE2_TREE_VERSION_UNSUPPORTED')
         self.require_available()
@@ -302,7 +321,7 @@ class PobEngine:
             payload = Path(directory) / 'input.json'
             output = Path(directory) / 'output.json'
             payload.write_text(json.dumps({'xml': xml, 'changes': changes, 'viewTree': view_tree,
-                                           'splitItemConstructor': self.version == RELEASE_VERSION}), encoding='utf-8')
+                                           'splitItemConstructor': self.version != LEGACY_VERSION}), encoding='utf-8')
             env = self.child_environment()
             env.update({'HOME': directory, 'POE2_INPUT': str(payload), 'POE2_OUTPUT': str(output)})
             command = ['/usr/bin/prlimit', '--as=1073741824', '--cpu=40', '--nofile=128', '--',

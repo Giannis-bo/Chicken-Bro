@@ -22,7 +22,12 @@ it('binds the third weapon set and icon atlas to the verified release', () => {
   const legacy = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
   const third = {...node, allocation: 3}
   const current = {...tree, treeVersion: '1_0', engineVersion, weaponSetCount: 3, nodes: [third]}
-  expect(isPoe2Tree(current)).toBe(true)
+  const latest = 'v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f'
+  for (const version of [engineVersion, latest]) {
+    expect(isPoe2Tree({...current, engineVersion: version})).toBe(true)
+    expect(poe2TreeRelease(version, '1_0')?.commit).toBe(version.split('@')[1])
+    expect(poe2TreeRelease(version, '0_5')).toBeUndefined()
+  }
   expect(isPoe2Tree({...current, weaponSetCount: 2})).toBe(false)
   expect(isPoe2Tree({...current, treeVersion: '0_5', engineVersion: legacy})).toBe(false)
   expect(isPoe2Tree({...current, nodes: [{...third, allocation: 4}]})).toBe(false)

@@ -23,7 +23,10 @@ for index, skill in ipairs(cases) do
     local baseline = assert(io.open(directory .. '/build-' .. index .. '.json', 'w'))
     local reachable
     for id, node in pairs(build.spec.nodes) do
-        if not node.alloc and node.path and #node.path == 1 and not node.ascendancyName then
+        -- 0.27 also exposes detached campaign rewards with a one-node path.
+        -- A weapon-set test needs an ordinary connected, paid passive.
+        if not node.alloc and node.path and #node.path == 1 and not node.ascendancyName
+                and not node.isQuestReward and not node.isFreeAllocate then
             if not reachable or id < reachable then reachable = id end
         end
     end

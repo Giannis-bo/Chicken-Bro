@@ -32,6 +32,7 @@ export interface Poe2Tree {
   edges: Poe2TreeEdge[]
 }
 const treeReleases = [
+  {engine: 'v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f', tree: '1_0', label: '正式版 1.0'},
   {engine: 'v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5', tree: '1_0', label: '正式版 1.0'},
   {engine: 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41', tree: '0_5', label: '抢先体验 0.5'},
 ] as const

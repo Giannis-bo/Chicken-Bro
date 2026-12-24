@@ -89,8 +89,9 @@ class Poe2CandidateRuntimeTest(unittest.TestCase):
             "WOW_CODEX_JOBS_DIR": "/var/lib/chickenbro/poe2-candidate-codex-jobs",
             "WOW_CODEX_PROFILE": "chickenbro-candidate",
             "WOW_CODEX_BIN": "/home/ubuntu/.codex/packages/standalone/releases/0.179.0-x86_64-unknown-linux-musl/bin/codex",
-            "WOW_SIMC_BIN": "/opt/wow-simc/candidate-20261218/simc",
-            "POE2_ENGINE_VERSION": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5",
+            "WOW_SIMC_BIN": "/opt/wow-simc/candidate-20261224/simc",
+            "POE2_ENGINE_VERSION": "v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f",
+            "POE2_PREVIOUS_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/3d6df1a6",
             "POE2_LEGACY_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/7d6f530c",
             "POE2_ENGINE_LOCK": "/var/lib/chickenbro/poe2-candidate-engine.lock",
         }
@@ -108,7 +109,7 @@ class Poe2CandidateRuntimeTest(unittest.TestCase):
 
     def test_forces_engine_runtime_and_loopback_proxy_bypass(self):
         env = self.prepare()
-        root = "/opt/chickenbro-poe2-runtime/3d6df1a6"
+        root = "/opt/chickenbro-poe2-runtime/fe64d19f"
         self.assertEqual(env["POE2_POB_ROOT"], root + "/pob")
         self.assertEqual(env["POE2_LUAJIT"], root + "/root/usr/bin/luajit-new")
         self.assertEqual(env["POE2_LD_LIBRARY_PATH"], root + "/root/usr/lib/x86_64-linux-gnu")

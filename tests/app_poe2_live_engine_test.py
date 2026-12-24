@@ -35,6 +35,30 @@ class CloudPobTests(unittest.TestCase):
         self.assertEqual((previous['treeVersion'], previous['weaponSetCount']), ('0_5', 2))
         self.assertEqual(engine.calculate(old['exportCode'])['stats'], old['stats'])
 
+    def test_same_tree_version_preserves_saved_engine_and_rejects_relabeling(self):
+        from server.app.poe2.engine import PobEngine, PREVIOUS_VERSION, RELEASE_VERSION, pinned_engine
+        current = PobEngine()
+        if current.version != RELEASE_VERSION:
+            self.skipTest('requires the current deployment')
+        current.require_both()
+        previous = pinned_engine(current, PREVIOUS_VERSION)
+        folder = Path(os.environ['POE2_FIXTURE_DIR']).parent / 'fixtures-previous'
+        source = (folder / 'build-1.xml').read_text()
+        expected = json.loads((folder / 'build-1.json').read_text())
+        previous.preflight(source, PREVIOUS_VERSION)
+        saved = previous.calculate(source)
+        self.assertEqual(saved['engineVersion'], PREVIOUS_VERSION)
+        for key, value in expected['stats'].items():
+            self.assertAlmostEqual(saved['stats'][key], value, places=5)
+        self.assertEqual(previous.tree(saved['exportCode'])['engineVersion'], PREVIOUS_VERSION)
+        self.assertEqual(current.calculate(source)['engineVersion'], RELEASE_VERSION)
+        changed = previous.calculate(source, {'level': 85})
+        self.assertEqual(changed['summary']['level'], 85)
+        self.assertEqual(changed['engineVersion'], PREVIOUS_VERSION)
+        previous.version = RELEASE_VERSION
+        with self.assertRaisesRegex(RuntimeError, 'POE2_ENGINE_VERSION_MISMATCH'):
+            previous.require_available()
+
     def test_level_export_and_reimport_bind_the_same_bytes_and_read_old_job_exports(self):
         import base64
         import hashlib

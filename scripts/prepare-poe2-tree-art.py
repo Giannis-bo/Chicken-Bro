@@ -1,6 +1,6 @@
 """Cloud-only: project pinned PoB release icons into a browser atlas.
 
-Reads the existing official v0.23.1 or v0.26.0 portable archive without executing it.
+Reads the existing official v0.23.1, v0.26.0 or v0.27.0 portable archive without executing it.
 Game artwork belongs to Grinding Gear Games; engine license is retained alongside.
 """
 import argparse
@@ -19,6 +19,11 @@ PIN = '7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
 RELEASE = '3d6df1a6600976d50131baa5698e606f31e51db5'
 RELEASE_ZIP = '4dfb354faa4be433d7de7b48478b406c591117d24daab57d10a6db9d0ff96358'
 RELEASE_TREE = '95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135'
+
+
+CURRENT = 'fe64d19f40608af7595d4a737441c7651aa33e2f'
+CURRENT_ZIP = '20501609561a46fe8b5077e1722a1a727e82b9bdf3b4b92497a7804c8b3454d0'
+CURRENT_TREE = '3fa51abb7bd023dfe6575b714bdd5fa0fbb215ed89b4597a571cbe214d8411b0'
 
 
 def release_atlas(args):
@@ -62,33 +67,56 @@ def main():
     parser.add_argument('--archive', type=Path, required=True)
     parser.add_argument('--pob', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--previous', action='store_true', help='Use v0.26.0 for saved 1.0 builds')
     parser.add_argument('--tree', choices=('0_5', '1_0'), default='0_5')
     args = parser.parse_args()
-    if args.tree == '1_0':
+    current = args.tree == '1_0'
+    if current and args.previous:
         return release_atlas(args)
-    assert subprocess.check_output(['git', '-C', str(args.pob), 'rev-parse', 'HEAD'], text=True).strip() == PIN
-    tree_bytes = (args.pob / 'src/TreeData/0_5/tree.json').read_bytes()
-    tree = json.loads(tree_bytes)
+    archive_sha = hashlib.file_digest(args.archive.open('rb'), 'sha256').hexdigest()
+    folder = 'TreeData/' + args.tree + '/'
     source = ZipFile(args.archive)
-    # Bind resource mapping to exactly the engine's tree, not just a release label.
-    assert json.loads(source.read('TreeData/0_5/tree.json')) == tree
+    if current:
+        if archive_sha != CURRENT_ZIP:
+            raise ValueError('Unexpected PoB archive')
+        tree_bytes = (args.pob / 'src' / folder / 'tree.lua').read_bytes()
+        if (hashlib.sha256(tree_bytes).hexdigest() != CURRENT_TREE or
+                source.read(folder + 'tree.lua').replace(b'\r\n', b'\n') != tree_bytes):
+            raise ValueError('Incorrect 1.0 tree')
+    else:
+        assert subprocess.check_output(['git', '-C', str(args.pob), 'rev-parse', 'HEAD'], text=True).strip() == PIN
+        tree_bytes = (args.pob / 'src' / folder / 'tree.json').read_bytes()
+    tree = json.loads((args.pob / 'src' / folder / 'tree.json').read_bytes())
+    assert json.loads(source.read(folder + 'tree.json')) == tree
     images = {}
     for filename, mapping in tree['ddsCoords'].items():
         if not (filename.startswith('skills_') or filename.startswith('legion_') and '_BC1' in filename):
             continue
-        dds = subprocess.run(['zstd', '-dc'], input=source.read('TreeData/0_5/' + filename), capture_output=True, check=True).stdout
+        dds = subprocess.run(['zstd', '-dc'], input=source.read(folder + filename), capture_output=True, check=True).stdout
         assert dds[:4] == b'DDS ' and dds[84:88] == b'DX10'
         height, width = struct.unpack_from('<II', dds, 12)
         mips = max(1, struct.unpack_from('<I', dds, 28)[0])
         fmt, _, _, count, _ = struct.unpack_from('<5I', dds, 128)
-        assert fmt in (71, 72), 'Only BC1 icon sheets expected'
-        stride = sum(max(1, ((width >> level) + 3) // 4) * max(1, ((height >> level) + 3) // 4) * 8 for level in range(mips))
+        assert fmt in (71, 72, 98, 99), 'Only BC1 and BC7 icons expected'
+        block = 8 if fmt in (71, 72) else 16
+        stride = sum(max(1, ((width >> level) + 3) // 4) * max(1, ((height >> level) + 3) // 4) * block for level in range(mips))
         assert len(dds) == 148 + count * stride
         header = bytearray(dds[:148]); struct.pack_into('<I', header, 140, 1)
-        for name, index in mapping.items():
+        for name, entry in mapping.items():
+            # Quest rewards use a cropped BC7 layer. Other skills fill a BC1 layer.
+            index = entry[-1] if isinstance(entry, list) else entry
             assert 1 <= index <= count
             data = bytes(header) + dds[148 + (index - 1) * stride:148 + index * stride]
-            images[name] = Image.open(io.BytesIO(data)).convert('RGBA').resize((64, 64), Image.Resampling.LANCZOS)
+            image = Image.open(io.BytesIO(data)).convert('RGBA')
+            if isinstance(entry, list):
+                x, y, w, h, _ = entry
+                assert 0 <= x < x + w <= width and 0 <= y < y + h <= height
+                image = image.crop((x, y, x + w, y + h))
+            images[name] = image.resize((64, 64), Image.Resampling.LANCZOS)
+    if current:
+        needed = {node['icon'] for node in tree['nodes'].values() if node.get('icon') and not node.get('isOnlyImage')}
+        if needed - images.keys():
+            raise ValueError('Missing active tree icons: ' + str(sorted(needed - images.keys())[:3]))
     columns = 32
     atlas = Image.new('RGBA', (columns * 64, math.ceil(len(images) / columns) * 64))
     icons = {}
@@ -97,12 +125,15 @@ def main():
         atlas.paste(image, (x, y)); icons[name] = dict(x=x, y=y, width=64, height=64)
     args.output.mkdir(parents=True, exist_ok=True)
     atlas.save(args.output / 'icons.webp', quality=90)
-    manifest = dict(engineCommit=PIN, treeVersion='0_5', treeSha256=hashlib.sha256(tree_bytes).hexdigest(),
-                    archiveSha256=hashlib.file_digest(args.archive.open('rb'), 'sha256').hexdigest(), icons=icons,
-                    source='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/v0.23.1')
+    revision, tag = (CURRENT, 'v0.27.0') if current else (PIN, 'v0.23.1')
+    manifest = dict(engineCommit=revision, treeVersion=args.tree, treeSha256=hashlib.sha256(tree_bytes).hexdigest(),
+                    archiveSha256=archive_sha, icons=icons,
+                    atlasSha256=hashlib.sha256((args.output / 'icons.webp').read_bytes()).hexdigest(),
+                    source='https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/releases/tag/' + tag)
     (args.output / 'manifest.json').write_text(json.dumps(manifest, separators=(',', ':')))
-    (args.output / 'NOTICE.txt').write_text('Path of Exile 2 game artwork: Grinding Gear Games.\nExtracted from Path of Building Community PoE2 v0.23.1.\n' + (args.pob / 'LICENSE.md').read_text())
-    print(json.dumps({'icons': len(icons), 'atlasBytes': (args.output / 'icons.webp').stat().st_size, 'engineCommit': PIN}))
+    (args.output / 'NOTICE.txt').write_text('Path of Exile 2 game artwork: Grinding Gear Games.\n'
+        'Extracted from Path of Building Community PoE2 ' + tag + '.\n' + (args.pob / 'LICENSE.md').read_text())
+    print(json.dumps({'icons': len(icons), 'atlasBytes': (args.output / 'icons.webp').stat().st_size, 'engineCommit': revision}))
 
 
 if __name__ == '__main__': main()
