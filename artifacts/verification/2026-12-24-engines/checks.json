@@ -1,0 +1,40 @@
+{
+  "sourceCommit": "586c56ddc1bc9a34bb74cf81084c5919bf173235",
+  "logSha256": {
+    "backend": "e5103755d5f73fe32588cd29a94f7de6aeaeeb8c39f93a9f6a9fc06853d4dbd2",
+    "simc-tests": "6fdf2471680f9c3cecfaacb135fccc603760bf3d848d26059d78b99330a6fa59",
+    "test:taro": "b0bec62b63a204c0e99e16d5d9856dceb9ee854b3c6779fff6a5ede027834913",
+    "typecheck": "aed6ee8223eab6eee7861699d11283b125d9920f42e78fa6697ed006341ea1b4",
+    "lint": "0cccc190e999aca4855185b48b0c6042ced990a65680728aa768a8b6b1905ed0",
+    "build-production-e1": "c0a8bb474f314a9e470d1c9849bbaa1655d350ba7912216302fe1bfef5f9f166",
+    "build-candidate-e1": "eb2c42d9ce74761dece53288dfc2b85798f383a64542a35b9224296b4ef1f844",
+    "compile": "4d08e516a38e126f5cc1256f5635a356fa0e60e316a86ebb6ee475b379238c44",
+    "poe-suite1": "38f226ab4d8c74079dba466c21a5412434c978dd374762b091ac782fd7267120",
+    "quest": "31f1bbcae3e18242dce1c25e160509765b6e89bc997c3cc417cdb2e2007c8758"
+  },
+  "upstream": {
+    "simc": "7d2234b520c3c0993554b021c9b436d1dad9b07f82131aa9ddfe5604d88c9bdc",
+    "pob": "712925f89916296a85db86e3ffae0af46cc5bde481560ffdb6fb4dd76fb64c4b",
+    "art": "20501609561a46fe8b5077e1722a1a727e82b9bdf3b4b92497a7804c8b3454d0"
+  },
+  "backend": {
+    "passed": 948,
+    "skipped": [
+      "Windows directory junction"
+    ]
+  },
+  "simcTargeted": 132,
+  "poe2": 195,
+  "frontend": 372,
+  "frontendFiles": 44,
+  "typecheck": true,
+  "lint": true,
+  "webBuilds": [
+    "candidate",
+    "production"
+  ],
+  "warnings": [
+    "asset size",
+    "entrypoint size"
+  ]
+}

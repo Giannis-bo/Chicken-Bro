@@ -360,9 +360,94 @@ test('guidance and Chinese reports are verified against the deployed package and
   assert.equal(receipt.manualPostReleaseAcceptance, 'not_claimed')
 })
 
-test('current release links the normalized units, retained Web files and isolated service checks', () => {
+test('Web engine delivery binds SimC, all three PoB revisions and the verified business results', () => {
   const state = readJson('docs/project-state.json')
   const record = state.currentProduction
+  const folder = path.dirname(record.evidence)
+  const evidence = (name, digest) => {
+    const bytes = fs.readFileSync(path.join(repositoryRoot, folder, name))
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), digest)
+    return JSON.parse(bytes)
+  }
+  const receipt = evidence('release.json', record.receiptSha256)
+  const files = evidence('delivery.json', record.deliveryPin)
+  const web = state.productSurfaces.web
+  assert.equal(state.currentDelivery.evidence, record.evidence)
+  assert.equal(receipt.toolsSha256, record.toolsSha256)
+  assert.equal(receipt.deliveryPin, web.releaseId)
+  assert.equal(web.releaseId, record.deliveryPin)
+  assert.equal(files.sourceCommit, record.implementationCommit)
+  assert.equal(receipt.sourceCommit, files.sourceCommit)
+  assert.equal(web.previousReleaseId, state.production20261221Maintenance.deliveryPin)
+  assert.equal(files.parentDelivery, web.previousReleaseId)
+  assert.equal(receipt.parentDelivery, files.parentDelivery)
+  assert.equal(Object.keys(files.web).length, record.runtimeFilesMatched)
+  const sim = state.simcRuntimeUpdate
+  const pob = state.poe2.activeRuntime
+  assert.equal(receipt.simcCommit, sim.engineSourceCommit)
+  assert.equal(receipt.gameVersion, sim.gameBuild)
+  assert.equal(files.simc.simc, sim.binarySha256)
+  assert.equal(receipt.pob, pob.release)
+  assert.equal(new Set([pob.release, pob.previous, pob.legacy]).size, 3)
+  assert.ok(receipt.qqbotProcessesUnchanged)
+  assert.ok(Date.parse(receipt.targets.candidate.observed.observedAt) < receipt.targets.production.activation * 1000)
+  const previous = readJson('artifacts/verification/2026-12-18-game-review/release.json')
+  const supplement = Object.fromEntries(Object.entries(record.verificationSha256)
+    .map(([name, hash]) => [name, evidence(name, hash)]))
+  assert.equal(supplement['checks.json'].sourceCommit, record.implementationCommit)
+  assert.equal(supplement['catalogs.json'].commit, sim.engineSourceCommit)
+  assert.equal(supplement['art.json'].engineCommit, pob.release.split('@')[1])
+  const quest = supplement['quest.json']
+  assert.equal(quest.engine, pob.release)
+  assert.deepEqual(quest.life, [1110, 1130, 1130])
+  assert.ok(quest.atlas && quest.roundtrip && quest.passivePoints === 0)
+  for (const key of ['candidate', 'production']) {
+    const r = receipt.targets[key]
+    assert.equal(r.verifiedAssets, Object.keys(files[key]).length)
+    assert.equal(r.routeCount, 3)
+    for (const version of [pob.release, pob.previous, pob.legacy]) {
+      const prefix = 'poe2-tree-art/' + version.split('@')[1].slice(0, 8) + '/'
+      for (const name of ['icons.webp', 'manifest.json', 'NOTICE.txt']) assert.match(files[key][prefix + name], /^[0-9a-f]{64}$/)
+    }
+    assert.ok(r.history.byBuild[sim.gameBuild] >= 3 && r.history.byBuild[state.simcRuntimeUpdate20261218.gameBuild] > 0)
+    assert.equal(r.history.reports.complete, r.history.validatedMetricsAndProvenance)
+    assert.deepEqual(r.simc.map(j => j.case), ['single', 'multi', 'talent'])
+    assert.ok(r.simc.every(j => j.build === sim.gameBuild && j.metric > 0 && j.config === 'verified' &&
+      j.revision === 'simc:managed:' + sim.engineSourceCommit + ':' + sim.binarySha256 &&
+      j.catalog === state.currentDelivery.simcReport.catalogRevision))
+    assert.equal(new Set(r.simc.map(j => j.metric)).size, 3)
+    assert.deepEqual(r.pob.map(b => b.engine), [pob.legacy, pob.release])
+    assert.ok(r.pob.every(b => b.dps.baseline > 0 && b.dps.candidate > 0 && b.dps.delta !== 0))
+    assert.ok(r.prior['1_0'].treeMatchesExport && r.prior['0_5'].treeMatchesExport && r.prior.simc.samePositiveMetric)
+    for (const entry of previous[key].pob) {
+      assert.equal(r.prior[entry.tree].priorJobHash, entry.jobHash)
+      assert.equal(entry.engine, entry.tree === '1_0' ? pob.previous : pob.legacy)
+    }
+    assert.equal(r.browser.length, 6)
+    for (const view of r.browser) {
+      const build = r.pob.find(b => b.tree === view.tree)
+      assert.equal(view.nodes, build.nodes)
+      assert.equal(view.sets, build.weaponSets)
+      assert.equal(view.overflow, false)
+      if (view.tree === '1_0') assert.ok(view.exportChecked)
+    }
+    assert.ok(r.sameProcesses && r.noRestarts && r.emptyQueues && r.rollback.verified && !r.rollback.migrations)
+    assert.ok(r.guestRejected && r.csrfRejected && r.sessionsRevoked && r.secondOwnerDenied)
+    assert.ok(r.observed.samples >= 11 && r.observed.durationSeconds >= 60 && r.observed.maxLatencyMs < 3000)
+    assert.equal(r.observed.errorsSinceStart, 0)
+    for (const game of ['poe2', 'wow']) assert.ok(r.chat.some(c => c.game === game && c.status === 'succeeded' &&
+      c.event === 'completed' && c.tools.some(([name, status]) => name === (game === 'wow' ? 'simc.get' : 'poe2.get') && status === 'completed')))
+  }
+  const external = supplement['public.json']
+  assert.deepEqual(external.assets, files.production)
+  assert.ok(!external.stale && external.ready.simc === 'ready' && external.ready.poe2 === 'ready')
+  assert.equal(external.routes.length, 3)
+  assert.ok(external.routes.every(r => r.hash === files.production['index.html']))
+})
+
+test('December 21 maintenance links the normalized units, retained Web files and isolated service checks', () => {
+  const state = readJson('docs/project-state.json')
+  const record = state.production20261221Maintenance
   const parent = state.production20261221Guidance
   const folder = path.dirname(record.evidence)
   const hash = data => createHash('sha256').update(data).digest('hex')
@@ -375,7 +460,7 @@ test('current release links the normalized units, retained Web files and isolate
   const current = evidence('delivery.json', record.deliveryPin)
   const checks = evidence('checks.json', receipt.preReleaseSha256)
   const before = readJson(path.dirname(parent.evidence) + '/delivery.json')
-  assert.equal(record.evidence, state.currentDelivery.evidence)
+  assert.equal(record.evidence, state.delivery20261221Maintenance.evidence)
   assert.equal(record.evidence, state.qqOfficialBot.currentReleaseEvidence)
   assert.equal(record.directParent, 'production20261221Guidance')
   assert.equal(record.baseGit, receipt.pushedBeforeDeployment)
@@ -386,7 +471,7 @@ test('current release links the normalized units, retained Web files and isolate
   assert.equal(receipt.releasePin, record.manifestSha256)
   assert.equal(receipt.executor, checks.runner)
   const runbook = fs.readFileSync(path.join(repositoryRoot, 'docs/chickenbro-simc-production-runbook.md'), 'utf8')
-  const [section] = runbook.split('## 当前双游戏和官方渠道').slice(1)
+  const [section] = runbook.split('## 上一版 Web 和当前官方渠道').slice(1)
   const commands = section.split('\n## ')[0].split('```bash\n')[1].split('```')[0]
   for (const binding of [
     'runner=' + receipt.executor,
@@ -399,8 +484,8 @@ test('current release links the normalized units, retained Web files and isolate
   assert.equal(receipt.parentDelivery, current.parentDelivery)
   assert.equal(receipt.deliveryPin, record.deliveryPin)
   assert.equal(record.deliveryPin, checks.deliverySha256)
-  assert.equal(state.productSurfaces.web.releaseId, record.deliveryPin)
-  assert.equal(state.productSurfaces.web.previousReleaseId, parent.deliveryPin)
+  assert.equal(state.surfaces20261221Maintenance.web.releaseId, record.deliveryPin)
+  assert.equal(state.surfaces20261221Maintenance.web.previousReleaseId, parent.deliveryPin)
   assert.equal(hash(JSON.stringify(receipt.toolSources)), checks.toolManifestSha256)
   for (const [file, sha] of Object.entries(receipt.toolSources)) {
     assert.equal(hash(fs.readFileSync(path.join(repositoryRoot, file))), sha, file)
@@ -446,7 +531,7 @@ test('current release links the normalized units, retained Web files and isolate
     }
     for (const unit of target.services) services.add(unit)
   }
-  assert.equal(services.size, state.currentDelivery.codex.verifiedProcesses)
+  assert.equal(services.size, state.delivery20261221Maintenance.codex.verifiedProcesses)
   for (const target of [candidate, production]) {
     assert.deepEqual(current[target.target], before[target.target])
     assert.equal(path.basename(target.h5), record.retainedH5Parent + '-' + target.target)
@@ -460,7 +545,7 @@ test('current release links the normalized units, retained Web files and isolate
     const turn = target.chat.at(-1)
     assert.ok(turn.status === 'succeeded' && turn.event === 'completed')
     assert.ok(turn.tools.some(([tool, status]) => tool === 'simc.get' && status === 'completed'))
-    assert.equal(turn.revision, state.currentDelivery.codex.runtimeRevision)
+    assert.equal(turn.revision, state.delivery20261221Maintenance.codex.runtimeRevision)
   }
   assert.equal(qqbot.backend, state.productSurfaces.officialQqBot.previousCloudDirectory)
   assert.equal(qqbot.approvedGroupCount, 2)
@@ -472,7 +557,7 @@ test('current release links the normalized units, retained Web files and isolate
 test('official service templates and recovery material match the isolated QQBot update', () => {
   const state = readJson('docs/project-state.json')
   const current = state.currentOfficialRelease
-  const parent = state.currentProduction
+  const parent = state.production20261221Maintenance
   const surface = state.productSurfaces.officialQqBot
   const hash = bytes => createHash('sha256').update(bytes).digest('hex')
   const checked = (name, expected) => {
@@ -497,7 +582,7 @@ test('official service templates and recovery material match the isolated QQBot 
   assert.equal(receipt.releasePin, current.manifestSha256)
   assert.equal(receipt.deliveryPin, current.deliveryPin)
   assert.equal(checks.deliverySha256, current.deliveryPin)
-  assert.equal(checks.guard, state.currentDelivery.officialUnitGuard)
+  assert.equal(checks.guard, state.delivery20261221Maintenance.officialUnitGuard)
   assert.equal(hash(JSON.stringify(receipt.toolSources)), receipt.toolManifestSha256)
   assert.equal(receipt.toolManifestSha256, checks.toolManifestSha256)
   for (const [file, sha] of Object.entries(receipt.toolSources)) {
@@ -527,7 +612,7 @@ test('official service templates and recovery material match the isolated QQBot 
   assert.equal(bot.recovery.migrations, 0)
   assert.ok(bot.observed.samples >= 11 && bot.observed.durationSeconds >= 60 && bot.observed.errorsSinceStart === 0)
   assert.ok(bot.gatewayReady && bot.queryOnly && bot.toolFreeGuidance && !bot.testMessagesSent)
-  assert.equal(bot.version, state.currentDelivery.officialGuidance.version)
+  assert.equal(bot.version, state.delivery20261221Maintenance.officialGuidance.version)
   assert.ok(bot.guidance.length && bot.guidance.every(p => p.commands === 7 && p.commandModelCalls === 0 &&
     p.samples.length === 3 && p.samples.every(sample => sample.outputs === 1 && sample.replySeconds <= 10.5)))
   for (const key of ['production', 'candidate', 'qqbot']) {
@@ -536,7 +621,7 @@ test('official service templates and recovery material match the isolated QQBot 
     assert.deepEqual([status.errors, status.terminalInconsistent, status.restarts], [0, 0, 0])
   }
   const guide = fs.readFileSync(path.join(repositoryRoot, 'docs/chickenbro-simc-production-runbook.md'), 'utf8')
-  const [section] = guide.split('## 当前双游戏和官方渠道').slice(1)
+  const [section] = guide.split('## 上一版 Web 和当前官方渠道').slice(1)
   const commands = section.split('\n## ')[0].split('```bash\n')[2].split('```')[0]
   for (const binding of [
     'runner=' + receipt.executor,
@@ -597,11 +682,11 @@ test('project state records the accepted production boundary and completed local
 
 test('maintenance evidence reconciles restored archives with the Web and QQBot releases', () => {
   const state = readJson('docs/project-state.json')
-  const record = state.currentDelivery.maintenance
+  const record = state.delivery20261221Maintenance.maintenance
   const bytes = fs.readFileSync(path.join(repositoryRoot, record.cleanupEvidence))
   assert.equal(createHash('sha256').update(bytes).digest('hex'), record.cleanupSha256)
   const result = JSON.parse(bytes)
-  assert.equal(result.webReceiptSha256, state.currentProduction.receiptSha256)
+  assert.equal(result.webReceiptSha256, state.production20261221Maintenance.receiptSha256)
   assert.equal(result.officialReceiptSha256, state.currentOfficialRelease.receiptSha256)
   assert.equal(result.retentionReceiptSha256, state.jointRelease.privateCopyRetention.reconciliationSha256)
   const { cloud } = result
@@ -620,7 +705,7 @@ test('maintenance evidence reconciles restored archives with the Web and QQBot r
     assert.match(batch.planSha256, /^[a-f0-9]{64}$/)
     assert.match(batch.payloadSha256, /^[a-f0-9]{64}$/)
   }
-  const guide = fs.readFileSync(path.join(repositoryRoot, state.currentDelivery.evidence), 'utf8')
+  const guide = fs.readFileSync(path.join(repositoryRoot, state.delivery20261221Maintenance.evidence), 'utf8')
   assert.match(result.cloudReceiptSha256, /^[a-f0-9]{64}$/)
   assert.ok(guide.includes(result.cloudReceiptSha256))
 })

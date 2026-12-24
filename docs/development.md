@@ -47,7 +47,7 @@ QQ 应用使用 `WOW_QQ_APPID`、`WOW_QQ_APP_KEY`、`WOW_QQ_REDIRECT_URI` 三个
 
 ## POE2 开发入口
 
-在云端构建 H5 时，将 `WOW_POE2_TREE_ART_ROOT` 指向包含 `7d6f530c` 和 `3d6df1a6` 两个子目录的图集根目录。按[生产运行手册](chickenbro-simc-production-runbook.md)核对产物中的 `poe2-tree-art`，分别打开抢先体验版与 1.0 构筑检查天赋树。
+在云端构建 H5 时，将 `WOW_POE2_TREE_ART_ROOT` 指向包含 `7d6f530c`、`3d6df1a6` 和 `fe64d19f` 三个子目录的图集根目录。按[生产运行手册](chickenbro-simc-production-runbook.md)核对产物中的 `poe2-tree-art`，分别打开抢先体验版、已有 1.0 和新导入的 1.0 构筑检查天赋树。
 
 `server/app/poe2` 负责导入、结果、工具、引擎与中文展示；`WebPoe2.tsx` 和 `Poe2PassiveTree.tsx` 负责工作台与只读树。正式服务由 `server/app/main.py` 和 `server/app/worker/main.py` 组合；`server/poe2_candidate_runtime.py` 仅为隔离 Candidate 启动包装器。
 

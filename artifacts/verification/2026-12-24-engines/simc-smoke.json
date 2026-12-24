@@ -1,0 +1,49 @@
+[
+  {
+    "case": "enhancement",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:6555dfdacb616da4e57ae7e8e7b064d7cb4e3362:fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+    "dps": 564108.496737106,
+    "profileSha256": "69b78d802d71537516ee759908d5147573731f0f9199409b6fb1079d609d6a63",
+    "reportSha256": "9abac36c2d33ce0dd3158d1be642d589eab487fd030b52311e6898e0de8c8856",
+    "localization": "partial"
+  },
+  {
+    "case": "protection",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:6555dfdacb616da4e57ae7e8e7b064d7cb4e3362:fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+    "dps": 242610.74000718244,
+    "profileSha256": "c9a4ad37ba28c5ad004eaef7e2fb9a7e45efc0070d33671d8842f7ab3e5508b6",
+    "reportSha256": "96790f7d2c486bf06f2372094db6174420f51c27f5e063f60dd1a10f34c826b7",
+    "localization": "complete"
+  },
+  {
+    "case": "upstream-devourer",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:6555dfdacb616da4e57ae7e8e7b064d7cb4e3362:fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+    "dps": 346358.54473250464,
+    "profileSha256": "e74fe8186cdc7aa58cd5469cf583f16342decc7746f3346ad13e4156d71a7ec6",
+    "reportSha256": "f4c960b0acf4bbd0ebb55e969cc9702709e000718bca3d1b3e33ce093d04e45d",
+    "localization": "complete",
+    "expectedRejection": "TALENT_PREREQUISITE_INVALID"
+  },
+  {
+    "case": "devourer",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:6555dfdacb616da4e57ae7e8e7b064d7cb4e3362:fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+    "dps": 317769.56281266815,
+    "profileSha256": "32457bca000eebde6d5f35e794f3ba2ea3b0c9201662d11b7b44029d5f4847dc",
+    "reportSha256": "5124200a19795119f2b26976c47441f6791fbc9910ac763bc24bab6a9bd172c6",
+    "localization": "complete",
+    "graphValidated": true
+  },
+  {
+    "case": "independent",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:6555dfdacb616da4e57ae7e8e7b064d7cb4e3362:fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+    "dps": 240595.3833025663,
+    "profileSha256": "8444833f12e77c4143b29add2c4103b62bc4a818f7b97c915d4ed507c3adcef9",
+    "reportSha256": "1e5aa7284d6dd1af964b6010724504a8a8f5f06ad6508f2dacd962e2260da208",
+    "localization": "partial"
+  }
+]

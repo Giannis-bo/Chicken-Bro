@@ -39,6 +39,7 @@
 
 | 日期 | 已交付内容 | 批次证据 |
 | --- | --- | --- |
+| 2026-12-24 | 正式服 SimC 71586、PoB 0.27.0 和三版图集 | [发布与恢复](../artifacts/verification/2026-12-24-engines/README.md) |
 | 2026-12-21 | 旧测试入口停用、配置合并、可恢复归档和三组服务更新 | [维护与核验](../artifacts/verification/2026-12-21-maintenance/README.md) |
 | 2026-12-21 | 官方 QQBot 引导回复时限、SimC 中文名称和阶段报告读回 | [验证与回退](../artifacts/verification/2026-12-21-guidance-localization/README.md) |
 | 2026-12-21 | 双游戏队列、SimC 终态、POE2 异步导入、历史分页及官方 QQBot 监测 | [复审、验收与恢复](../artifacts/verification/2026-12-21-architecture/README.md) |
@@ -55,9 +56,27 @@
 
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
-## 当前双游戏和官方渠道（2026-12-21）
+## 当前 Web 与计算引擎（2026-12-24）
 
-Web 正式站和验收站共用 `/opt/chickenbro-releases/arch-20261221-456a9464bce445b6-m`。官方 QQBot 单独更新到 `/opt/chickenbro-qq-official-releases/arch-20261221-8b1d216a932f0390-u`，见[官方配置发布回执](../artifacts/verification/2026-12-21-maintenance/official/release.json)。两套 H5 保留 `arch-20261221-b98c825f666801c5-a` 的独立构建。对照[发布回执](../artifacts/verification/2026-12-21-maintenance/release.json)、[逐文件清单](../artifacts/verification/2026-12-21-maintenance/delivery.json)和[维护记录](../artifacts/verification/2026-12-21-maintenance/README.md)核对运行身份。
+正式站和验收站运行 `engines-20261224-ab90b0a00c5eb16f`，前端目录分别带 `-production` 与 `-candidate`。应用和两个 Web 包均按[文件清单](../artifacts/verification/2026-12-24-engines/delivery.json)核对。生产 PoB 配置来自 `/etc/chickenbro-poe2-20261224.env`，验收站由启动模块固定同批引擎和独立库。SimC 的 `current` 与 `candidate-20261224` 均指向 `6555dfdacb616da4e57ae7e8e7b064d7cb4e3362`。构建 H5 时设置 `WOW_POE2_TREE_ART_ROOT` 为三版图集的父目录。当前图集位于云端 `/opt/chickenbro-candidates/engines-20261224/work/poe2-tree-art`。官方 QQBot 沿用下一节的独立部署。
+
+以下命令只读验证正式站，验收站将 `production` 改为 `candidate`。命令校验归档摘要，再按归档内的清单复核执行器，并检查当前运行身份、旧制品和就绪情况。
+
+```bash
+set -eu
+root=/var/lib/chickenbro-engines-20261224
+tools=$root/tools-d7a814ffee9c5a52
+pin=ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593
+echo "d7a814ffee9c5a52b200c83f23d4198e451c6bb09bf9e6162800fd1f6630564b  $tools.tar" | sudo sha256sum -c -
+sudo bash -ec 'cd "$1" && tar xOf "$1.tar" SHA256SUMS | sha256sum --quiet -c -' _ "$tools"
+sudo /opt/chickenbro-runtime/bin/python -I -B "$tools/release.py" verify "$pin" production
+```
+
+需要回退且本批仍在运行时，将最后一行的 `verify` 改为 `rollback`。执行器持有应用、SimC 双锁，等待 Chat、模拟与构筑队列排空后停止入口和消费者。它只恢复所选站点的应用、配置和 H5，正式站同时恢复 SimC 指针与标记。上版为 `arch-20261221-456a9464bce445b6-m`，Web 制品来自 `arch-20261221-b98c825f666801c5-a`。回退后检查旧服务运行身份、原构筑和模拟报告。0.26.0 后端不能重算由 0.27.0 新建的构筑，保留所有新增数据及三套引擎。两库备份与隔离还原核对记录保存在本机 `/var/lib/chickenbro-engines-20261224/ab90b0a00c5eb16f/recovery`，禁止用备份覆盖在线库。
+
+## 上一版 Web 和当前官方渠道（2026-12-21）
+
+本节的 Web 指令仅适用于回退至 12 月 21 日后。该批正式站和验收站共用 `/opt/chickenbro-releases/arch-20261221-456a9464bce445b6-m`。官方 QQBot 单独更新到 `/opt/chickenbro-qq-official-releases/arch-20261221-8b1d216a932f0390-u`，见[官方配置发布回执](../artifacts/verification/2026-12-21-maintenance/official/release.json)。两套 H5 保留 `arch-20261221-b98c825f666801c5-a` 的独立构建。对照[发布回执](../artifacts/verification/2026-12-21-maintenance/release.json)、[逐文件清单](../artifacts/verification/2026-12-21-maintenance/delivery.json)和[维护记录](../artifacts/verification/2026-12-21-maintenance/README.md)核对运行身份。
 
 - 正式站 API 和 Worker 的基础单元与仓库 `server/chickenbro-api.service`、`server/chickenbro-worker.service` 一致。核对有效的持久化、QQ、代理、管理、引擎和模型配置时，还要检查 systemd 加载顺序。只检查字段是否存在和受保护的指纹，禁止将环境内容附在记录里。
 - 验收站使用 `chickenbro-poe2-candidate-api` 和 `chickenbro-poe2-candidate-worker`。主机要求发布覆盖文件存在，由它绑定源码路径和 PYTHONPATH。仓库里的 `server/chickenbro-poe2-candidate-*.service` 是模板，`@RELEASE@` 须由已验证的版本名替换。现有主机保留受控的覆盖文件。旧站的服务屏蔽、数据库连接禁用与 410 路由继续保留。

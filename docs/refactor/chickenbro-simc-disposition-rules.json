@@ -54,6 +54,16 @@
       ]
     },
     {
+      "id": "web-engines-20261224",
+      "disposition": "keep",
+      "category": "current-release-evidence",
+      "owner": "control_and_cleanup",
+      "reason": "Retain the verified SimC and PoB delivery, rollout tools and receipts.",
+      "prefixes": [
+        "artifacts/verification/2026-12-24-engines/"
+      ]
+    },
+    {
       "id": "architecture-reliability-20261221",
       "disposition": "keep",
       "category": "current-release-evidence",
@@ -106,6 +116,17 @@
       "reason": "Keep the 1.0 glossary alongside the older passive tree translations.",
       "paths": [
         "packages/domain/src/poe2-terms.1_0.zh-CN.json"
+      ]
+    },
+    {
+      "id": "simc-exports-20261224",
+      "disposition": "keep",
+      "category": "target-product",
+      "owner": "simc",
+      "reason": "Preserve SimC 71586 export fixtures for engine regression tests.",
+      "paths": [
+        "tests/fixtures/simc/devourer_engine_export_71586.json",
+        "tests/fixtures/simc/giannis_wcl_engine_export_71586.json"
       ]
     },
     {

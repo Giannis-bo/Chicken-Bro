@@ -1,0 +1,58 @@
+[
+  {
+    "case": "Evoker_Augmentation",
+    "targets": 1,
+    "metric": 45617.005940462455,
+    "locale": "complete",
+    "reportSha256": "d816680c4395d88ee1364099893d5ece13c7f4b62ba0bfd6db48ef1056310a61"
+  },
+  {
+    "case": "Evoker_Augmentation",
+    "targets": 5,
+    "metric": 139782.7931859004,
+    "locale": "complete",
+    "reportSha256": "97484f62a24c75b5a8dfd4e4a0928ed71025f558404523574c256840bc8988b4"
+  },
+  {
+    "case": "Death_Knight_Unholy",
+    "targets": 1,
+    "metric": 339383.89431704854,
+    "locale": "complete",
+    "reportSha256": "bfc275744d6445a226961109d37fe52b39a1ddc9e1b9735f7642cc6de7b70662"
+  },
+  {
+    "case": "Death_Knight_Unholy",
+    "targets": 5,
+    "metric": 775392.5702674973,
+    "locale": "complete",
+    "reportSha256": "8acd1a5e03a4fb555a0f5aac17f8789d1cfbf404121b64f4203634c7cae34dc8"
+  },
+  {
+    "case": "Rogue_Outlaw",
+    "targets": 1,
+    "metric": 327933.0376718804,
+    "locale": "complete",
+    "reportSha256": "8667919578f11fa07ecfaf80e26879706c0e0a954c30e83fea2d60745bb1c6dc"
+  },
+  {
+    "case": "Rogue_Outlaw",
+    "targets": 5,
+    "metric": 793635.813261935,
+    "locale": "complete",
+    "reportSha256": "9d6a7be55bd62af0a7f635ab271d74d29fda6024886c6e6f2bf99e9737f47b7a"
+  },
+  {
+    "case": "Druid_Guardian",
+    "targets": 1,
+    "metric": 110351.68314254058,
+    "locale": "complete",
+    "reportSha256": "9b68fe493d1e07dc967dfe7053c7502e74b611e0fedc2a2e455bf42880df21f4"
+  },
+  {
+    "case": "Druid_Guardian",
+    "targets": 5,
+    "metric": 255226.11109779266,
+    "locale": "complete",
+    "reportSha256": "fe5a3857f0cd27bdac95dfcea31feb801efbfe621c2d4832c82a3fbb45870708"
+  }
+]
