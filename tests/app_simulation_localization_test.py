@@ -69,6 +69,11 @@ class SimulationReportNamesTest(unittest.TestCase):
                 status, row = self.localized(source=source, npc=npc, action=token, spell=spell)
                 self.assertEqual((status, row['method'], row['text']), ('complete', 'engine_rule', expected))
 
+    def test_same_build_preserves_the_prior_and_verified_new_runtime_labels(self):
+        original = self.localized()
+        self.assertEqual(original[0], 'complete')
+        self.assertEqual(self.localized(commit='3071974863886fe9e79f88f6c6b2dad9f69034e3'), original)
+
     def test_missing_wrong_or_unbound_identity_is_not_guessed(self):
         for changes in ({'npc': None}, {'npc': 1999999999}, {'actor': 'Mage'}, {'commit': 'b' * 40},
                         {'source': 'ancestor_extra'}, {'spell': 1999999999}):

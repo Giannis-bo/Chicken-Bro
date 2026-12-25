@@ -13,6 +13,12 @@ from server.app.simulation.report_identity import validate_report_identity
 BUILD_PATTERN = re.compile(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,8}')
 
 
+# Verified same DB2 tables and label identities. Bind only these exact engine revisions.
+_RULE_SOURCES = {
+    ('12.1.7.71586', '3071974863886fe9e79f88f6c6b2dad9f69034e3'): '6555dfdacb616da4e57ae7e8e7b064d7cb4e3362',
+}
+
+
 def alias_token(name):
     # Match SimulationCraft util::tokenize: no fuzzy search or suffix stripping.
     return re.sub(r'[^a-z0-9_]', '', str(name).lower().replace(' ', '_'))
@@ -137,7 +143,7 @@ def localize_report(report: dict, identity: dict | None, catalog: LocalizationCa
     data = catalog.data if available else {}
     rules = data.get('engineRules', {})
     runtime = re.fullmatch(r'simc:[^:\s]{1,32}:([a-f0-9]{40}):[a-f0-9]{64}', engine_revision)
-    if not runtime or runtime[1] != rules.get('sourceCommit'):
+    if not runtime or _RULE_SOURCES.get((build, runtime[1]), runtime[1]) != rules.get('sourceCommit'):
         rules = {}
     reviewed = bool(rules and engine_revision.startswith('simc:managed:') and identity)
     actor = report.get('actor', {}).get('className')

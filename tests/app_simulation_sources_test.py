@@ -139,7 +139,7 @@ class SimulationSourcesTest(unittest.TestCase):
         self.assertIn("wclCombatantInfo", candidate.provenance)
         from server.app.simulation.compiler import SimcProfileCompiler
         from server.app.simulation.readiness import SimcRuntimeCapabilities, SimcReadinessValidator
-        capabilities = SimcRuntimeCapabilities("simc:managed:6555dfdacb616da4e57ae7e8e7b064d7cb4e3362:" + "a" * 64, "chickenbro-simc-compiler-v3", frozenset({("shaman", "elemental")}))
+        capabilities = SimcRuntimeCapabilities("simc:managed:3071974863886fe9e79f88f6c6b2dad9f69034e3:" + "a" * 64, "chickenbro-simc-compiler-v3", frozenset({("shaman", "elemental")}))
         saved = candidate.to_source_snapshot(user_id="00000000-0000-4000-8000-000000000001",
             snapshot_id="00000000-0000-4000-8000-000000000002",
             readiness_report=SimcReadinessValidator().validate(candidate, capabilities))
