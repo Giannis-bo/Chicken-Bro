@@ -1,0 +1,44 @@
+{
+  "sourceCommit": "bd1366c24ba6e3f864ed609ef81ef40666382cdf",
+  "simcCommit": "3071974863886fe9e79f88f6c6b2dad9f69034e3",
+  "pobCommit": "e149e23ace8f0af29a50b385d0703c28b3b74701",
+  "logSha256": {
+    "backend": "a8584c11c2095868c85cdc35e7ee36fdbeef43674a37a016ac8dee292e73abf7",
+    "simc-tests": "c7bfa2d8e44b1732e403c3b25a7d9343afebe38662b81c915813ba894b00cd00",
+    "test:taro": "23e0f1192498b262326fe595d0c957b1a7217c3da0605c8fa9ea44850d646e9a",
+    "typecheck": "aed6ee8223eab6eee7861699d11283b125d9920f42e78fa6697ed006341ea1b4",
+    "lint": "0cccc190e999aca4855185b48b0c6042ced990a65680728aa768a8b6b1905ed0",
+    "build-production-e2": "ba2ceeacef9582777eee1d3bcb197518ceb30b2c27e3ed1a6c152fe1e9cb9803",
+    "build-candidate-e2": "b902fcc5c0a30c5379d80e724caf8298460051c64d621d3977f0f3a12469144b",
+    "compile": "15e27fe0b24d4ef2d271dfb7470fbbc85b322632b79bcfad1e69acaa80269da5",
+    "poe-suite1": "4261718563173484c3494276ef1b71b3da6887dbfa18006bd5686a961da6f03d",
+    "quest": "4937531184f02eb9e5a6218cb7a4d356bc4628332a0560aab0cccdd8acb5901c",
+    "fire": "1aa91466ede0c6c01ef9df40f6b4be4f682f58775afe12ef149404ac251cdef0",
+    "simc-run": "edc24f5e4348def219031417bcc45d818b344e8c09d72cee498d52e12ddcb570",
+    "changes": "9b50d602baa78abcf18d7d85e6148c1287fecfb2ca5e83f94e50878d729f639b"
+  },
+  "upstream": {
+    "simc": "3b6f5592e48da63165631417d7c96ab20121b0f17fa578f27f5f787f48c6b7e6",
+    "pob": "01e43d887d7ae8c45c2a62749a71e408ada325cd28656a102f4d6550551d3bc1",
+    "art": "c16c5187a75c4ebab14875ec69bd3e67941423b14cc9077f838d424d90a71d60"
+  },
+  "backend": {
+    "run": 950,
+    "skipped": 1
+  },
+  "simcTargeted": 259,
+  "poe2": 195,
+  "frontend": 372,
+  "frontendFiles": 44,
+  "typecheck": true,
+  "lint": true,
+  "webBuilds": [
+    "candidate",
+    "production"
+  ],
+  "warnings": [
+    "asset size",
+    "entrypoint size"
+  ],
+  "compilerWarnings": 25
+}

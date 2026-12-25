@@ -1,0 +1,62 @@
+{
+  "assets": {
+    "brand/gugu-v1-16.png": "e3634867101d1319658212956c5a00e0f1c2167ff5fae669054d41ea57ffa998",
+    "brand/gugu-v1-32.png": "42cc96b30198c135bdc42f7ea756c85ce2c86b07305d3f6a239ef63893847ed5",
+    "brand/gugu-v1.ico": "e5f825cb5b569fbafc4dc6c21e79fce2e4982cd5908d7d279b209a15e025a67d",
+    "chunk/31.js": "3c01b065720146306f600a87a2317b3d124f55b441fb3d94f6bfb2a3a63170b8",
+    "chunk/322.js": "010d4726b7d4e6f260e1d8b978af565b87f0ae884025eb400a607f742c1e6aeb",
+    "chunk/322.js.LICENSE.txt": "3a77de513a8b913936cf8fd93b05e202e51c90a62634339cd42184df0e9fa418",
+    "chunk/445.js": "57ef4993a99586d206ff64f7f44f743a7c7f41224123cd7f4b3d2fe7c14f8cb0",
+    "css/445.css": "5ba7c4f3294d6693d2c016a38eb6d8d5c39cf4124bd87497ccb2f9c3d660ea65",
+    "css/app.css": "07ca66b2c4a147807b669764f3fa61b3551ed42b0f30e69f326dd481dc61b9eb",
+    "index.html": "086db46bcbca597ddb9117362598225dc42c31abef865cffd9d8282511852601",
+    "js/325.js": "459b19436e611683ebfb9b5ce1c82fc3033abdeee7b1d7332d6a51d5ffcb9fe7",
+    "js/325.js.LICENSE.txt": "d102d2aa15e2431a69f4736c1f8881b03a886de77e2926a2d2901815147e8310",
+    "js/app.js": "74d2ae727d3fd8b6945903ad718e2a44c89441dad8af968ca72644cabb22bcd8",
+    "js/app.js.LICENSE.txt": "7380d4f13827f25020b8d7b8f752d9bd8b91a438cbe3e9c64f1f3a1284b032af",
+    "poe2-tree-art/3d6df1a6/NOTICE.txt": "3b64ec67776fd8e10b56ab9437c08cfb4bcd73e7b0f943f2f7afd2f9509284bd",
+    "poe2-tree-art/3d6df1a6/icons.webp": "776d36e936e8b4fc2583b6a35376d24aeed3abc2dcc8b2c0dd7321b1d00d0e06",
+    "poe2-tree-art/3d6df1a6/manifest.json": "cd68ddf1097d4a0770f8f0806245cd1f02771aec65a75e8d2f6fe4f87ac1ec77",
+    "poe2-tree-art/7d6f530c/NOTICE.txt": "2bca6d5ae4289c936b6ef8e64c75241b90f45310a34d536d6cfb684d8a24cf9f",
+    "poe2-tree-art/7d6f530c/icons.webp": "9c03ad95e2d8fbc1d0800e01b229792f16068e95f77896241a279f110a938475",
+    "poe2-tree-art/7d6f530c/manifest.json": "dbf8cfcc2ff86c3a7e9a330c4c6d77cfcda693a0e406ef1729aa223f80b953fb",
+    "poe2-tree-art/e149e23a/NOTICE.txt": "952dac46bbf8681f9aa4b4f7e5d4a451801877ffc3b4f083ff9e77215e3ee60b",
+    "poe2-tree-art/e149e23a/icons.webp": "8564029f753d3193c4babf22423bddc8fab35a117c55fce39ef693ccefa674c1",
+    "poe2-tree-art/e149e23a/manifest.json": "88b359ef47bdaaf5ee6d03520f5c3e21cf9af706693b0b85f7d134e02733f061",
+    "poe2-tree-art/fe64d19f/NOTICE.txt": "208ca30deb9dc3d524f7828999a4458cc6bff0667158cd22be601e0a8a8e39b8",
+    "poe2-tree-art/fe64d19f/icons.webp": "b05041eab68cbee48ceb60e1bdc5d842c7d5cfbc8c3aa2d9f41ca7a86dad477c",
+    "poe2-tree-art/fe64d19f/manifest.json": "36b8aa590374fee991fa6aedc4dd0d5a84bd53219b62d763c975772cc6ab6d51",
+    "static/images/web/assets/gu-gu-mascot.png": "d6fb806af1772431b5452a0d13add4e27a8ad63c6c72a61d2148f6603105949e"
+  },
+  "checkedAt": "2026-12-25T06:24:55.258570+00:00",
+  "origin": "https://www.chickenbro.cloud",
+  "ready": {
+    "codex": "ready",
+    "database": "ready",
+    "poe2": "ready",
+    "qq_connect": "ready",
+    "raiderio": "ready",
+    "simc": "ready",
+    "warcraftlogs": "ready",
+    "worker": "ready",
+    "worker_chat": "ready",
+    "worker_poe2": "ready",
+    "worker_poe2_import": "ready",
+    "worker_simc": "ready"
+  },
+  "routes": [
+    {
+      "hash": "086db46bcbca597ddb9117362598225dc42c31abef865cffd9d8282511852601",
+      "path": "/"
+    },
+    {
+      "hash": "086db46bcbca597ddb9117362598225dc42c31abef865cffd9d8282511852601",
+      "path": "/poe2"
+    },
+    {
+      "hash": "086db46bcbca597ddb9117362598225dc42c31abef865cffd9d8282511852601",
+      "path": "/simc"
+    }
+  ],
+  "stale": false
+}

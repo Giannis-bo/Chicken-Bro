@@ -54,6 +54,16 @@
       ]
     },
     {
+      "id": "web-engines-20261225",
+      "disposition": "keep",
+      "category": "current-release-evidence",
+      "owner": "control_and_cleanup",
+      "reason": "Keep the SimC and PoB 0.28 runtime checks, tested release and restoration records.",
+      "prefixes": [
+        "artifacts/verification/2026-12-25-engines/"
+      ]
+    },
+    {
       "id": "web-engines-20261224",
       "disposition": "keep",
       "category": "current-release-evidence",

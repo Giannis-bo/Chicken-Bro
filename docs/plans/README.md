@@ -14,6 +14,7 @@
 
 | 能力 | 设计与交付记录 |
 | --- | --- |
+| SimC 307197486 和 PoB 0.28.0，保留四版引擎和图集 | [云端升级与验证](../../artifacts/verification/2026-12-25-engines/README.md) |
 | 正式服 SimC 71586 和 PoB 0.27.0，保留旧构筑 | [双引擎升级与验证](../../artifacts/verification/2026-12-24-engines/README.md) |
 | 9 月联合发布的私有副本到期对账 | [清单复核](../../artifacts/verification/2026-12-21-maintenance/retention.json)、[保留流程](../badcase-workflow-operations.md#保留与独立处置对账) |
 | 部署环境维护、旧站入口和清理规则 | [验证与恢复](../../artifacts/verification/2026-12-21-maintenance/README.md) |

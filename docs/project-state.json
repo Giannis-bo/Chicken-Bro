@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "activeMilestone": "chickenbro_web_only_qq",
   "status": "delivered_with_followups",
   "qqGroupChannel": {
@@ -832,11 +832,11 @@
     }
   },
   "currentDelivery": {
-    "asOf": "2026-12-24",
+    "asOf": "2026-12-25",
     "scope": "web_simc_and_poe2_engines",
     "officialUnitGuard": "ConditionFileNotEmpty",
     "status": "live_verified_for_recorded_release",
-    "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+    "evidence": "artifacts/verification/2026-12-25-engines/README.md",
     "manualPostReleaseAcceptance": "not_claimed",
     "sourceDelivery": "git_main_with_pinned_web_and_official_bundles",
     "wow": {
@@ -858,7 +858,7 @@
       "shareInflightTreeReadsWithinOwner": true,
       "queuedBuildImports": true,
       "verifiedPagedBaseline": true,
-      "verifiedEngineCount": 3
+      "verifiedEngineCount": 4
     },
     "simcReport": {
       "locale": "zhCN",
@@ -1101,13 +1101,13 @@
   },
   "simcRuntimeUpdate": {
     "status": "live_verified",
-    "updatedAt": "2026-12-24",
-    "engineSourceCommit": "6555dfdacb616da4e57ae7e8e7b064d7cb4e3362",
-    "previousEngineSourceCommit": "5f60698efee2d4fa245d35ddf6c5bb450e71667c",
+    "updatedAt": "2026-12-25",
+    "engineSourceCommit": "3071974863886fe9e79f88f6c6b2dad9f69034e3",
+    "previousEngineSourceCommit": "6555dfdacb616da4e57ae7e8e7b064d7cb4e3362",
     "gameBuild": "12.1.7.71586",
-    "binarySha256": "fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+    "binarySha256": "f517108c63099fe557e7ecf9f957ca5023ee93776bdb4400621676985b30bd6d",
     "compilerRevision": "chickenbro-simc-compiler-v6",
-    "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+    "evidence": "artifacts/verification/2026-12-25-engines/README.md",
     "productionDeployed": true,
     "candidateJobs": 3,
     "liveJobs": 3,
@@ -1170,8 +1170,8 @@
   "poe2": {
     "name": "poe2_dual_game",
     "activeRuntime": {
-      "asOf": "2026-12-24",
-      "release": "v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f",
+      "asOf": "2026-12-25",
+      "release": "v0.28.0@e149e23ace8f0af29a50b385d0703c28b3b74701",
       "releaseTree": "1_0",
       "releaseWeaponSets": 3,
       "legacy": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
@@ -1180,9 +1180,10 @@
       "luaJitCommit": "2460b3ff93a1c955de3d62cfc825de7d68dc272e",
       "legacyEnginePreserved": true,
       "dictionary": "packages/domain/src/poe2-terms.1_0.zh-CN.json",
-      "evidence": "artifacts/verification/2026-12-24-engines/README.md",
-      "verification": "artifacts/verification/2026-12-24-engines/release.json",
-      "previous": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5"
+      "evidence": "artifacts/verification/2026-12-25-engines/README.md",
+      "verification": "artifacts/verification/2026-12-25-engines/release.json",
+      "previous": "v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f",
+      "version026": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5"
     },
     "researchBudget": {
       "status": "production_verified",
@@ -1322,38 +1323,38 @@
     "previousReleaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125"
   },
   "currentProduction": {
-    "recordedAt": "2026-12-24",
+    "recordedAt": "2026-12-25",
     "scope": "Web API, worker, H5, SimC and PoB. Official QQBot unchanged.",
     "url": "https://www.chickenbro.cloud/",
     "database": "chickenbro_prod",
     "status": "production_verified",
-    "baseGit": "8ff6180435a12def0c56f73228b52ecd166f7e93",
-    "implementationCommit": "586c56ddc1bc9a34bb74cf81084c5919bf173235",
-    "releaseDirectory": "engines-20261224-ab90b0a00c5eb16f",
-    "receiptSha256": "ff5c0b6d7bbe0ab4336e637ad291526675d88d0d347bf6a023446b429a1bdc50",
-    "deliveryPin": "ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593",
-    "toolsSha256": "d7a814ffee9c5a52b200c83f23d4198e451c6bb09bf9e6162800fd1f6630564b",
-    "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+    "baseGit": "e29c187833b67ce2aee62cecf9807ec25e450bfd",
+    "implementationCommit": "bd1366c24ba6e3f864ed609ef81ef40666382cdf",
+    "releaseDirectory": "engines-20261225-9ad719296885a0c4",
+    "receiptSha256": "c611771f209a98d6da2f8a559bdc12d2268ae8b484f7afb305fddcd8b7270dc2",
+    "deliveryPin": "9ad719296885a0c438382be50af3460df60973c751b9b63cda1afa545d8fe12a",
+    "toolsSha256": "aebec5dc2dd142cec9bfaa623ecbd81542ba70b75529980a8a3c830279d42c67",
+    "evidence": "artifacts/verification/2026-12-25-engines/README.md",
     "candidateDataMigrated": false,
     "verificationSha256": {
-      "checks.json": "00be3ebe11239d1ef92528c62e4afea50c5e1aa5513bebc9f09a3561926febae",
-      "public.json": "025edb4a4349c6022ce9e6e140ca91fd33c5db03d32de91d4e3cb93ba3cb2ab8",
-      "art.json": "65b267b0b682e0d3eed2209744c758ba13bcb81475bb55f0b843915870d7af38",
-      "catalogs.json": "7be1abca2d94f8b70fa5066299997230c078e650b221c70dd59ae29a7e3a8585",
-      "quest.json": "c20442488b51fe49bee6bf52c654b003e3de948ff04d49e4b657594c6106c65a",
-      "changes.json": "6df470343df094369a7d9606310fe8bed5f43e48c07a111973834f290e526554",
-      "simc-smoke.json": "32b32d29ab3c8a74ad6bf21efdaa5289f9ef80e2a6de3173a8463e121ccebfb8"
+      "checks.json": "81976af3c6c1165d59131beb2c4a91e17602d07f4ac7e1fd9ac58134bbb976fe",
+      "public.json": "35064edf9fed841d8cf0713a974cb5259cfc2dd7bfc4af2022d845d0d47acc5d",
+      "art.json": "b7d469172127150ccc9666af83da35d4f6e06660da5326b0b60b7ab6ddca55e6",
+      "fire.json": "ffd9fa850cba0eea0f175fcfbd7e6898a05823ef725f2e731fb04dbbddbb3ced",
+      "quest.json": "0716be659cf50ad7fd59e7ad1af9f05917903bff2e11be634f69f12fdb65cf80",
+      "changes.json": "ffcba023c60f289a22919ba3f6c05ed19c7d65745aa142609ebd1a67a6191423",
+      "simc-smoke.json": "6fd2efdc7c9e24c813b026166bf8c67a8e35de9c1bd137d4019e93e011ebfbb3"
     },
     "webProductionMigration": "0022_poe2_worker_reliability",
-    "publicWebFilesMatched": 24,
+    "publicWebFilesMatched": 27,
     "runtimeFilesMatched": 204,
     "sourceBinding": "git_and_sha256_per_file",
     "readinessSamples": 11,
-    "observationSeconds": 61.92,
-    "maxReadinessSeconds": 0.14486,
+    "observationSeconds": 62.13,
+    "maxReadinessSeconds": 0.17455,
     "webRollbackAndReadback": "isolated_restore_and_recovery_checks_verified_no_live_rollback",
-    "directParent": "production20261221Maintenance",
-    "previousReleaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125"
+    "directParent": "engines20261224.currentProduction",
+    "previousReleaseId": "ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593"
   },
   "production20261221Guidance": {
     "recordedAt": "2026-12-21",
@@ -1506,8 +1507,8 @@
       "name": "炸鸡队长 Web",
       "status": "production_active",
       "url": "https://www.chickenbro.cloud/",
-      "releaseId": "ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593",
-      "previousReleaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125"
+      "releaseId": "9ad719296885a0c438382be50af3460df60973c751b9b63cda1afa545d8fe12a",
+      "previousReleaseId": "ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593"
     },
     "officialQqBot": {
       "name": "炸鸡 QQBot",
@@ -1695,6 +1696,132 @@
       "name": "炸鸡 QQ（旧版）",
       "status": "retired_removed_recovery_verified",
       "evidence": "artifacts/verification/2026-10-16-retire-legacy-qq/README.md"
+    }
+  },
+  "engines20261224": {
+    "currentDelivery": {
+      "asOf": "2026-12-24",
+      "scope": "web_simc_and_poe2_engines",
+      "officialUnitGuard": "ConditionFileNotEmpty",
+      "status": "live_verified_for_recorded_release",
+      "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+      "manualPostReleaseAcceptance": "not_claimed",
+      "sourceDelivery": "git_main_with_pinned_web_and_official_bundles",
+      "wow": {
+        "questions": "all_editions",
+        "simulation": "retail_only",
+        "editionContext": "explicit_player_selection_and_scoped_followups",
+        "reportReuse": "same_owner_conversation_and_research"
+      },
+      "codex": {
+        "version": "0.179.0",
+        "model": "gpt-6.3-astra",
+        "reasoningEffort": "xhigh",
+        "runtimeRevision": "codex:sha256:edfc602904a8b44824d8741ee1c38574ba880734157e17181de72aa56deac316",
+        "verifiedProcesses": 6
+      },
+      "poe2": {
+        "verifyJobSource": true,
+        "exportOriginalAndCandidate": true,
+        "shareInflightTreeReadsWithinOwner": true,
+        "queuedBuildImports": true,
+        "verifiedPagedBaseline": true,
+        "verifiedEngineCount": 3
+      },
+      "simcReport": {
+        "locale": "zhCN",
+        "catalogRevision": "a585af89bbd0d3c8dce06e0c64f30f569edef32feb57f70f0474b19f78ca8ff8",
+        "verifiedHistoricalBuilds": 6
+      },
+      "officialGuidance": {
+        "version": "bounded-model-guidance-v3",
+        "replyBudgetSeconds": 10,
+        "upstreamBudgetSeconds": 20,
+        "transportTested": false
+      },
+      "maintenance": {
+        "publicTestLaunchers": "retired",
+        "testLoginDatabase": "chickenbro_poe2_candidate",
+        "testLoginPublicStatus": 404,
+        "legacyLocations": 410,
+        "configurationSource": "verified_host_snapshot_and_units",
+        "automationFixturesAfterRun": 0,
+        "cleanupEvidence": "artifacts/verification/2026-12-21-maintenance/maintenance.json",
+        "cleanupSha256": "c1772b126142e53a067c6fbe83907cdf1dab852342c2f789d1243cb1de72c265"
+      }
+    },
+    "simcRuntimeUpdate": {
+      "status": "live_verified",
+      "updatedAt": "2026-12-24",
+      "engineSourceCommit": "6555dfdacb616da4e57ae7e8e7b064d7cb4e3362",
+      "previousEngineSourceCommit": "5f60698efee2d4fa245d35ddf6c5bb450e71667c",
+      "gameBuild": "12.1.7.71586",
+      "binarySha256": "fe72f6a6398c9feb28716f3b162f3a7f8dac7013c84d73fbdfeb3bd566b2e7ec",
+      "compilerRevision": "chickenbro-simc-compiler-v6",
+      "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+      "productionDeployed": true,
+      "candidateJobs": 3,
+      "liveJobs": 3,
+      "localizationStatus": "complete_for_live_samples",
+      "manualUserAcceptance": false,
+      "initialAttemptRollbackPerformed": false,
+      "initialAttemptRecoveryBusinessVerified": false
+    },
+    "currentProduction": {
+      "recordedAt": "2026-12-24",
+      "scope": "Web API, worker, H5, SimC and PoB. Official QQBot unchanged.",
+      "url": "https://www.chickenbro.cloud/",
+      "database": "chickenbro_prod",
+      "status": "production_verified",
+      "baseGit": "8ff6180435a12def0c56f73228b52ecd166f7e93",
+      "implementationCommit": "586c56ddc1bc9a34bb74cf81084c5919bf173235",
+      "releaseDirectory": "engines-20261224-ab90b0a00c5eb16f",
+      "receiptSha256": "ff5c0b6d7bbe0ab4336e637ad291526675d88d0d347bf6a023446b429a1bdc50",
+      "deliveryPin": "ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593",
+      "toolsSha256": "d7a814ffee9c5a52b200c83f23d4198e451c6bb09bf9e6162800fd1f6630564b",
+      "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+      "candidateDataMigrated": false,
+      "verificationSha256": {
+        "checks.json": "00be3ebe11239d1ef92528c62e4afea50c5e1aa5513bebc9f09a3561926febae",
+        "public.json": "025edb4a4349c6022ce9e6e140ca91fd33c5db03d32de91d4e3cb93ba3cb2ab8",
+        "art.json": "65b267b0b682e0d3eed2209744c758ba13bcb81475bb55f0b843915870d7af38",
+        "catalogs.json": "7be1abca2d94f8b70fa5066299997230c078e650b221c70dd59ae29a7e3a8585",
+        "quest.json": "c20442488b51fe49bee6bf52c654b003e3de948ff04d49e4b657594c6106c65a",
+        "changes.json": "6df470343df094369a7d9606310fe8bed5f43e48c07a111973834f290e526554",
+        "simc-smoke.json": "32b32d29ab3c8a74ad6bf21efdaa5289f9ef80e2a6de3173a8463e121ccebfb8"
+      },
+      "webProductionMigration": "0022_poe2_worker_reliability",
+      "publicWebFilesMatched": 24,
+      "runtimeFilesMatched": 204,
+      "sourceBinding": "git_and_sha256_per_file",
+      "readinessSamples": 11,
+      "observationSeconds": 61.92,
+      "maxReadinessSeconds": 0.14486,
+      "webRollbackAndReadback": "isolated_restore_and_recovery_checks_verified_no_live_rollback",
+      "directParent": "production20261221Maintenance",
+      "previousReleaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125"
+    },
+    "activeRuntime": {
+      "asOf": "2026-12-24",
+      "release": "v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f",
+      "releaseTree": "1_0",
+      "releaseWeaponSets": 3,
+      "legacy": "v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41",
+      "legacyTreeVerified": "0_5",
+      "legacyWeaponSets": 2,
+      "luaJitCommit": "2460b3ff93a1c955de3d62cfc825de7d68dc272e",
+      "legacyEnginePreserved": true,
+      "dictionary": "packages/domain/src/poe2-terms.1_0.zh-CN.json",
+      "evidence": "artifacts/verification/2026-12-24-engines/README.md",
+      "verification": "artifacts/verification/2026-12-24-engines/release.json",
+      "previous": "v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5"
+    },
+    "web": {
+      "name": "炸鸡队长 Web",
+      "status": "production_active",
+      "url": "https://www.chickenbro.cloud/",
+      "releaseId": "ab90b0a00c5eb16f16e364fd17bd0844ecbf11933229791f0dc3700984477593",
+      "previousReleaseId": "456a9464bce445b623637995c884bf3b145b82ddfdc5a4b0dd98b07c4a262125"
     }
   }
 }

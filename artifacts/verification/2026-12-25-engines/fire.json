@@ -1,0 +1,18 @@
+[
+  {
+    "version": "v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f",
+    "node": 25763,
+    "fireDamagePercent": 10,
+    "dps": 209.4848799705,
+    "points": 29,
+    "inputHash": "97f9a9542281864eccce8e69dc7873ed604417401051bc377e9f60dac971aca2"
+  },
+  {
+    "version": "v0.28.0@e149e23ace8f0af29a50b385d0703c28b3b74701",
+    "node": 25763,
+    "fireDamagePercent": 12,
+    "dps": 215.61834265011,
+    "points": 29,
+    "inputHash": "97f9a9542281864eccce8e69dc7873ed604417401051bc377e9f60dac971aca2"
+  }
+]

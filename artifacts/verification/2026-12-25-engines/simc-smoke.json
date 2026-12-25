@@ -1,0 +1,49 @@
+[
+  {
+    "case": "enhancement",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:3071974863886fe9e79f88f6c6b2dad9f69034e3:f517108c63099fe557e7ecf9f957ca5023ee93776bdb4400621676985b30bd6d",
+    "dps": 564108.496737106,
+    "profileSha256": "69b78d802d71537516ee759908d5147573731f0f9199409b6fb1079d609d6a63",
+    "reportSha256": "5c52d49ea00e1c847b539a80613c787fb1451483709a3bb66a6a8ce863ae1def",
+    "localization": "partial"
+  },
+  {
+    "case": "protection",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:3071974863886fe9e79f88f6c6b2dad9f69034e3:f517108c63099fe557e7ecf9f957ca5023ee93776bdb4400621676985b30bd6d",
+    "dps": 242610.74000718244,
+    "profileSha256": "c9a4ad37ba28c5ad004eaef7e2fb9a7e45efc0070d33671d8842f7ab3e5508b6",
+    "reportSha256": "763c85e1d46f0f91f834dcaa186942b67eb40d32c220a492ec77c3ecc546218b",
+    "localization": "complete"
+  },
+  {
+    "case": "upstream-devourer",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:3071974863886fe9e79f88f6c6b2dad9f69034e3:f517108c63099fe557e7ecf9f957ca5023ee93776bdb4400621676985b30bd6d",
+    "dps": 346358.54473250464,
+    "profileSha256": "e74fe8186cdc7aa58cd5469cf583f16342decc7746f3346ad13e4156d71a7ec6",
+    "reportSha256": "685aaa3f57d9ebe250b2a74da5a90455703e925dbe79022b0e501ccd87d0eb53",
+    "localization": "complete",
+    "expectedRejection": "TALENT_PREREQUISITE_INVALID"
+  },
+  {
+    "case": "devourer",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:3071974863886fe9e79f88f6c6b2dad9f69034e3:f517108c63099fe557e7ecf9f957ca5023ee93776bdb4400621676985b30bd6d",
+    "dps": 317769.56281266815,
+    "profileSha256": "32457bca000eebde6d5f35e794f3ba2ea3b0c9201662d11b7b44029d5f4847dc",
+    "reportSha256": "4bce6f36f2cfc91c6ed8078036026b697caccefd0fafbc529c93a9872a61dc9a",
+    "localization": "complete",
+    "graphValidated": true
+  },
+  {
+    "case": "independent",
+    "build": "12.1.7.71586",
+    "engineRevision": "simc:managed:3071974863886fe9e79f88f6c6b2dad9f69034e3:f517108c63099fe557e7ecf9f957ca5023ee93776bdb4400621676985b30bd6d",
+    "dps": 240595.3833025663,
+    "profileSha256": "8444833f12e77c4143b29add2c4103b62bc4a818f7b97c915d4ed507c3adcef9",
+    "reportSha256": "ddb31773a486f0111cc540c9e14c40364311f6b1eccb2bd14a38a571e609a5bf",
+    "localization": "partial"
+  }
+]

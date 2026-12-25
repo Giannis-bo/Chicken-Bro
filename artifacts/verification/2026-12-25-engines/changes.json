@@ -1,0 +1,58 @@
+[
+  {
+    "case": "Evoker_Devastation",
+    "targets": 1,
+    "metric": 194644.88787109178,
+    "locale": "complete",
+    "reportSha256": "1603c2538852a61817fe98e27b66686baf2a1ee2cb8c386e967c19194c801c5f"
+  },
+  {
+    "case": "Evoker_Devastation",
+    "targets": 5,
+    "metric": 574691.8701674454,
+    "locale": "complete",
+    "reportSha256": "5bce1426d411d66374058cb055303670f37c7fd1b3c5ec169ca6294d9a5883e3"
+  },
+  {
+    "case": "Evoker_Augmentation",
+    "targets": 1,
+    "metric": 45617.005940462455,
+    "locale": "complete",
+    "reportSha256": "5d0f103f2fb74579ce1a82112d2b6fc78a679ebb106e251c9497b1c5395844da"
+  },
+  {
+    "case": "Evoker_Augmentation",
+    "targets": 5,
+    "metric": 139782.7931859004,
+    "locale": "complete",
+    "reportSha256": "a016d4c7c8c93dae4475e33e7af8b7ef4a1330d3349cb27d2c1599bcc2e3bd57"
+  },
+  {
+    "case": "Priest_Shadow",
+    "targets": 1,
+    "metric": 298355.4033430587,
+    "locale": "complete",
+    "reportSha256": "403ea64908eb2514f50ec80448b0f15c8e806b0abece2a7edefa9c4aedd47145"
+  },
+  {
+    "case": "Priest_Shadow",
+    "targets": 5,
+    "metric": 817944.0858281407,
+    "locale": "complete",
+    "reportSha256": "89954ad8d832e37573079f93851f002e8aae48b1ad17ff4a8a9121f43edf407f"
+  },
+  {
+    "case": "Monk_Windwalker",
+    "targets": 1,
+    "metric": 367932.45546739735,
+    "locale": "complete",
+    "reportSha256": "37142bbbc5547bffc22be3f1253a6fffec4192fc4cc3247ec9e86ef2c03a228e"
+  },
+  {
+    "case": "Monk_Windwalker",
+    "targets": 5,
+    "metric": 1051783.2581426383,
+    "locale": "complete",
+    "reportSha256": "b9ddc0c86d7900bca42a2d1a59e624b8291e7294a153f1585c343cf23fbf6ec3"
+  }
+]

@@ -360,9 +360,8 @@ test('guidance and Chinese reports are verified against the deployed package and
   assert.equal(receipt.manualPostReleaseAcceptance, 'not_claimed')
 })
 
-test('Web engine delivery binds SimC, all three PoB revisions and the verified business results', () => {
-  const state = readJson('docs/project-state.json')
-  const record = state.currentProduction
+function verifyEngineRelease(state, delivery, parent, latest) {
+  const record = delivery.currentProduction
   const folder = path.dirname(record.evidence)
   const evidence = (name, digest) => {
     const bytes = fs.readFileSync(path.join(repositoryRoot, folder, name))
@@ -371,31 +370,44 @@ test('Web engine delivery binds SimC, all three PoB revisions and the verified b
   }
   const receipt = evidence('release.json', record.receiptSha256)
   const files = evidence('delivery.json', record.deliveryPin)
-  const web = state.productSurfaces.web
-  assert.equal(state.currentDelivery.evidence, record.evidence)
+  const web = delivery.web
+  assert.equal(delivery.currentDelivery.evidence, record.evidence)
   assert.equal(receipt.toolsSha256, record.toolsSha256)
   assert.equal(receipt.deliveryPin, web.releaseId)
   assert.equal(web.releaseId, record.deliveryPin)
   assert.equal(files.sourceCommit, record.implementationCommit)
   assert.equal(receipt.sourceCommit, files.sourceCommit)
-  assert.equal(web.previousReleaseId, state.production20261221Maintenance.deliveryPin)
+  assert.equal(web.previousReleaseId, parent.deliveryPin)
   assert.equal(files.parentDelivery, web.previousReleaseId)
   assert.equal(receipt.parentDelivery, files.parentDelivery)
   assert.equal(Object.keys(files.web).length, record.runtimeFilesMatched)
-  const sim = state.simcRuntimeUpdate
-  const pob = state.poe2.activeRuntime
+  const sim = delivery.simcRuntimeUpdate
+  const pob = delivery.activeRuntime
   assert.equal(receipt.simcCommit, sim.engineSourceCommit)
   assert.equal(receipt.gameVersion, sim.gameBuild)
   assert.equal(files.simc.simc, sim.binarySha256)
   assert.equal(receipt.pob, pob.release)
-  assert.equal(new Set([pob.release, pob.previous, pob.legacy]).size, 3)
+  const versions = [pob.release, pob.previous, pob.legacy]
+  if (pob.version026) versions.push(pob.version026)
+  assert.equal(new Set(versions).size, delivery.currentDelivery.poe2.verifiedEngineCount)
   assert.ok(receipt.qqbotProcessesUnchanged)
   assert.ok(Date.parse(receipt.targets.candidate.observed.observedAt) < receipt.targets.production.activation * 1000)
   const previous = readJson('artifacts/verification/2026-12-18-game-review/release.json')
   const supplement = Object.fromEntries(Object.entries(record.verificationSha256)
     .map(([name, hash]) => [name, evidence(name, hash)]))
   assert.equal(supplement['checks.json'].sourceCommit, record.implementationCommit)
-  assert.equal(supplement['catalogs.json'].commit, sim.engineSourceCommit)
+  if (latest) {
+    assert.equal(versions.length, 4)
+    assert.equal(supplement['checks.json'].simcCommit, sim.engineSourceCommit)
+    const fire = supplement['fire.json']
+    assert.deepEqual(fire.map(b => b.version), [pob.previous, pob.release])
+    assert.deepEqual(fire.map(b => b.fireDamagePercent), [10, 12])
+    assert.equal(fire[0].inputHash, fire[1].inputHash)
+    assert.ok(fire[1].dps > fire[0].dps && fire[0].dps > 0)
+  } else {
+    assert.equal(versions.length, 3)
+    assert.equal(supplement['catalogs.json'].commit, sim.engineSourceCommit)
+  }
   assert.equal(supplement['art.json'].engineCommit, pob.release.split('@')[1])
   const quest = supplement['quest.json']
   assert.equal(quest.engine, pob.release)
@@ -405,7 +417,7 @@ test('Web engine delivery binds SimC, all three PoB revisions and the verified b
     const r = receipt.targets[key]
     assert.equal(r.verifiedAssets, Object.keys(files[key]).length)
     assert.equal(r.routeCount, 3)
-    for (const version of [pob.release, pob.previous, pob.legacy]) {
+    for (const version of versions) {
       const prefix = 'poe2-tree-art/' + version.split('@')[1].slice(0, 8) + '/'
       for (const name of ['icons.webp', 'manifest.json', 'NOTICE.txt']) assert.match(files[key][prefix + name], /^[0-9a-f]{64}$/)
     }
@@ -414,14 +426,24 @@ test('Web engine delivery binds SimC, all three PoB revisions and the verified b
     assert.deepEqual(r.simc.map(j => j.case), ['single', 'multi', 'talent'])
     assert.ok(r.simc.every(j => j.build === sim.gameBuild && j.metric > 0 && j.config === 'verified' &&
       j.revision === 'simc:managed:' + sim.engineSourceCommit + ':' + sim.binarySha256 &&
-      j.catalog === state.currentDelivery.simcReport.catalogRevision))
+      j.catalog === delivery.currentDelivery.simcReport.catalogRevision))
     assert.equal(new Set(r.simc.map(j => j.metric)).size, 3)
     assert.deepEqual(r.pob.map(b => b.engine), [pob.legacy, pob.release])
     assert.ok(r.pob.every(b => b.dps.baseline > 0 && b.dps.candidate > 0 && b.dps.delta !== 0))
     assert.ok(r.prior['1_0'].treeMatchesExport && r.prior['0_5'].treeMatchesExport && r.prior.simc.samePositiveMetric)
     for (const entry of previous[key].pob) {
       assert.equal(r.prior[entry.tree].priorJobHash, entry.jobHash)
-      assert.equal(entry.engine, entry.tree === '1_0' ? pob.previous : pob.legacy)
+      assert.equal(entry.engine, entry.tree === '1_0' ? (pob.version026 || pob.previous) : pob.legacy)
+    }
+    if (latest) {
+      const yesterday = readJson(path.dirname(parent.evidence) + '/release.json').targets[key]
+      assert.equal(r.previous.simc.priorJobHash, yesterday.simc[1].jobHash)
+      assert.ok(r.previous.simc.samePositiveMetric)
+      for (const b of yesterday.pob) {
+        assert.equal(b.engine, b.tree === '1_0' ? pob.previous : pob.legacy)
+        assert.equal(r.previous[b.tree].priorJobHash, b.jobHash)
+        assert.ok(r.previous[b.tree].treeMatchesExport && r.previous[b.tree].secondOwnerDenied)
+      }
     }
     assert.equal(r.browser.length, 6)
     for (const view of r.browser) {
@@ -443,6 +465,20 @@ test('Web engine delivery binds SimC, all three PoB revisions and the verified b
   assert.ok(!external.stale && external.ready.simc === 'ready' && external.ready.poe2 === 'ready')
   assert.equal(external.routes.length, 3)
   assert.ok(external.routes.every(r => r.hash === files.production['index.html']))
+}
+
+test('December 24 Web release binds SimC and three PoB revisions', () => {
+  const state = readJson('docs/project-state.json')
+  verifyEngineRelease(state, state.engines20261224, state.production20261221Maintenance, false)
+})
+
+test('December 25 engine update preserves all prior PoB engines and verifies SimC jobs', () => {
+  const state = readJson('docs/project-state.json')
+  verifyEngineRelease(state, {
+    currentProduction: state.currentProduction, currentDelivery: state.currentDelivery,
+    activeRuntime: state.poe2.activeRuntime, simcRuntimeUpdate: state.simcRuntimeUpdate,
+    web: state.productSurfaces.web,
+  }, state.engines20261224.currentProduction, true)
 })
 
 test('December 21 maintenance links the normalized units, retained Web files and isolated service checks', () => {

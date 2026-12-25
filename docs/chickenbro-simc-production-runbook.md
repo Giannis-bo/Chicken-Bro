@@ -39,6 +39,7 @@
 
 | 日期 | 已交付内容 | 批次证据 |
 | --- | --- | --- |
+| 2026-12-25 | 正式服 SimC 307197486、PoB 0.28.0 和四版图集 | [发布与恢复](../artifacts/verification/2026-12-25-engines/README.md) |
 | 2026-12-24 | 正式服 SimC 71586、PoB 0.27.0 和三版图集 | [发布与恢复](../artifacts/verification/2026-12-24-engines/README.md) |
 | 2026-12-21 | 旧测试入口停用、配置合并、可恢复归档和三组服务更新 | [维护与核验](../artifacts/verification/2026-12-21-maintenance/README.md) |
 | 2026-12-21 | 官方 QQBot 引导回复时限、SimC 中文名称和阶段报告读回 | [验证与回退](../artifacts/verification/2026-12-21-guidance-localization/README.md) |
@@ -56,9 +57,27 @@
 
 恢复须使用目标批次的固定 manifest，并确认当前运行身份满足执行器前置条件。引擎及绑定目录共同变更时，恢复也需共同核对；具体恢复验证范围见相应记录。
 
-## 当前 Web 与计算引擎（2026-12-24）
+## 当前 Web 与计算引擎（2026-12-25）
 
-正式站和验收站运行 `engines-20261224-ab90b0a00c5eb16f`，前端目录分别带 `-production` 与 `-candidate`。应用和两个 Web 包均按[文件清单](../artifacts/verification/2026-12-24-engines/delivery.json)核对。生产 PoB 配置来自 `/etc/chickenbro-poe2-20261224.env`，验收站由启动模块固定同批引擎和独立库。SimC 的 `current` 与 `candidate-20261224` 均指向 `6555dfdacb616da4e57ae7e8e7b064d7cb4e3362`。构建 H5 时设置 `WOW_POE2_TREE_ART_ROOT` 为三版图集的父目录。当前图集位于云端 `/opt/chickenbro-candidates/engines-20261224/work/poe2-tree-art`。官方 QQBot 沿用下一节的独立部署。
+正式站和验收站运行 `engines-20261225-9ad719296885a0c4`，前端目录分别带 `-production` 与 `-candidate`。应用和两个 Web 包均按[文件清单](../artifacts/verification/2026-12-25-engines/delivery.json)核对。生产 PoB 配置来自 `/etc/chickenbro-poe2-20261225.env`，验收站由启动模块固定同批引擎和独立库。SimC 的 `current` 与 `candidate-20261225` 均指向 `3071974863886fe9e79f88f6c6b2dad9f69034e3`。构建 H5 时设置 `WOW_POE2_TREE_ART_ROOT` 为四版图集的父目录。当前图集位于云端 `/opt/chickenbro-candidates/engines-20261225/work/poe2-tree-art`。官方 QQBot 沿用 12 月 21 日章节的独立部署。
+
+以下命令只读验证正式站，验收站将 `production` 改为 `candidate`。命令校验归档摘要，再按归档内的清单复核执行器，并检查当前运行身份、旧制品和就绪情况。
+
+```bash
+set -eu
+root=/var/lib/chickenbro-engines-20261225
+tools=$root/tools-aebec5dc2dd142ce
+pin=9ad719296885a0c438382be50af3460df60973c751b9b63cda1afa545d8fe12a
+echo "aebec5dc2dd142cec9bfaa623ecbd81542ba70b75529980a8a3c830279d42c67  $tools.tar" | sudo sha256sum -c -
+sudo bash -ec 'cd "$1" && tar xOf "$1.tar" SHA256SUMS | sha256sum --quiet -c -' _ "$tools"
+sudo /opt/chickenbro-runtime/bin/python -I -B "$tools/release.py" verify "$pin" production
+```
+
+需要回退且本批仍在运行时，将最后一行的 `verify` 改为 `rollback`。执行器持有应用、SimC 双锁，等待 Chat、模拟与构筑队列排空后停止入口和消费者。它只恢复所选站点的应用、配置和 H5，正式站同时恢复 SimC 指针与标记。上版应用为 `engines-20261224-ab90b0a00c5eb16f`，H5 对应同名目录和站点后缀。回退会同时切回 SimC `6555dfdac` 和 PoB 0.27.0。上版无法重算用 0.28.0 新建的构筑，保留新增数据和引擎。回退后用专用测试账号检查原构筑、历史报告和队列。两库备份与隔离还原核对记录保存在本机 `/var/lib/chickenbro-engines-20261225/9ad719296885a0c4/recovery`，禁止用备份覆盖在线库。
+
+## 历史 Web 与计算引擎（2026-12-24）
+
+本节仅适用于回退至 12 月 24 日的站点。当时正式站和验收站运行 `engines-20261224-ab90b0a00c5eb16f`，前端目录分别带 `-production` 与 `-candidate`。应用和两个 Web 包均按[文件清单](../artifacts/verification/2026-12-24-engines/delivery.json)核对。生产 PoB 配置来自 `/etc/chickenbro-poe2-20261224.env`，验收站由启动模块固定同批引擎和独立库。SimC 的 `current` 与 `candidate-20261224` 均指向 `6555dfdacb616da4e57ae7e8e7b064d7cb4e3362`。构建 H5 时设置 `WOW_POE2_TREE_ART_ROOT` 为三版图集的父目录。当前图集位于云端 `/opt/chickenbro-candidates/engines-20261224/work/poe2-tree-art`。官方 QQBot 沿用下一节的独立部署。
 
 以下命令只读验证正式站，验收站将 `production` 改为 `candidate`。命令校验归档摘要，再按归档内的清单复核执行器，并检查当前运行身份、旧制品和就绪情况。
 
