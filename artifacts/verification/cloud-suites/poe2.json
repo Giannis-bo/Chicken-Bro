@@ -28,12 +28,12 @@
     "tests/poe2_candidate_runtime_test.py",
     "tests/test_login_runtime_test.py"
   ],
-  "completedAt": "2026-12-24T02:05:47.335461+00:00",
+  "completedAt": "2026-12-25T06:04:22.948929+00:00",
   "environment": "cloud-isolated-poe2",
   "errors": 0,
   "failures": 0,
   "files": 203,
-  "logSha256": "38f226ab4d8c74079dba466c21a5412434c978dd374762b091ac782fd7267120",
+  "logSha256": "4261718563173484c3494276ef1b71b3da6887dbfa18006bd5686a961da6f03d",
   "modules": [
     "tests/app_poe2_application_test.py",
     "tests/app_poe2_character_bridge_live_test.py",
@@ -61,9 +61,9 @@
   ],
   "passed": 195,
   "skipped": [],
-  "sourceSha256": "c8e57d926174b2cde96693123d56fe16c62d43e8efb0a8445191759c23f19b66",
+  "sourceSha256": "e58aeab399631fe6c1255579aaf303d2c15aebeace1794cd2b4d241f27c0e427",
   "status": "passed",
   "suite": "poe2",
-  "testedCommit": "90d9afbbdda62d6bcb29cedf9bcf34948e14c268",
+  "testedCommit": "052519338919e6415a2c5a03b25d1f42c085f199",
   "version": 1
 }
