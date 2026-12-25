@@ -56,7 +56,7 @@ export default defineConfig<'webpack5'>({
   copy: {
     patterns: target === 'h5'
       ? [{ from: 'public/brand', to: path.join(outputRoot, 'brand') },
-        ...(treeArtRoot ? ['7d6f530c', '3d6df1a6', 'fe64d19f'].map(revision => ({
+        ...(treeArtRoot ? ['7d6f530c', '3d6df1a6', 'fe64d19f', 'e149e23a'].map(revision => ({
           from: path.join(treeArtRoot, revision),
           to: path.join(outputRoot, 'poe2-tree-art', revision),
         })) : [])]

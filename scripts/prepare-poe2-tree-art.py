@@ -1,6 +1,6 @@
 """Cloud-only: project pinned PoB release icons into a browser atlas.
 
-Reads the existing official v0.23.1, v0.26.0 or v0.27.0 portable archive without executing it.
+Reads the existing official v0.23.1, v0.26.0, v0.27.0 or v0.28.0 portable archive without executing it.
 Game artwork belongs to Grinding Gear Games; engine license is retained alongside.
 """
 import argparse
@@ -21,9 +21,14 @@ RELEASE_ZIP = '4dfb354faa4be433d7de7b48478b406c591117d24daab57d10a6db9d0ff96358'
 RELEASE_TREE = '95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135'
 
 
-CURRENT = 'fe64d19f40608af7595d4a737441c7651aa33e2f'
-CURRENT_ZIP = '20501609561a46fe8b5077e1722a1a727e82b9bdf3b4b92497a7804c8b3454d0'
-CURRENT_TREE = '3fa51abb7bd023dfe6575b714bdd5fa0fbb215ed89b4597a571cbe214d8411b0'
+DDS_RELEASES = {
+    '20501609561a46fe8b5077e1722a1a727e82b9bdf3b4b92497a7804c8b3454d0': (
+        'fe64d19f40608af7595d4a737441c7651aa33e2f', 'v0.27.0',
+        '3fa51abb7bd023dfe6575b714bdd5fa0fbb215ed89b4597a571cbe214d8411b0'),
+    'c16c5187a75c4ebab14875ec69bd3e67941423b14cc9077f838d424d90a71d60': (
+        'e149e23ace8f0af29a50b385d0703c28b3b74701', 'v0.28.0',
+        'c03a9d305b8113aec2664d7072e75185a91288abf1f72e0dadb0c561f1f9066e'),
+}
 
 
 def release_atlas(args):
@@ -77,13 +82,15 @@ def main():
     folder = 'TreeData/' + args.tree + '/'
     source = ZipFile(args.archive)
     if current:
-        if archive_sha != CURRENT_ZIP:
+        if archive_sha not in DDS_RELEASES:
             raise ValueError('Unexpected PoB archive')
+        revision, tag, tree_sha = DDS_RELEASES[archive_sha]
         tree_bytes = (args.pob / 'src' / folder / 'tree.lua').read_bytes()
-        if (hashlib.sha256(tree_bytes).hexdigest() != CURRENT_TREE or
+        if (hashlib.sha256(tree_bytes).hexdigest() != tree_sha or
                 source.read(folder + 'tree.lua').replace(b'\r\n', b'\n') != tree_bytes):
             raise ValueError('Incorrect 1.0 tree')
     else:
+        revision, tag = PIN, 'v0.23.1'
         assert subprocess.check_output(['git', '-C', str(args.pob), 'rev-parse', 'HEAD'], text=True).strip() == PIN
         tree_bytes = (args.pob / 'src' / folder / 'tree.json').read_bytes()
     tree = json.loads((args.pob / 'src' / folder / 'tree.json').read_bytes())
@@ -125,7 +132,6 @@ def main():
         atlas.paste(image, (x, y)); icons[name] = dict(x=x, y=y, width=64, height=64)
     args.output.mkdir(parents=True, exist_ok=True)
     atlas.save(args.output / 'icons.webp', quality=90)
-    revision, tag = (CURRENT, 'v0.27.0') if current else (PIN, 'v0.23.1')
     manifest = dict(engineCommit=revision, treeVersion=args.tree, treeSha256=hashlib.sha256(tree_bytes).hexdigest(),
                     archiveSha256=archive_sha, icons=icons,
                     atlasSha256=hashlib.sha256((args.output / 'icons.webp').read_bytes()).hexdigest(),

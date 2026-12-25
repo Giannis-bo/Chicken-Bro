@@ -19,19 +19,28 @@ from urllib.parse import urlencode
 
 
 MAX_SOURCE_BYTES = 2_000_000
-RELEASE_VERSION = 'v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f'
-PREVIOUS_VERSION = 'v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5'
+RELEASE_VERSION = 'v0.28.0@e149e23ace8f0af29a50b385d0703c28b3b74701'
+PREVIOUS_VERSION = 'v0.27.0@fe64d19f40608af7595d4a737441c7651aa33e2f'
+VERSION_026 = 'v0.26.0@3d6df1a6600976d50131baa5698e606f31e51db5'
 LEGACY_VERSION = 'v0.23.1@7d6f530cbdab20389ff8bc6ba97a37ac27f74e41'
 LEGACY_TREES = frozenset({'0_1', '0_2', '0_3', '0_4', '0_5'})
+ARCHIVE_ROOTS = {PREVIOUS_VERSION: 'POE2_PREVIOUS_RUNTIME_ROOT',
+                 VERSION_026: 'POE2_026_RUNTIME_ROOT',
+                 LEGACY_VERSION: 'POE2_LEGACY_RUNTIME_ROOT'}
 ENGINE_TREES = {RELEASE_VERSION: frozenset({'1_0'}), PREVIOUS_VERSION: frozenset({'1_0'}),
+                VERSION_026: frozenset({'1_0'}),
                 LEGACY_VERSION: LEGACY_TREES}
-# 0.26 and 0.27 share a wrapper and LuaJIT. Pin the calculation and tree too.
+# The 1.0 releases share a wrapper and LuaJIT. Pin the calculation and tree too.
 ENGINE_FILES = {
     RELEASE_VERSION: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
                       '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282',
+                      '57f83ce36dabf2b2eb3b7f52dc9a1d8c570f411f13f087e9920a6bcf20364799',
+                      'c03a9d305b8113aec2664d7072e75185a91288abf1f72e0dadb0c561f1f9066e'),
+    PREVIOUS_VERSION: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
+                      '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282',
                       '72738d02bd817a358e615d7b1649eee466ccdb8a438f8a98e4b2d2dfbbefedba',
                       '3fa51abb7bd023dfe6575b714bdd5fa0fbb215ed89b4597a571cbe214d8411b0'),
-    PREVIOUS_VERSION: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
+    VERSION_026: ('c23402983ee99e683108f3da7182a67837fd76bf3594ae5cb91906ce691e16ad',
                        '32f5a5f64e34bb9aeeed2ef695321b1422dbcd2b8611fe7b8929f6bd12978282',
                        '5b18008c04098b77008700dd4f2be1270922209df944200b8a8661b3bf84a30a',
                        '95be1a7d40147d3c8fab7ebed05458d4340882ba8b81c246952d1b03e603b135'),
@@ -164,7 +173,7 @@ def pinned_engine(engine, stored: str):
     calculation_version(stored)
     if not isinstance(engine, PobEngine) or stored == engine.version:
         return engine
-    if stored in (PREVIOUS_VERSION, LEGACY_VERSION) and engine.version == RELEASE_VERSION:
+    if stored in ARCHIVE_ROOTS and engine.version == RELEASE_VERSION:
         return engine.archive(stored)
     raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
 
@@ -250,14 +259,13 @@ class PobEngine:
         self.libraries = {name: env['POE2_' + name]
                           for name in ('LD_LIBRARY_PATH', 'LUA_PATH', 'LUA_CPATH')
                           if env.get('POE2_' + name)}
-        self._legacy_root = env.get('POE2_LEGACY_RUNTIME_ROOT', '')
-        self._previous_root = env.get('POE2_PREVIOUS_RUNTIME_ROOT', '')
+        self._archive_roots = {version: env.get(key, '') for version, key in ARCHIVE_ROOTS.items()}
 
     def archive(self, version):
-        if version not in (PREVIOUS_VERSION, LEGACY_VERSION):
+        if version not in ARCHIVE_ROOTS:
             raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
         legacy = version == LEGACY_VERSION
-        base = Path(self._legacy_root if legacy else self._previous_root)
+        base = Path(self._archive_roots[version])
         if not base.is_absolute():
             raise RuntimeError('POE2_LEGACY_ENGINE_UNAVAILABLE')
         binary = 'luajit' if legacy else 'luajit-new'
@@ -297,7 +305,7 @@ class PobEngine:
         if self.version != RELEASE_VERSION:
             raise RuntimeError('POE2_ENGINE_VERSION_MISMATCH')
         self.require_available()
-        for version in (LEGACY_VERSION, PREVIOUS_VERSION):
+        for version in ARCHIVE_ROOTS:
             self.archive(version).require_available()
 
     def preflight(self, xml: str, version: str) -> None:

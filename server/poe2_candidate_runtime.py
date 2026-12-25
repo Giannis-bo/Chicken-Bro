@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 from server.app.poe2.engine import RELEASE_VERSION
 
 
-_ENGINE_ROOT = "/opt/chickenbro-poe2-runtime/fe64d19f"
+_ENGINE_ROOT = "/opt/chickenbro-poe2-runtime/e149e23a"
 
 
 def _candidate_database(source, read_text):
@@ -60,13 +60,14 @@ def prepare_environment(source, read_text=lambda path: Path(path).read_text()):
         "WOW_CODEX_PROFILE": "chickenbro-candidate",
         "WOW_CODEX_SANDBOX": "read-only",
         "HOME": "/home/ubuntu",
-        "WOW_SIMC_BIN": "/opt/wow-simc/candidate-20261224/simc",
+        "WOW_SIMC_BIN": "/opt/wow-simc/candidate-20261225/simc",
         "WOW_SIMC_SUPPORTED_SPECS": "all",
         "WOW_SIMC_COMPILER_REVISION": "chickenbro-simc-compiler-v6",
         "POE2_POB_ROOT": pob_root,
         "POE2_LUAJIT": runtime_root + "/usr/bin/luajit-new",
         "POE2_ENGINE_VERSION": RELEASE_VERSION,
-        "POE2_PREVIOUS_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/3d6df1a6",
+        "POE2_PREVIOUS_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/fe64d19f",
+        "POE2_026_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/3d6df1a6",
         "POE2_LEGACY_RUNTIME_ROOT": "/opt/chickenbro-poe2-runtime/7d6f530c",
         "POE2_ENGINE_LOCK": "/var/lib/chickenbro/poe2-candidate-engine.lock",
         "POE2_LD_LIBRARY_PATH": runtime_root + "/usr/lib/x86_64-linux-gnu",
